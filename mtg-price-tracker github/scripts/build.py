@@ -61,7 +61,8 @@ WEEKLY = ("e", "f", "u", "v", "o")   # storico settimanale permanente
 CT_API = "https://api.cardtrader.com/api/v2"
 CT_MIN = 500             # CardTrader solo per le espansioni con carte da almeno 5 € (tendenza)
 CT_GOOD = ("Mint", "Near Mint", "Slightly Played")
-CT_BUDGET = 40 * 60      # secondi massimi per CardTrader per gioco: oltre, si tiene quello che c'è
+CT_BUDGET = 40 * 60      # secondi massimi per CardTrader per Magic: oltre, si tiene quello che c'è
+CT_BUDGET_OTHER = 20 * 60   # per gli altri giochi (di solito 1-8 minuti): così 4 giochi stanno sempre nel tempo del lavoro
 HEAD = {"User-Agent": "CardmarketPriceArchive/1.0 (GitHub Actions; daily, once a day)", "Accept": "application/json"}
 SHARDS = [f"{i:02x}" for i in range(256)]
 
@@ -403,7 +404,7 @@ def read_generic(token, guide):
     l1, l2 = GAME["langs"]
     langkey, excl = GAME.get("langkey", "language"), GAME.get("exclude", ())
     for e in exps:
-        if time.time() - t0 > CT_BUDGET:
+        if time.time() - t0 > CT_BUDGET_OTHER:
             print(f"CardTrader: tempo finito dopo {done} espansioni su {len(exps)}.")
             break
         try:
