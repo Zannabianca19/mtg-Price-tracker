@@ -311,6 +311,7 @@ def read_cardtrader(token, cards):
     for e in exps:
         if time.time() - t0 > CT_BUDGET:
             print(f"CardTrader: tempo finito dopo {done} espansioni su {len(exps)}.")
+            problem(f"CardTrader troppo lento: letto solo {done} espansioni su {len(exps)}")
             break
         try:
             bps = ct_get(f"/blueprints/export?expansion_id={e['id']}", token)
@@ -406,6 +407,7 @@ def read_generic(token, guide):
     for e in exps:
         if time.time() - t0 > CT_BUDGET_OTHER:
             print(f"CardTrader: tempo finito dopo {done} espansioni su {len(exps)}.")
+            problem(f"CardTrader troppo lento: letto solo {done} espansioni su {len(exps)}")
             break
         try:
             bps = ct_get(f"/blueprints/export?expansion_id={e['id']}", token)
@@ -443,6 +445,29 @@ def read_generic(token, guide):
           f"tendenza Cardmarket per {sum(1 for c in cur.values() if c['e'] is not None)}, "
           f"EX+ {l1} per {sum(1 for c in cur.values() if c['x'] is not None)}, EX+ {l2} per {sum(1 for c in cur.values() if c['y'] is not None)}.")
     return cur, info
+
+
+def problem(msg):
+    """Annota un problema di qualità dei dati: alla fine dell'aggiornamento GitHub manda una email (il sito si pubblica lo stesso)."""
+    line = f"{GAME['name'] if GAME else '?'}: {msg}"
+    print("::warning::" + line)
+    f = os.environ.get("CHECK_FILE")
+    if f:
+        with open(f, "a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
+
+
+def check_quality(prev_game, n_market, n_ct, n_cards):
+    """Confronta con l'ultimo aggiornamento pubblicato: cali bruschi vogliono dire che una fonte non ha risposto bene."""
+    try:
+        pm = json.loads(http(prev_game + "/meta.json"))
+    except Exception:
+        return
+    for what, now, before, limit in (("carte nell'elenco", n_market, pm.get("marketRows"), .8),
+                                     ("prezzi EX+ di CardTrader", n_ct, pm.get("ctCount"), .7),
+                                     ("carte nell'archivio", n_cards, pm.get("cards"), .9)):
+        if before and now < before * limit:
+            problem(f"{what}: {now} oggi contro {before} nell'ultimo aggiornamento (calo di {100 - now * 100 // before}%)")
 
 
 def restore(prev_game, out):
@@ -492,6 +517,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     prev_game = a.prev.rstrip("/") + "/" + a.game if a.prev else ""
     if a.restore:
+        problem("aggiornamento non riuscito, ripubblicati i dati precedenti")
         restore(prev_game, a.out)
         return
     old_days, hist, old_weeks, wk = read_prev(prev_game)
@@ -512,6 +538,7 @@ def main():
             sys.exit("Troppo poche carte: qualcosa non va, non pubblico.")
     else:
         cur, info = read_mtg(a, cur_only=False)
+    a.prev_game = prev_game
     build_archive(a, today, old_days, hist, old_weeks, wk, cur, info)
 
 
@@ -791,8 +818,11 @@ def build_archive(a, today, old_days, hist, old_weeks, wk, cur, info):
             json.dump({"updated": today, "fields": ["set", "setName", "released"], "cards": rp}, f, separators=(",", ":"), ensure_ascii=False)
         print(f"reprints.json: {len(rp)} carte con una ristampa in arrivo.")
     n_cards = sum(len(d) for d in shard_data.values())
+    n_ct = sum(1 for c in cur.values() if c.get("x") or c.get("y"))
+    if getattr(a, "prev_game", ""):
+        check_quality(a.prev_game, len(market), n_ct, n_cards)
     with open(os.path.join(a.out, "meta.json"), "w", encoding="utf-8") as f:
-        json.dump({"updated": today, "built": BUILT, "days": cdays, "archiveDays": len(days), "archiveDayList": days, "weeks": weeks, "cards": n_cards, "source": "Scryfall bulk default_cards (Cardmarket trend price, EUR)"}, f)
+        json.dump({"updated": today, "built": BUILT, "marketRows": len(market), "ctCount": n_ct, "days": cdays, "archiveDays": len(days), "archiveDayList": days, "weeks": weeks, "cards": n_cards, "source": "Scryfall bulk default_cards (Cardmarket trend price, EUR)"}, f)
     print(f"Fatto: {today}, {len(days)} giorni, {n_cards} carte, classifiche: " + ", ".join(f"{k}={len(v)}" for k, v in out_m.items()))
 
 

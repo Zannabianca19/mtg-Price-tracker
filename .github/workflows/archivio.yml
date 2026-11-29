@@ -20,6 +20,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    outputs:
+      problemi: ${{ steps.archivio.outputs.problemi }}
+      testo: ${{ steps.archivio.outputs.testo }}
     steps:
       - uses: actions/checkout@v7
 
@@ -33,17 +36,23 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Aggiorna l'archivio dei prezzi
+        id: archivio
         env:
           CARDTRADER_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
           PREV: ${{ steps.pages.outputs.base_url }}/data
+          CHECK_FILE: ${{ runner.temp }}/problemi.txt
         run: |
           B="mtg-price-tracker github/scripts/build.py"
           # Ogni gioco per conto suo: se l'aggiornamento di un gioco non riesce, si ripubblicano i suoi dati di ieri
           # e gli altri giochi vanno avanti. Magic è indispensabile: se mancano anche i dati di ieri, si ferma tutto.
           python "$B" --game mtg --out _site/data --prev "$PREV" || python "$B" --game mtg --restore --out _site/data --prev "$PREV"
           for g in op pk yg; do
-            python "$B" --game $g --out _site/data --prev "$PREV" || python "$B" --game $g --restore --out _site/data --prev "$PREV" || echo "::warning::$g: nessun dato oggi"
+            python "$B" --game $g --out _site/data --prev "$PREV" || python "$B" --game $g --restore --out _site/data --prev "$PREV" || { echo "::warning::$g: nessun dato oggi"; echo "$g: nessun dato, né di oggi né precedente" >> "$CHECK_FILE"; }
           done
+          # problemi di qualità dei dati trovati dal builder: li passa al lavoro «controllo», che manda l'email
+          n=0; [ -f "$CHECK_FILE" ] && n=$(wc -l < "$CHECK_FILE") && cat "$CHECK_FILE"
+          echo "problemi=$n" >> "$GITHUB_OUTPUT"
+          { echo "testo<<FINE"; [ -f "$CHECK_FILE" ] && cat "$CHECK_FILE"; echo "FINE"; } >> "$GITHUB_OUTPUT"
 
       - name: Copia il sito
         run: cp -r "mtg-price-tracker github/site/." _site/
@@ -92,3 +101,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Se l'aggiornamento ha trovato dati strani, questo lavoro fallisce di proposito DOPO la pubblicazione:
+  # il sito resta aggiornato e GitHub manda un'email di «workflow fallito» con l'elenco dei problemi.
+  controllo:
+    needs: [build, deploy]
+    if: needs.build.outputs.problemi != '0' && needs.build.outputs.problemi != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Problemi nei dati di oggi
+        env:
+          TESTO: ${{ needs.build.outputs.testo }}
+        run: |
+          echo "$TESTO"
+          { echo "## Problemi nei dati di oggi"; echo; echo "$TESTO" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
