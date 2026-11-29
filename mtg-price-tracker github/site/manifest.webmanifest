@@ -1,15 +1,28 @@
 {
-  "name": "Prezzi Cardmarket – Magic: The Gathering",
-  "short_name": "Prezzi MTG",
-  "description": "I prezzi Cardmarket di ogni carta Magic, aggiornati ogni giorno.",
+  "name": "TCG Trend – prezzi delle carte collezionabili",
+  "short_name": "TCG Trend",
+  "description": "I prezzi di Magic, Pokémon, Yu-Gi-Oh! e One Piece da Cardmarket e CardTrader, aggiornati ogni giorno.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#eef0f3",
   "theme_color": "#0f3046",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

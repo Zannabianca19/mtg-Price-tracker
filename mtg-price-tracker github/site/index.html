@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cardmarket Price Tracker for Magic: The Gathering – foil, full art, Duel Commander</title>
-<meta name="description" content="Free Cardmarket price tracker for MTG: follow trend prices of any card, foil and full art versions, whole sets and Commander or Duel Commander decks. Daily changes, alerts, 5 languages.">
-<meta name="keywords" content="Cardmarket, MTG price tracker, Magic the Gathering prices, Cardmarket trend price, foil, full art, Duel Commander, Commander, MKM">
+<title>TCG Trend – card price tracker for Magic, Pokémon, Yu-Gi-Oh! and One Piece</title>
+<meta name="description" content="Free price tracker for Magic: The Gathering, Pokémon, Yu-Gi-Oh! and One Piece cards, with Cardmarket and CardTrader prices: daily changes in euros, foil and full art versions, deals in Excellent condition, deck costs, alerts. 5 languages.">
+<meta name="keywords" content="TCG Trend, Cardmarket, CardTrader, MTG price tracker, Pokémon card prices, Yu-Gi-Oh prices, One Piece card prices, trend price, foil, Duel Commander">
 <meta name="robots" content="noindex,nofollow"><!-- Nascosto da Google finché il sito non è pronto: per pubblicarlo rimetti content="index,follow" -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Cardmarket Price Tracker for MTG">
-<meta property="og:description" content="Free Cardmarket price tracker for MTG: follow trend prices of any card, foil and full art versions, whole sets and Commander or Duel Commander decks. Daily changes, alerts, 5 languages.">
+<meta property="og:title" content="TCG Trend">
+<meta property="og:description" content="Free price tracker for Magic: The Gathering, Pokémon, Yu-Gi-Oh! and One Piece cards, with Cardmarket and CardTrader prices: daily changes in euros, foil and full art versions, deals in Excellent condition, deck costs, alerts. 5 languages.">
 <meta property="og:image" content="og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='4' width='44' height='56' rx='5' fill='%230f3046'/%3E%3Cpath d='M17 42 27 31l8 6 12-15' stroke='%23f7d046' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Cardmarket Price Tracker for MTG", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "description": "Free Cardmarket price tracker for MTG: follow trend prices of any card, foil and full art versions, whole sets and Commander or Duel Commander decks. Daily changes, alerts, 5 languages.", "inLanguage": ["en", "it", "fr", "es", "de"]}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f3046'/%3E%3Crect x='16' y='9' width='32' height='46' rx='4' fill='none' stroke='%23f7d046' stroke-width='4'/%3E%3Cpath d='M22 41l8-9 6 4 7-10M37 26h6v6' fill='none' stroke='%23f7d046' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "TCG Trend", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "description": "Free price tracker for Magic: The Gathering, Pokémon, Yu-Gi-Oh! and One Piece cards, with Cardmarket and CardTrader prices: daily changes in euros, foil and full art versions, deals in Excellent condition, deck costs, alerts. 5 languages.", "inLanguage": ["en", "it", "fr", "es", "de"]}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f3046">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Prezzi MTG">
+<meta name="apple-mobile-web-app-title" content="TCG Trend">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -186,7 +186,7 @@ tr.det td{background:var(--soft);text-align:left;white-space:normal;padding:12px
 </head>
 <body>
 <header class="topbar"><div class="wrap tb">
-  <a class="brand" href="#top" id="top"><svg viewBox="0 0 22 28" aria-hidden="true"><rect x="1" y="1" width="20" height="26" rx="2.5" fill="none" stroke="#f7d046" stroke-width="2"/><path d="M5 19l4.5-5 3.5 2.6L17 11" fill="none" stroke="#f7d046" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Cardmarket Price Tracker</a>
+  <a class="brand" href="#top" id="top"><svg viewBox="0 0 22 28" aria-hidden="true"><rect x="1" y="1" width="20" height="26" rx="2.5" fill="none" stroke="#f7d046" stroke-width="2"/><path d="M5 19l4.5-5 3.5 2.6L17 11M13.5 11H17v3.5" fill="none" stroke="#f7d046" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>TCG Trend</a>
   <nav><a href="#mk">All cards</a><a href="#deck" id="navDeck">Deck cost</a><a href="#mine">Your list</a><a href="#how-it-works">How it works</a></nav>
   <button class="inst" id="bInst" hidden>Install the app</button>
   <label class="lang" id="gameBox" hidden>Game <select id="selGame"></select></label>
@@ -402,6 +402,7 @@ RECS.push(...[["Occasioni di oggi: copie EX+ appena messe in vendita su CardTrad
   ["Carte singole", "Single cards", "Cartes individuelles", "Cartas sueltas", "Einzelkarten"],
   ["Prodotti sigillati", "Sealed products", "Produits scellés", "Productos sellados", "Versiegelte Produkte"],
   ["Entrambe", "Both", "Les deux", "Ambas", "Beide"],
+  ["prezzi delle carte di Magic, Pokémon, Yu-Gi-Oh! e One Piece", "card prices for Magic, Pokémon, Yu-Gi-Oh! and One Piece", "prix des cartes Magic, Pokémon, Yu-Gi-Oh! et One Piece", "precios de cartas de Magic, Pokémon, Yu-Gi-Oh! y One Piece", "Kartenpreise für Magic, Pokémon, Yu-Gi-Oh! und One Piece"],
   ["Valore nel tempo", "Value over time", "Valeur dans le temps", "Valor en el tiempo", "Wert im Zeitverlauf"],
   ["In 7 giorni", "In 7 days", "En 7 jours", "En 7 días", "In 7 Tagen"],
   ["In 30 giorni", "In 30 days", "En 30 jours", "En 30 días", "In 30 Tagen"],
@@ -467,7 +468,7 @@ const trObs=new MutationObserver(ms=>{for(const m of ms){
   else if(m.type==='attributes')trAttrs(m.target);
 }});
 function applyLang(){
-  document.documentElement.lang=LANG;if(!window.__T0)window.__T0=document.title;document.title=LANG==='en'?window.__T0:tr('Prezzi Cardmarket')+' – Magic: The Gathering';
+  document.documentElement.lang=LANG;if(!window.__T0)window.__T0=document.title;document.title=LANG==='en'?window.__T0:'TCG Trend – '+tr('prezzi delle carte di Magic, Pokémon, Yu-Gi-Oh! e One Piece');
   $('#pv').dataset.load=tr('Carico…');
   trTree(document.body);
 }
@@ -891,7 +892,7 @@ async function alertMovers(){
   const hits=D.cards.filter(c=>{const s=stats(c);return c.target>0&&s.last!=null&&refPrice(c,s.last)<=c.target&&c.hitOn!==s.ld});
   if(!big.length&&!hits.length)return;
   try{
-    const show=b=>{try{if('Notification' in window&&Notification.permission==='granted')new Notification('Prezzi Cardmarket',{body:b.slice(0,300)})}catch{}};
+    const show=b=>{try{if('Notification' in window&&Notification.permission==='granted')new Notification('TCG Trend',{body:b.slice(0,300)})}catch{}};
     const msgs=[];
     if(hits.length){const body='Sotto il tuo prezzo: '+hits.slice(0,4).map(c=>c.name+(c.foil?' (foil)':'')+' '+eur(refPrice(c,stats(c).last))).join(', ');
       show(body);msgs.push(body);hits.forEach(c=>c.hitOn=stats(c).ld);await save()}
