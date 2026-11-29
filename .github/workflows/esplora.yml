@@ -1,0 +1,22 @@
+name: Esplora CardTrader
+on:
+  workflow_dispatch:
+    inputs:
+      giochi:
+        description: "Giochi da esplorare (es. Pokemon Yu-Gi-Oh)"
+        default: "Pokemon Yu-Gi-Oh"
+permissions:
+  contents: read
+jobs:
+  esplora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Esplora
+        env:
+          CARDTRADER_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
+        run: python "mtg-price-tracker github/scripts/esplora_ct.py" ${{ inputs.giochi }}
