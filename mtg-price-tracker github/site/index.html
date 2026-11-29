@@ -124,6 +124,7 @@ td.name small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .lo.warn{color:var(--down);cursor:help}
 td.weak{opacity:.55;cursor:help}
 details.val{margin:0 0 10px}
+.recv{padding:14px 16px;margin:0 0 14px;border-color:var(--blue)}.recv p{margin:0 0 10px}
 .prh{font-size:15px;margin:14px 0 6px}table.prt tr.cur td{background:color-mix(in srgb,var(--blue) 10%,transparent)}details.val summary{cursor:pointer;font-weight:600;padding:6px 0}
 .lo a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--mute)}.lo a:hover{color:var(--blue);border-color:var(--blue)}
 td.name a.ex{display:inline-block;margin-left:10px;font-size:12px;font-weight:600;color:var(--blue);text-decoration:none;border:1px solid var(--line);border-radius:3px;padding:1px 6px;vertical-align:1px}
@@ -196,7 +197,7 @@ tr.det td{background:var(--soft);text-align:left;white-space:normal;padding:12px
   <p><strong id="hiT">Put the site on your phone's home screen</strong></p>
   <p id="hiIos">On iPhone, in Safari: tap the Share button (the square with the arrow pointing up), then «Add to Home Screen».</p>
   <p id="hiAnd">On Android, in Chrome: tap the menu ⋮ at the top right, then «Install app» or «Add to Home screen».</p>
-  <p class="msg">The app opens full screen, like the others on your phone. The cards you follow stay in the browser where you added them: use «Save a backup» and «Load a backup» to move them.</p>
+  <p class="msg">The app opens full screen, like the others on your phone. The cards you follow stay in the browser where you added them: use «Send to your phone» to move them.</p>
   <button id="bInstX">Close</button>
 </div></div>
 <div class="hero"><div class="wrap hg">
@@ -243,6 +244,7 @@ tr.det td{background:var(--soft);text-align:left;white-space:normal;padding:12px
   <div class="bar" id="bar">
     <button class="main" id="bUpd">Update prices</button>
     <button id="bCopy">Copy as table</button>
+    <button id="bSend">Send to your phone</button>
     <button id="bExport">Save a backup</button>
     <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Load a backup<input type="file" id="fImport" accept=".json,application/json" hidden></label>
     <span class="msg" id="msg" role="status"></span>
@@ -403,6 +405,16 @@ RECS.push(...[["Occasioni di oggi: copie EX+ appena messe in vendita su CardTrad
   ["Prodotti sigillati", "Sealed products", "Produits scellés", "Productos sellados", "Versiegelte Produkte"],
   ["Entrambe", "Both", "Les deux", "Ambas", "Beide"],
   ["prezzi delle carte di Magic, Pokémon, Yu-Gi-Oh! e One Piece", "card prices for Magic, Pokémon, Yu-Gi-Oh! and One Piece", "prix des cartes Magic, Pokémon, Yu-Gi-Oh! et One Piece", "precios de cartas de Magic, Pokémon, Yu-Gi-Oh! y One Piece", "Kartenpreise für Magic, Pokémon, Yu-Gi-Oh! und One Piece"],
+  ["Manda al telefono", "Send to your phone", "Envoyer au téléphone", "Enviar al teléfono", "Ans Handy senden"],
+  ["L'app si apre a schermo intero, come le altre del telefono. Le carte che segui restano nel browser in cui le hai aggiunte: usa «Manda al telefono» per spostarle.", "The app opens full screen, like the others on your phone. The cards you follow stay in the browser where you added them: use «Send to your phone» to move them.", "L'app s'ouvre en plein écran, comme les autres sur votre téléphone. Les cartes suivies restent dans le navigateur où vous les avez ajoutées : utilisez «Envoyer au téléphone» pour les déplacer.", "La app se abre a pantalla completa, como las demás del teléfono. Las cartas que sigues se quedan en el navegador donde las añadiste: usa «Enviar al teléfono» para moverlas.", "Die App öffnet sich im Vollbild wie die anderen auf deinem Handy. Die verfolgten Karten bleiben in dem Browser, in dem du sie hinzugefügt hast: Nutze «Ans Handy senden», um sie zu übertragen."],
+  ["La mia lista di carte su TCG Trend: apri il link sul telefono.", "My card list on TCG Trend: open the link on your phone.", "Ma liste de cartes sur TCG Trend : ouvrez le lien sur votre téléphone.", "Mi lista de cartas en TCG Trend: abre el enlace en el teléfono.", "Meine Kartenliste auf TCG Trend: Öffne den Link auf dem Handy."],
+  ["Link copiato: mandalo a te stesso (per esempio su WhatsApp o per email) e aprilo sul telefono.", "Link copied: send it to yourself (for example on WhatsApp or by email) and open it on your phone.", "Lien copié : envoyez-le-vous (par exemple sur WhatsApp ou par e-mail) et ouvrez-le sur votre téléphone.", "Enlace copiado: envíatelo (por ejemplo por WhatsApp o por correo) y ábrelo en el teléfono.", "Link kopiert: Schick ihn dir selbst (zum Beispiel per WhatsApp oder E-Mail) und öffne ihn auf dem Handy."],
+  ["Hai aperto una lista mandata da un altro dispositivo: ", "You opened a list sent from another device: ", "Vous avez ouvert une liste envoyée depuis un autre appareil : ", "Has abierto una lista enviada desde otro dispositivo: ", "Du hast eine Liste von einem anderen Gerät geöffnet: "],
+  [" carte nuove (le altre sono già nella tua lista).", " new cards (the others are already in your list).", " nouvelles cartes (les autres sont déjà dans votre liste).", " cartas nuevas (las demás ya están en tu lista).", " neue Karten (die anderen sind schon in deiner Liste)."],
+  ["Aggiungi alla mia lista", "Add to my list", "Ajouter à ma liste", "Añadir a mi lista", "Zu meiner Liste hinzufügen"],
+  ["No, grazie", "No, thanks", "Non, merci", "No, gracias", "Nein, danke"],
+  ["Tutte le carte di questa lista sono già nella tua.", "All the cards in this list are already in yours.", "Toutes les cartes de cette liste sont déjà dans la vôtre.", "Todas las cartas de esta lista ya están en la tuya.", "Alle Karten dieser Liste sind schon in deiner."],
+  ["Va bene", "OK", "D'accord", "De acuerdo", "Okay"],
   ["Valore nel tempo", "Value over time", "Valeur dans le temps", "Valor en el tiempo", "Wert im Zeitverlauf"],
   ["In 7 giorni", "In 7 days", "En 7 jours", "En 7 días", "In 7 Tagen"],
   ["In 30 giorni", "In 30 days", "En 30 jours", "En 30 días", "In 30 Tagen"],
@@ -1215,16 +1227,36 @@ $('#bCopy').onclick=async()=>{
   const lines=[['Carta','Edizione','Foil','Copie','Prezzo','1 giorno','7 giorni','30 giorni','€ 1 giorno','€ 7 giorni','€ 30 giorni'].map(tr).join('\t'),...D.cards.map(c=>{const s=stats(c);return[c.name,c.setName,c.foil?tr('sì'):'',c.qty||1,s.last??'',s.d1?.toFixed(1)??'',s.d7?.toFixed(1)??'',s.d30?.toFixed(1)??'',s.e1?.toFixed(2)??'',s.e7?.toFixed(2)??'',s.e30?.toFixed(2)??''].join('\t')})];
   try{await navigator.clipboard.writeText(lines.join('\n'));say('Tabella copiata: incollala in un foglio di calcolo.')}catch{say('Non riesco a copiare negli appunti.')}
 };
+/* ---------- passare la lista a un altro dispositivo con un link ----------
+   La lista (senza lo storico dei prezzi, che il telefono riprende dall'archivio) viene compressa e messa dopo il # del link:
+   quella parte non arriva mai al server, resta tra i tuoi dispositivi. */
+const b64u=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=t=>{const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+const zip=async str=>b64u(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+const unzip=async t=>await new Response(new Blob([unb64u(t)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+$('#bSend').onclick=async()=>{
+  if(!D.cards.length)return say('La lista è vuota: non c\'è niente da mandare.');
+  try{const cards=D.cards.map(c=>{const o={...c};for(const k of['h','low','ctx','ctn','ctid','hitOn'])delete o[k];return o});
+    const url=location.origin+location.pathname+'#lista='+await zip(JSON.stringify({v:1,settings:D.settings,cards}));
+    if(navigator.share){try{await navigator.share({title:'TCG Trend',text:tr('La mia lista di carte su TCG Trend: apri il link sul telefono.'),url});return}catch(e){if(e.name==='AbortError')return}}
+    await navigator.clipboard.writeText(url);say(tr('Link copiato: mandalo a te stesso (per esempio su WhatsApp o per email) e aprilo sul telefono.'))}
+  catch(e){say('Non riesco a creare il link: '+e.message)}
+};
+async function receiveList(){
+  const m=location.hash.match(/^#lista=([A-Za-z0-9_-]+)/);if(!m)return;
+  history.replaceState(null,'',location.pathname+location.search);
+  let j;try{j=JSON.parse(await unzip(m[1]));if(!j||!Array.isArray(j.cards))throw 0}catch{return say('Il link della lista non è valido o è incompleto.')}
+  const key=c=>(c.game||'mtg')+'|'+c.id+'|'+(c.foil?1:0),have=new Set(D.cards.map(key)),nuove=j.cards.filter(c=>!have.has(key(c)));
+  const box=document.createElement('div');box.className='sheet recv';box.setAttribute('role','alertdialog');
+  box.innerHTML=nuove.length?'<p><span>Hai aperto una lista mandata da un altro dispositivo: </span><b>'+nuove.length+'</b><span> carte nuove (le altre sono già nella tua lista).</span></p><button class="main" data-r="1">Aggiungi alla mia lista</button> <button data-r="0">No, grazie</button>':'<p>Tutte le carte di questa lista sono già nella tua.</p><button data-r="0">Va bene</button>';
+  $('#mine').prepend(box);box.scrollIntoView({block:'center'});
+  box.onclick=async e=>{const b=e.target.closest('[data-r]');if(!b)return;box.remove();if(b.dataset.r!=='1')return;
+    const vuota=!D.cards.length;for(const c of nuove){c.h={};D.cards.push(c)}if(vuota&&j.settings)D.settings={...D.settings,...j.settings};
+    await save();renderGroups();render();say(nuove.length+' carte aggiunte. Carico i prezzi…');await srvSync(nuove);await save();render();renderMk();say(nuove.length+' carte aggiunte.')};
+}
 $('#bExport').onclick=()=>{const b=new Blob([JSON.stringify(D)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='prezzi-cardmarket-'+today()+'.json';document.body.append(a);a.click();a.remove();say('Copia salvata nella cartella dei download.')};
 $('#fImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.cards))throw new Error('non è una copia di questa app');D={settings:{threshold:10},...j};await save();$('#nThr').value=D.settings.threshold||10;$('#nEur').value=D.settings.eThr||'';renderGroups();shown=50;render();say('Dati caricati: '+D.cards.length+' carte.')}catch(err){say('Non riesco a caricare il file: '+err.message)}e.target.value=''};
 $('#bNotif').onclick=async()=>{try{if(!('Notification' in window))return say('Questo browser non ha le notifiche.');const p=await Notification.requestPermission();say(p==='granted'?'Notifiche attive.':'Notifiche non permesse dal browser.')}catch{say('Questo browser non permette le notifiche da un file aperto sul computer.')}};
-
-/* ---------- icon ---------- */
-function drawIcon(){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
-  g.fillStyle='#1c1626';g.beginPath();g.roundRect(8,8,240,240,52);g.fill();
-  g.strokeStyle='#c99a2e';g.lineWidth=14;g.lineJoin='round';g.lineCap='round';g.beginPath();g.moveTo(44,176);g.lineTo(98,122);g.lineTo(136,150);g.lineTo(210,72);g.stroke();
-  g.fillStyle='#c99a2e';g.beginPath();g.moveTo(214,58);g.lineTo(222,110);g.lineTo(176,80);g.closePath();g.fill();
-  g.fillStyle='#f4efe6';g.font='700 64px Georgia,serif';g.fillText('€',52,226);return cv.toDataURL('image/png')}
 
 /* ---------- start ---------- */
 function sample(){
@@ -1237,7 +1269,7 @@ function sample(){
     mk('Fierce Guardianship','Commander 2020','C20','35',[48,47.5,46.9,47.2,46,45.1,44.8,41.3],1)]};D.cards[4].target=42;D.cards[1].foil=true;D.cards[0].groups=['Esempio full art foil'];D.cards[2].groups=['Esempio full art foil'];
 }
 async function start(){
-  live=true;await load();await srvInit();
+  live=true;await load();await srvInit();receiveList();
   if(SRV){$('#faqNew').hidden=true;mkInit()}
   $('#nThr').value=D.settings.threshold||10;$('#nEur').value=D.settings.eThr||'';renderGroups();render();
   $('#bUpd').onclick=()=>update(true);
