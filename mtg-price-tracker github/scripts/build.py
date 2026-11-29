@@ -34,7 +34,14 @@ GAMES = {
     "mtg": {"name": "Magic: The Gathering", "cm": 1, "ct": 1, "variants": ["Normale", "Foil"], "formats": FORMATS},
     # One Piece: niente foil; la "versione" è la lingua (la tendenza di Cardmarket le mescola, l'EX+ di CardTrader no)
     "op": {"name": "One Piece", "cm": 18, "ct": 15, "variants": ["Inglese", "Giapponese"], "formats": [],
-           "cmPath": "OnePiece", "langs": ["en", "jp"], "ctSingles": [192]},
+           "cmPath": "OnePiece", "langs": ["en", "jp"], "ctSingles": [192], "langkey": "onepiece_language"},
+    # Pokémon e Yu-Gi-Oh!: le carte giapponesi sono espansioni a parte, quindi la "versione" è inglese o italiano.
+    # Per Pokémon si escludono le reverse holo, che su Cardmarket non sono la versione base.
+    "pk": {"name": "Pokémon", "cm": 6, "ct": 5, "variants": ["Inglese", "Italiano"], "formats": [],
+           "cmPath": "Pokemon", "langs": ["en", "it"], "ctSingles": [73], "langkey": "pokemon_language",
+           "exclude": ["pokemon_reverse"]},
+    "yg": {"name": "Yu-Gi-Oh!", "cm": 3, "ct": 4, "variants": ["Inglese", "Italiano"], "formats": [],
+           "cmPath": "YuGiOh", "langs": ["en", "it"], "ctSingles": [44], "langkey": "yugioh_language"},
 }
 GAME = dict(GAMES["mtg"], id="mtg")   # il gioco in lavorazione (lo sceglie --game)
 # Serie salvate per ogni edizione: e/f = prezzo di tendenza normale/foil (Scryfall),
@@ -367,7 +374,7 @@ def ex_level(ok):
     return round(sum(top) / len(top))
 
 
-def ct_ex(lst, langkey, lang, foil=None):
+def ct_ex(lst, langkey, lang, foil=None, exclude=()):
     """Media delle 3 offerte più economiche in condizione Mint/Near Mint/Slightly Played (centesimi) e quante sono."""
     ok = sorted((p.get("price") or {}).get("cents") for p in lst
                 if (p.get("properties_hash") or {}).get("condition") in CT_GOOD
@@ -375,6 +382,7 @@ def ct_ex(lst, langkey, lang, foil=None):
                 and (foil is None or bool((p.get("properties_hash") or {}).get("mtg_foil")) == foil)
                 and not (p.get("properties_hash") or {}).get("signed")
                 and not (p.get("properties_hash") or {}).get("altered")
+                and not any((p.get("properties_hash") or {}).get(k) for k in exclude)
                 and not p.get("graded") and (p.get("bundle_size") or 1) == 1
                 and (p.get("price") or {}).get("currency") == "EUR"
                 and (p.get("price") or {}).get("cents"))
@@ -393,7 +401,7 @@ def read_generic(token, guide):
     cur, info, done = {}, {}, 0
     CATALOG.clear()
     l1, l2 = GAME["langs"]
-    langkey = {15: "onepiece_language"}.get(GAME["ct"], "language")
+    langkey, excl = GAME.get("langkey", "language"), GAME.get("exclude", ())
     for e in exps:
         if time.time() - t0 > CT_BUDGET:
             print(f"CardTrader: tempo finito dopo {done} espansioni su {len(exps)}.")
@@ -418,8 +426,8 @@ def read_generic(token, guide):
             lst = prods.get(str(b["id"])) or []
             cmid = next((c for c in (b.get("card_market_ids") or []) if c in guide), None)
             tr, a7, lo, a1 = guide.get(cmid, (None,) * 4)
-            x, xn, xm = ct_ex(lst, langkey, l1)
-            y, yn, ym = ct_ex(lst, langkey, l2)
+            x, xn, xm = ct_ex(lst, langkey, l1, exclude=excl)
+            y, yn, ym = ct_ex(lst, langkey, l2, exclude=excl)
             if tr is None and x is None and y is None:
                 continue
             cid = f"{GAME['id']}-{b['id']}"

@@ -41,7 +41,7 @@ jobs:
           # Ogni gioco per conto suo: se l'aggiornamento di un gioco non riesce, si ripubblicano i suoi dati di ieri
           # e gli altri giochi vanno avanti. Magic è indispensabile: se mancano anche i dati di ieri, si ferma tutto.
           python "$B" --game mtg --out _site/data --prev "$PREV" || python "$B" --game mtg --restore --out _site/data --prev "$PREV"
-          for g in op; do
+          for g in op pk yg; do
             python "$B" --game $g --out _site/data --prev "$PREV" || python "$B" --game $g --restore --out _site/data --prev "$PREV" || echo "::warning::$g: nessun dato oggi"
           done
 
