@@ -802,7 +802,7 @@ function mkRows(){
     if(s==='oc'){const mn=r[foil?39:38],us=r[foil?41:40];
       if(!(mn&&us&&us>=300&&mn<=us*0.85&&us-mn>=200))continue;
       if(cmp&&lo&&mn>=lo)continue;
-      oc={mn,us,save:us-mn}}
+      oc={mn,us,save:(cmp&&lo?Math.min(us,lo):us)-mn}}   // risparmio vero: rispetto al più basso tra il solito e Cardmarket
     out.push({r,last,d,p:b?d/b*100:null,deal,ex,lo,oc,lc:weak(r,foil,P),save:oc?oc.save:deal!=null?lo-ex:null})}
   const by0={dl:x=>x.save,oc:x=>x.save,ea:x=>x.d==null?null:Math.abs(x.d),eu:x=>x.d,ed:x=>x.d==null?null:-x.d,pu:x=>x.p,pd:x=>x.p==null?null:-x.p,pr:x=>x.last}[s];
   // nelle classifiche di chi si muove, le variazioni poco affidabili vanno in fondo
