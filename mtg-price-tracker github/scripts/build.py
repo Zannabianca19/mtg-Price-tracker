@@ -610,6 +610,10 @@ def write_names(out, today, cur, info):
     print(f"names.json: {len(rows)} nomi di carte.")
 
 
+# momento della costruzione: il sito confronta quello di meta.json con quello dell'elenco che ha in cache
+BUILT = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def build_archive(a, today, old_days, hist, old_weeks, wk, cur, info):
 
     days = [d for d in old_days if d != today and d < today] + [today]
@@ -761,7 +765,7 @@ def build_archive(a, today, old_days, hist, old_weeks, wk, cur, info):
                   f, separators=(",", ":"), ensure_ascii=False)
     market.sort(key=lambda r: -max(r[6] or 0, r[10] or 0))
     with open(os.path.join(a.out, "market.json"), "w", encoding="utf-8") as f:
-        json.dump({"updated": today, "game": GAME, "formats": GAME["formats"], "cmPrefix": CM_PREFIX, "sets": set_names,
+        json.dump({"updated": today, "built": BUILT, "game": GAME, "formats": GAME["formats"], "cmPrefix": CM_PREFIX, "sets": set_names,
                    "fields": ["id", "name", "set", "cn", "legal", "cm", "price", "base1", "base7", "base30",
                               "foil", "foilBase1", "foilBase7", "foilBase30",
                               "sales7", "sales7Base1", "sales7Base7", "sales7Base30",
@@ -787,7 +791,7 @@ def build_archive(a, today, old_days, hist, old_weeks, wk, cur, info):
         print(f"reprints.json: {len(rp)} carte con una ristampa in arrivo.")
     n_cards = sum(len(d) for d in shard_data.values())
     with open(os.path.join(a.out, "meta.json"), "w", encoding="utf-8") as f:
-        json.dump({"updated": today, "days": cdays, "archiveDays": len(days), "archiveDayList": days, "weeks": weeks, "cards": n_cards, "source": "Scryfall bulk default_cards (Cardmarket trend price, EUR)"}, f)
+        json.dump({"updated": today, "built": BUILT, "days": cdays, "archiveDays": len(days), "archiveDayList": days, "weeks": weeks, "cards": n_cards, "source": "Scryfall bulk default_cards (Cardmarket trend price, EUR)"}, f)
     print(f"Fatto: {today}, {len(days)} giorni, {n_cards} carte, classifiche: " + ", ".join(f"{k}={len(v)}" for k, v in out_m.items()))
 
 

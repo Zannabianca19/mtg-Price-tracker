@@ -723,9 +723,20 @@ const exUrl=u=>{try{const x=new URL(u);if(!/(^|\.)cardmarket\.com$/.test(x.hostn
 const exLink=u=>{const e=exUrl(u);return e?'<a class="ex" href="'+esc(e)+'" target="_blank" rel="noopener" title="Apri Cardmarket con le sole offerte in condizione Excellent o migliore (serve l\'accesso a Cardmarket)">offerte EX+</a>':''};
 const ctLink=(id,n)=>'<a class="ex" href="https://www.cardtrader.com/cards/'+(+id)+'" target="_blank" rel="noopener" title="Offerte EX+ in inglese su CardTrader">CardTrader'+(n?' ('+n+')':'')+'</a>';
 const mkUrl=r=>!r[5]?'https://www.cardmarket.com/en/Magic/Products/Search?searchString='+encodeURIComponent(r[1]):/^https:\/\//.test(r[5])?r[5]:MK.cmPrefix+r[5];
+// L'elenco delle carte pesa qualche MB: lo teniamo nella cache del browser e lo mostriamo subito,
+// poi lo scarichiamo di nuovo solo se sul server c'è una versione più nuova (una volta al giorno).
 async function mkInit(){
   if(!SRV)return;
-  try{const q=await fetch(DATA()+'market.json',{cache:'no-cache'});if(!q.ok)return;MK=await q.json()}catch{return}
+  const url=DATA()+'market.json',g=GAME;let c=null;
+  try{const h=await (await caches.open('mk1')).match(url);if(h)c=await h.json()}catch{}
+  const ver=x=>x&&(x.built||x.updated);
+  if(c&&Array.isArray(c.cards)){MK=c;mkSetup();if(SRV.built&&ver(c)===ver(SRV))return}
+  try{const q=await fetch(url,{cache:'no-cache'});if(!q.ok)return;const cl=q.clone(),j=await q.json();
+    try{await (await caches.open('mk1')).put(url,cl)}catch{}
+    if(GAME!==g)return;if(c&&ver(c)===ver(j))return;
+    const had=!!c;MK=j;if(had)mkKey='stale';mkSetup()}catch{}
+}
+function mkSetup(){
   {const v=MK.game&&MK.game.variants;if(v){for(const id of['#mkF','#gLang']){const o=[...$(id).options].filter(x=>x.value!=='b');o[0].textContent=v[0];o[1].textContent=v[1]}}}
   REPR=new Map();if(GAME==='mtg')fetch(DATA()+'reprints.json',{cache:'no-cache'}).then(q=>q.ok?q.json():null).then(j=>{if(j&&j.cards){for(const[k,v]of Object.entries(j.cards))REPR.set(k,v);if(REPR.size){mkKey=null;renderMk();render()}}}).catch(()=>{});
   MKIMG.clear();MK.byId=new Map();for(const r of MK.cards){MK.byId.set(r[0],r);const u=imgOf(r);if(u)MKIMG.set(r[0],u)}
