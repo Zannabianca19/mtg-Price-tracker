@@ -20,3 +20,5 @@ jobs:
         env:
           CARDTRADER_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
         run: python "mtg-price-tracker github/scripts/esplora_ct.py" ${{ inputs.giochi }}
+      - name: Listini Cardmarket disponibili
+        run: python "mtg-price-tracker github/scripts/esplora_cm.py"
