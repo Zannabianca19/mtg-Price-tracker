@@ -934,7 +934,7 @@ function hPerch(){const m=H.el;if(!m||H.away||H.perch||m.classList.contains('dra
   H.perch=true;H.prevX=H.x;const x=Math.max(12,innerWidth-(r.left+r.width*.55)-w/2);
   hMove(x,90,()=>{if(!H.perch)return;m.classList.add('jump','perch');m.classList.remove('flip');setTimeout(()=>m.classList.remove('jump'),460);hPerchPos();hState('read')})}
 function hPerchPos(){if(!H.perch)return;const t=document.querySelector('#mkList .sheet'),m=H.el;if(!t){hUnperch();return}const r=t.getBoundingClientRect(),h=$('#mascB').offsetHeight;
-  if(r.top<70||r.top>innerHeight-30){hUnperch();return}m.style.setProperty('--ht2',(r.top-h*.86)+'px')}
+  if(r.top<70||r.top>innerHeight-30){hUnperch();return}m.style.setProperty('--ht2',(r.top-h*.86-$('#mascB').offsetTop)+'px')}   // il fumetto (anche nascosto) occupa spazio sopra di lui
 function hUnperch(){const m=H.el;if(!H.perch)return;H.perch=false;m.classList.add('jump');m.classList.remove('perch');setTimeout(()=>m.classList.remove('jump'),460);hFace()}
 function hFace(){const m=H.el,w=$('#mascB').offsetWidth;m.classList.toggle('flip',H.x>innerWidth/2-w/2)}   // guarda sempre verso il centro della pagina
 function hMove(x,speed,done){if(H.perch&&!done)hUnperch();const m=H.el,w=$('#mascB').offsetWidth;x=Math.max(-w-40,Math.min(innerWidth-w-8,x));const dist=Math.abs(x-H.x);
