@@ -938,7 +938,11 @@ async function mkInit(){
 }
 $('#mascBack').onclick=()=>{try{localStorage.removeItem('pc-masc-off');localStorage.removeItem('pc-masc')}catch{}$('#mascBack').hidden=true;const m=$('#masc');m.hidden=true;m.classList.remove('peek','on');mascot()};
 try{if(localStorage.getItem('pc-masc-off'))$('#mascBack').hidden=false}catch{}
-$('#mkMore').onclick=e=>{const c=$('#mk .ctrl'),o=c.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);e.currentTarget.textContent=tr(o?'Meno filtri':'Altri filtri')};
+$('#mkMore').onclick=e=>{const c=$('#mk .ctrl'),o=c.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);moreLbl()};
+/* quanti filtri nascosti sono attivi: si vede sul pulsante anche a filtri chiusi (es. il formato ricordato dall'ultima visita) */
+function moreLbl(){const b=$('#mkMore');if(!b)return;const o=b.getAttribute('aria-expanded')==='true';
+  const n=[['mkP','t'],['mkT','c'],['mkF','b'],['mkL',''],['mkMin','']].filter(([id,d])=>{const el=$('#'+id);return el&&!el.closest('label').hidden&&el.value.trim()!==d}).length;
+  b.textContent=tr(o?'Meno filtri':'Altri filtri')+(n&&!o?' ('+n+')':'')}
 // col mouse le tre carte in alto si inclinano un poco verso il puntatore e il riflesso lo segue (solo computer, niente se il sistema chiede meno movimento)
 {const fan=$('#fan');if(fan&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
   let raf=0;fan.addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const b=fan.getBoundingClientRect(),px=(e.clientX-b.left)/b.width-.5,py=(e.clientY-b.top)/b.height-.5;
@@ -1248,7 +1252,7 @@ function printsOf(r,foil){
     l.map(x=>'<tr'+(x[0]===r[0]?' class="cur"':'')+'><td><a href="'+esc(mkUrl(x))+'" target="_blank" rel="noopener"><span class="set">'+esc(x[2])+'</span>'+esc(MK.sets[x[2]]||'')+' #'+esc(x[3])+'</a>'+(inflated(x,foil)?INFL:'')+'</td><td>'+esc(eur(x[6]==null?null:x[6]/100))+'</td><td>'+esc(eur(x[10]==null?null:x[10]/100))+'</td><td>'+(x[foil?26:22]!=null&&x[32]?'<a href="https://www.cardtrader.com/cards/'+(+x[32])+'" target="_blank" rel="noopener">'+esc(eur(x[foil?26:22]/100))+'</a>':'—')+'</td>'+ch(x)+'</tr>').join('')+
     '</tbody></table></div><p class="note"><span>Solo le versioni che valgono almeno 1 €. Ordinate dalla più economica, </span>'+esc((foil?tf[1]:tf[0]).toLowerCase())+'.</p>';
 }
-function renderMk(){
+function renderMk(){moreLbl();
   if(!MK)return;
   const P=$('#mkP').value,avg=P==='a',ctm=P==='x';
   const rows=mkRows();mkSaveUrl();
