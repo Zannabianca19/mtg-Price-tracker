@@ -131,7 +131,7 @@ def main():
         mk = get(f"{SITE}data/{g}/market.json?v={int(time.time())}")
         deals, finds = candidates(mk, g)
         n = n_mtg if g == "mtg" else n_oth
-        print(f"\n===== {g}: dati del {mk.get('updated')} (costruiti {mk.get('built')}), {len(mk['rows'])} righe, "
+        print(f"\n===== {g}: dati del {mk.get('updated')} (costruiti {mk.get('built')}), {len(mk['cards'])} righe, "
               f"{len(deals)} affari, {len(finds)} occasioni =====")
         # campione: i migliori, più alcuni presi a metà classifica (non solo i casi estremi)
         sample = deals[:n // 2] + deals[len(deals) // 2: len(deals) // 2 + max(1, n // 4)] + finds[:max(2, n // 3)]
