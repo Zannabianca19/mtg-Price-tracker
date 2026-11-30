@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Qualita dei dati pubblicati
+        continue-on-error: true
+        run: python "mtg-price-tracker github/scripts/qualita_dati.py"
       - name: Verifica a campione su CardTrader
         env:
           CARDTRADER_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
