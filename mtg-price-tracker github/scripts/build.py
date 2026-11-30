@@ -215,7 +215,8 @@ def iter_cards(path):
             yield from ijson.items(f, "item")
 
 
-UPCOMING, OLDNAMES = {}, set()   # ristampe annunciate: versioni non ancora uscite di carte che esistono già
+UPCOMING, OLDNAMES = {}, set()
+LEGAL = {}   # nome -> stato in ogni formato di FORMATS: l legale, b bandita, r ristretta, n non legale   # ristampe annunciate: versioni non ancora uscite di carte che esistono già
 
 
 def read_bulk(path):
@@ -234,6 +235,10 @@ def read_bulk(path):
                         UPCOMING[nm] = [(c.get("set") or "").upper(), c.get("set_name", ""), rel]
                 elif rel:
                     OLDNAMES.add(nm)
+            nm0 = c.get("name", "")
+            if nm0 and nm0 not in LEGAL and c.get("set_type") not in ("token", "memorabilia", "minigame"):
+                lg0 = c.get("legalities") or {}
+                LEGAL[nm0] = "".join({"legal": "l", "banned": "b", "restricted": "r"}.get(lg0.get(fm), "n") for fm in FORMATS)
             pr = c.get("prices") or {}
             e, fo = cents(pr.get("eur")), cents(pr.get("eur_foil"))
             if e is None and fo is None:
@@ -473,7 +478,7 @@ def check_quality(prev_game, n_market, n_ct, n_cards):
 def restore(prev_game, out):
     """Ripubblica i dati di ieri di un gioco (quando l'aggiornamento di oggi non riesce)."""
     meta = json.loads(http(prev_game + "/meta.json"))
-    names = ["meta.json", "market.json", "movers.json", "catalog.json", "names.json", "reprints.json"] + [f"{d}/{sh}.json" for d in ("a", "h") for sh in SHARDS]
+    names = ["meta.json", "market.json", "movers.json", "catalog.json", "names.json", "reprints.json", "news.json", "legal.json"] + [f"{d}/{sh}.json" for d in ("a", "h") for sh in SHARDS]
     if meta.get("weeks"):
         names += [f"w/{sh}.json" for sh in SHARDS]
     for n in names:
@@ -638,6 +643,89 @@ def write_names(out, today, cur, info):
         json.dump({"updated": today, "fields": ["name", "trend", "id", "set", "foil", "cmLow", "exCT", "ctBlueprint"], "cards": rows},
                   f, separators=(",", ":"), ensure_ascii=False)
     print(f"names.json: {len(rows)} nomi di carte.")
+    return best
+
+
+SET_TYPES = ("core", "expansion", "masters", "draft_innovation", "commander", "funny", "starter", "duel_deck", "from_the_vault", "premium_deck")
+
+
+def write_news(a, today, best, rp, market):
+    """news.json: notizie ricavate dai dati, senza siti esterni.
+    - ban, sblocchi e restrizioni: confronto delle legalità di Scryfall con l'ultimo aggiornamento (legal.json)
+    - ristampe annunciate oggi: nomi nuovi rispetto all'ultimo reprints.json
+    - calendario dei set in uscita (API dei set di Scryfall) e carte più mosse della settimana
+    Le notizie restano 21 giorni."""
+    prev = getattr(a, "prev_game", "")
+    def get_prev(name):
+        try:
+            return json.loads(http(prev + "/" + name)) if prev else None
+        except Exception:
+            return None
+    old_news = get_prev("news.json") or {}
+    items = [it for it in old_news.get("items", []) if it.get("d", "") >= addd(today, -21) and it.get("d") != today]
+    keys = {it["k"] for it in items}
+    val = lambda nm: (best.get(nm) or [None, None])[1] or 0
+    cid = lambda nm: (best.get(nm) or [None, None, None])[2]
+    def add(it):
+        if it["k"] not in keys:
+            keys.add(it["k"])
+            items.append(it)
+    # ban e sblocchi
+    old_legal = get_prev("legal.json")
+    if old_legal:
+        for fi, fm in enumerate(FORMATS):
+            ch = {}
+            for nm, st in LEGAL.items():
+                o = old_legal.get(nm)
+                if not o or len(o) <= fi or o[fi] == st[fi]:
+                    continue
+                kind = {("l", "b"): "ban", ("r", "b"): "ban", ("b", "l"): "unban", ("b", "r"): "restrict", ("l", "r"): "restrict", ("r", "l"): "unban"}.get((o[fi], st[fi]))
+                if kind:
+                    ch.setdefault(kind, []).append(nm)
+            for kind, names in ch.items():
+                if len(names) > 60:   # troppe in una volta: è un cambio di dati di Scryfall, non un annuncio
+                    continue
+                names.sort(key=lambda n: -val(n))
+                add({"d": today, "k": f"{kind}:{fm}:{today}", "t": kind, "f": fm, "cards": [[n, cid(n), val(n)] for n in names[:12]], "n": len(names)})
+    with open(os.path.join(a.out, "legal.json"), "w", encoding="utf-8") as f:
+        json.dump(LEGAL, f, separators=(",", ":"), ensure_ascii=False)
+    # ristampe annunciate oggi (raggruppate per set)
+    old_rp = (get_prev("reprints.json") or {}).get("cards")
+    if old_rp is not None:
+        by_set = {}
+        for nm, v in rp.items():
+            if nm not in old_rp:
+                by_set.setdefault((v[0], v[1], v[2]), []).append(nm)
+        for (code, sname, rel), names in by_set.items():
+            names.sort(key=lambda n: -val(n))
+            add({"d": today, "k": f"reprint:{code}:{today}", "t": "reprint", "set": code, "setName": sname, "date": rel,
+                 "cards": [[n, cid(n), val(n)] for n in names[:12]], "n": len(names)})
+    # calendario dei set nei prossimi 45 giorni
+    cal = []
+    try:
+        sets = json.loads(http("https://api.scryfall.com/sets")).get("data", [])
+        for st in sets:
+            rel = st.get("released_at") or ""
+            if today <= rel <= addd(today, 45) and st.get("set_type") in SET_TYPES and not st.get("digital"):
+                code = (st.get("code") or "").upper()
+                rv = sorted((n for n, v in rp.items() if v[0] == code and val(n) >= 1000), key=lambda n: -val(n))
+                cal.append({"set": code, "name": st.get("name", ""), "date": rel, "type": st.get("set_type"), "cards": st.get("card_count", 0),
+                            "reprints": len(rv), "top": [[n, cid(n), val(n)] for n in rv[:5]]})
+        cal.sort(key=lambda x: x["date"])
+    except Exception as e:
+        print("Set in uscita non disponibili:", e)
+    # le più mosse della settimana (normali, almeno 5 €)
+    mv = [(r[1], r[2], r[0], r[6], r[6] - r[8]) for r in market if not str(r[0]).startswith("cm-") and r[6] and r[8] and r[6] >= 500]
+    week = {"up": [list(x) for x in sorted(mv, key=lambda x: -x[4])[:6] if x[4] > 0],
+            "down": [list(x) for x in sorted(mv, key=lambda x: x[4])[:6] if x[4] < 0]}
+    items.sort(key=lambda it: it["d"], reverse=True)
+    with open(os.path.join(a.out, "news.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": today, "formats": FORMATS, "items": items, "calendar": cal, "week": week}, f, separators=(",", ":"), ensure_ascii=False)
+    print(f"news.json: {len(items)} notizie, {len(cal)} set in uscita.")
+
+
+def addd(day, n):
+    return (datetime.date.fromisoformat(day) + datetime.timedelta(days=n)).isoformat()
 
 
 # momento della costruzione: il sito confronta quello di meta.json con quello dell'elenco che ha in cache
@@ -813,12 +901,16 @@ def build_archive(a, today, old_days, hist, old_weeks, wk, cur, info):
                       f, separators=(",", ":"), ensure_ascii=False)
         print(f"catalog.json: {len(CATALOG)} carte.")
     if GAME["id"] == "mtg":
-        write_names(a.out, today, cur, info)
+        best = write_names(a.out, today, cur, info)
         # ristampe annunciate: il nome ha già versioni uscite e una nuova in arrivo (di solito il prezzo scende)
         rp = {nm: v for nm, v in sorted(UPCOMING.items()) if nm in OLDNAMES}
         with open(os.path.join(a.out, "reprints.json"), "w", encoding="utf-8") as f:
             json.dump({"updated": today, "fields": ["set", "setName", "released"], "cards": rp}, f, separators=(",", ":"), ensure_ascii=False)
         print(f"reprints.json: {len(rp)} carte con una ristampa in arrivo.")
+        try:
+            write_news(a, today, best, rp, market)
+        except Exception as e:   # le notizie sono un extra: se qualcosa va storto, il resto si pubblica lo stesso
+            problem(f"notizie non aggiornate: {e}")
     n_cards = sum(len(d) for d in shard_data.values())
     n_ct = sum(1 for c in cur.values() if c.get("x") or c.get("y"))
     if getattr(a, "prev_game", ""):
