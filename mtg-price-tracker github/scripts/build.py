@@ -509,6 +509,7 @@ def main():
     ap.add_argument("--guide", default="", help="listino Cardmarket locale (prove)")
     ap.add_argument("--game", default="mtg", choices=sorted(GAMES))
     ap.add_argument("--restore", action="store_true", help="ripubblica i dati di ieri del gioco e basta")
+    ap.add_argument("--copy", action="store_true", help="come --restore, ma senza segnalarlo come problema (modifiche al solo sito)")
     a = ap.parse_args()
     today = a.today or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     global GAME
@@ -516,8 +517,9 @@ def main():
     a.out = os.path.join(a.out, a.game)          # data/<gioco>/
     os.makedirs(a.out, exist_ok=True)
     prev_game = a.prev.rstrip("/") + "/" + a.game if a.prev else ""
-    if a.restore:
-        problem("aggiornamento non riuscito, ripubblicati i dati precedenti")
+    if a.restore or a.copy:
+        if a.restore:
+            problem("aggiornamento non riuscito, ripubblicati i dati precedenti")
         restore(prev_game, a.out)
         return
     old_days, hist, old_weeks, wk = read_prev(prev_game)

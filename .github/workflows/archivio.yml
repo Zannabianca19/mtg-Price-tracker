@@ -43,6 +43,16 @@ jobs:
           CHECK_FILE: ${{ runner.temp }}/problemi.txt
         run: |
           B="mtg-price-tracker github/scripts/build.py"
+          # Una modifica al sito (push) non ricostruisce i prezzi: ripubblica i dati già online. Così di notte
+          # non nasce un "giorno nuovo" con i prezzi di ieri (variazioni a zero). I prezzi si aggiornano col giro
+          # programmato, o avviando a mano il workflow (anche dopo una modifica al builder).
+          if [ "${{ github.event_name }}" = "push" ]; then
+            for g in mtg op pk yg; do python "$B" --game $g --copy --out _site/data --prev "$PREV" || echo "$g: dati non ripubblicati" >> "$CHECK_FILE"; done
+            n=0; [ -f "$CHECK_FILE" ] && n=$(wc -l < "$CHECK_FILE")
+            echo "problemi=$n" >> "$GITHUB_OUTPUT"
+            { echo "testo<<FINE"; [ -f "$CHECK_FILE" ] && cat "$CHECK_FILE"; echo "FINE"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Ogni gioco per conto suo: se l'aggiornamento di un gioco non riesce, si ripubblicano i suoi dati di ieri
           # e gli altri giochi vanno avanti. Magic è indispensabile: se mancano anche i dati di ieri, si ferma tutto.
           python "$B" --game mtg --out _site/data --prev "$PREV" || python "$B" --game mtg --restore --out _site/data --prev "$PREV"

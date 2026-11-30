@@ -873,7 +873,7 @@ function renderHero(){
   if(!MK)return;
   $('#heroDate').textContent="Prezzi dall'archivio comune, aggiornati il "+fmtDate(MK.updated);
   let top=MK.cards.filter(r=>r[6]!=null&&r[7]&&!r[0].startsWith('cm-')&&!inflated(r,false)&&!inflated({...r,6:r[7]},false)).map(r=>({r,d:r[6]-r[7]})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,3);
-  const moved=top.length===3;if(!moved)top=MK.cards.filter(r=>r[6]!=null&&!r[0].startsWith('cm-')).slice(0,3).map(r=>({r,d:null}));
+  const moved=top.length===3&&top[0].d!==0;   // se oggi non si è mosso niente (prezzi non ancora aggiornati), le più careif(!moved)top=MK.cards.filter(r=>r[6]!=null&&!r[0].startsWith('cm-')).slice(0,3).map(r=>({r,d:null}));
   $('#fanCap').textContent=moved?'Le tre carte che si sono mosse di più in euro nell\'ultimo giorno':'Le carte più care oggi';
   const order=[top[1],top[0],top[2]].filter(Boolean);
   $('#fan').querySelectorAll('.pc').forEach((a,i)=>{const x=order[i];if(!x){a.hidden=true;return}const r=x.r;
