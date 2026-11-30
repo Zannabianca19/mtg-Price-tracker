@@ -66,18 +66,25 @@ a{color:var(--blue)}
 h1{font-weight:800;font-stretch:72%;font-size:clamp(40px,6.2vw,76px);line-height:.94;letter-spacing:-.005em;margin:0 0 18px;text-wrap:balance}
 .sub{color:#c6d5e0;margin:0;max-width:46ch;font-size:clamp(16px,1.5vw,18px)}
 .upd{color:var(--matMute);font-size:14px;margin:18px 0 0}
-.fan{position:relative;height:clamp(310px,32vw,420px);margin:0;padding-bottom:30px}
-.pc{position:absolute;left:50%;top:46%;width:clamp(150px,15.5vw,206px);aspect-ratio:488/680;border-radius:4.75%/3.4%;background:#24465e;box-shadow:0 18px 40px #0007;text-decoration:none;color:inherit;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r))}
+.fan{position:relative;height:clamp(310px,32vw,420px);margin:0;padding-bottom:30px;perspective:1100px}
+.pc{position:absolute;left:50%;top:46%;width:clamp(150px,15.5vw,206px);aspect-ratio:488/680;border-radius:4.75%/3.4%;background:#24465e;box-shadow:0 18px 40px #0007;text-decoration:none;color:inherit;transform:translate(-50%,-50%) translate(var(--x),calc(var(--y) + var(--lift,0%))) rotate(var(--r)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
 .pc:nth-child(1){--x:-62%;--y:4%;--r:-9deg;z-index:1}.pc:nth-child(2){--x:0%;--y:-3%;--r:0deg;z-index:3}.pc:nth-child(3){--x:62%;--y:4%;--r:9deg;z-index:2}
 .pc img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
-.pc:hover,.pc:focus-visible{z-index:5}
+.pc:hover,.pc:focus-visible{z-index:5;--lift:-5%;box-shadow:0 26px 50px #0009}
+/* riflesso olografico, come una carta foil: passa ogni tanto su una carta alla volta e, col mouse, segue il puntatore */
+.pc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;mix-blend-mode:screen;opacity:.0;
+  background:linear-gradient(112deg,transparent 32%,#ffffff55 44%,#ffe08a40 49%,#8fd3ff38 54%,transparent 66%);background-size:260% 100%;background-position:var(--mx,130%) 0}
+.tag{z-index:2}
+.fan.tilt .pc::after{opacity:.9;transition:background-position .12s linear}
 .tag{position:absolute;right:-10px;bottom:16%;background:var(--tag);color:#1a1c20;font-weight:800;font-size:15px;line-height:1.15;padding:6px 10px 5px;border-radius:3px;transform:rotate(-4deg);box-shadow:0 3px 8px #0005;white-space:nowrap;text-align:right}
 .tag small{display:block;font-weight:600;font-size:12px}
 .pc:nth-child(1) .tag{right:auto;left:-10px;transform:rotate(4deg)}
 .tag.down{color:#8f1017}.tag.up{color:#00552e}
 .fan figcaption{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:13px;color:var(--matMute)}
-@media(prefers-reduced-motion:no-preference){.pc{animation:deal .7s cubic-bezier(.2,.8,.2,1) both}.pc:nth-child(2){animation-delay:.08s}.pc:nth-child(3){animation-delay:.16s}
-  @keyframes deal{from{opacity:0;transform:translate(-50%,-50%) translate(0,40%) rotate(0deg)}}}
+@media(prefers-reduced-motion:no-preference){.pc{animation:deal .7s cubic-bezier(.2,.8,.2,1) backwards}.pc:nth-child(2){animation-delay:.08s}.pc:nth-child(3){animation-delay:.16s}
+  @keyframes deal{from{opacity:0;transform:translate(-50%,-50%) translate(0,40%) rotate(0deg)}}
+  .fan:not(.tilt) .pc::after{animation:sheen 8s ease-in-out infinite}.pc:nth-child(2)::after{animation-delay:2.7s!important}.pc:nth-child(3)::after{animation-delay:5.4s!important}
+  @keyframes sheen{0%,72%{background-position:130% 0;opacity:0}76%{opacity:.95}96%{opacity:.95}100%{background-position:-30% 0;opacity:0}}}
 
 /* sezioni */
 main{padding-bottom:64px}
@@ -768,6 +775,11 @@ async function mkInit(){
     const had=!!c;MK=j;if(had)mkKey='stale';mkSetup()}catch{}
 }
 $('#mkMore').onclick=e=>{const c=$('#mk .ctrl'),o=c.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o);e.currentTarget.textContent=tr(o?'Meno filtri':'Altri filtri')};
+// col mouse le tre carte in alto si inclinano un poco verso il puntatore e il riflesso lo segue (solo computer, niente se il sistema chiede meno movimento)
+{const fan=$('#fan');if(fan&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  let raf=0;fan.addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const b=fan.getBoundingClientRect(),px=(e.clientX-b.left)/b.width-.5,py=(e.clientY-b.top)/b.height-.5;
+    fan.classList.add('tilt');fan.style.setProperty('--ry',(px*16).toFixed(2)+'deg');fan.style.setProperty('--rx',(-py*10).toFixed(2)+'deg');fan.style.setProperty('--mx',(110-(px+.5)*120).toFixed(1)+'%')})});
+  fan.addEventListener('pointerleave',()=>{fan.classList.remove('tilt');for(const k of['--ry','--rx','--mx'])fan.style.removeProperty(k)})}}
 function mkSetup(){
   {const v=MK.game&&MK.game.variants;if(v){for(const id of['#mkF','#gLang']){const o=[...$(id).options].filter(x=>x.value!=='b');o[0].textContent=v[0];o[1].textContent=v[1]}}}
   REPR=new Map();if(GAME==='mtg')fetch(DATA()+'reprints.json',{cache:'no-cache'}).then(q=>q.ok?q.json():null).then(j=>{if(j&&j.cards){for(const[k,v]of Object.entries(j.cards))REPR.set(k,v);if(REPR.size){mkKey=null;renderMk();render()}}}).catch(()=>{});
