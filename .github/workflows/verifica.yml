@@ -1,0 +1,22 @@
+name: Verifica affari
+on:
+  workflow_dispatch:
+    inputs:
+      quante:
+        description: "Quante carte Magic e quante per gli altri giochi"
+        default: "12 5"
+permissions:
+  contents: read
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Verifica a campione su CardTrader
+        env:
+          CARDTRADER_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
+        run: python "mtg-price-tracker github/scripts/verifica_offerte.py" ${{ inputs.quante }}
