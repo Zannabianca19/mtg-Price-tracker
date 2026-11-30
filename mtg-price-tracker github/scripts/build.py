@@ -353,6 +353,7 @@ def read_cardtrader(token, cards):
                             and (p.get("properties_hash") or {}).get("mtg_language", "en") == "en"
                             and not (p.get("properties_hash") or {}).get("signed")
                             and not (p.get("properties_hash") or {}).get("altered")
+                            and (p.get("user") or {}).get("can_sell_via_hub", True)   # solo offerte con CardTrader Zero: le altre hanno spese di spedizione a parte, spesso alte
                             and not p.get("graded") and (p.get("bundle_size") or 1) == 1
                             and (p.get("price") or {}).get("currency") == "EUR"
                             and (p.get("price") or {}).get("cents"))
@@ -389,6 +390,7 @@ def ct_ex(lst, langkey, lang, foil=None, exclude=()):
                 and (foil is None or bool((p.get("properties_hash") or {}).get("mtg_foil")) == foil)
                 and not (p.get("properties_hash") or {}).get("signed")
                 and not (p.get("properties_hash") or {}).get("altered")
+                and (p.get("user") or {}).get("can_sell_via_hub", True)
                 and not any((p.get("properties_hash") or {}).get(k) for k in exclude)
                 and not p.get("graded") and (p.get("bundle_size") or 1) == 1
                 and (p.get("price") or {}).get("currency") == "EUR"
