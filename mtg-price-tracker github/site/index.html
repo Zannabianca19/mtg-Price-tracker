@@ -904,7 +904,7 @@ $('#bImpG').onclick=async()=>{
   sel.value=GAME;$('#gameBox').hidden=GAMES.length<2;
   const fix=()=>{if(sel.value!==GAME)sel.value=GAME;const l=$('#selLang');if(l&&l.value!==LANG)l.value=LANG};addEventListener('pageshow',fix);setTimeout(fix,0);
   gameUI();
-  sel.addEventListener('change',async()=>{GAME=sel.value;try{localStorage.setItem('pc-game',GAME)}catch{}
+  sel.addEventListener('change',async()=>{GAME=sel.value;try{localStorage.setItem('pc-game',GAME)}catch{}mkSaveUrl();
     SRV=SRVG.get(GAME)||null;MK=null;mkKey=null;mkOpen.clear();mkShown=50;$('#mk').hidden=true;
     gameUI();
     await srvInit();if(SRV)await mkInit();else mkSaveUrl()});
@@ -1093,7 +1093,7 @@ function mkSetup(){
   MK.q=MK.cards.map(r=>(r[1]+' '+r[2]+' '+(MK.sets[r[2]]||'')).toLowerCase());
   const sel=$('#mkL'),cur=sel.value;sel.replaceChildren(...[['','Qualsiasi formato'],...MK.formats.map(f=>[f,FMT_LABEL[f]||f])].map(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;return o}));sel.value=cur||'';
   const U=new URLSearchParams(location.search);
-  if(!mkKey){for(const[k,id]of MKP)if(U.has(k)){const el=$('#'+id),v=U.get(k);if(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===v))el.value=v}
+  if(!mkKey){for(const[k,id]of MKP)if(k!=='g'&&U.has(k)){/* il gioco si legge solo all'apertura: qui rimetterebbe nel menu quello vecchio */const el=$('#'+id),v=U.get(k);if(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===v))el.value=v}
     if(!U.has('w')){const w=$('#mkW');w.value=MK.cards.some(r=>r[8]!=null)?'7':'1'}
     // scende all'elenco solo alla prima apertura da un link con una ricerca, non quando cambi gioco
     if(!mkSetup.done&&[...U.keys()].some(k=>k!=='g'&&MKP.some(m=>m[0]===k)))setTimeout(()=>$('#mk').scrollIntoView(),50)}
