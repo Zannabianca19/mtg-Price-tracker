@@ -289,8 +289,8 @@ tr.det td{background:var(--soft);text-align:left;white-space:normal;padding:12px
   <a class="brand" href="#top" id="top"><svg viewBox="0 0 22 28" aria-hidden="true"><rect x="1" y="1" width="20" height="26" rx="2.5" fill="none" stroke="#f7d046" stroke-width="2"/><path d="M5 19l4.5-5 3.5 2.6L17 11M13.5 11H17v3.5" fill="none" stroke="#f7d046" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>TCG Trend</a>
   <nav><a href="#news" id="navNews">News</a><a href="#mk">All cards</a><a href="#deck" id="navDeck">Deck cost</a><a href="#mine">Your list</a><a href="#how-it-works">How it works</a></nav>
   <button class="inst" id="bInst" hidden>Install the app</button>
-  <label class="lang" id="gameBox" hidden>Game <select id="selGame"></select></label>
-  <label class="lang">Language <select id="selLang"></select></label>
+  <label class="lang" id="gameBox" hidden>Game <select id="selGame" autocomplete="off"></select></label>
+  <label class="lang">Language <select id="selLang" autocomplete="off"></select></label>
 </div></header>
 <div class="howinst" id="howInst" hidden role="dialog" aria-labelledby="hiT"><div class="wrap">
   <p><strong id="hiT">Put the site on your phone's home screen</strong></p>
@@ -902,6 +902,7 @@ $('#bImpG').onclick=async()=>{
   const sel=$('#selGame');
   sel.replaceChildren(...GAMES.map(g=>{const o=document.createElement('option');o.value=g.id;o.textContent=g.name;return o}));
   sel.value=GAME;$('#gameBox').hidden=GAMES.length<2;
+  addEventListener('pageshow',()=>{if(sel.value!==GAME)sel.value=GAME});setTimeout(()=>{if(sel.value!==GAME)sel.value=GAME},0);
   gameUI();
   sel.addEventListener('change',async()=>{GAME=sel.value;try{localStorage.setItem('pc-game',GAME)}catch{}
     SRV=SRVG.get(GAME)||null;MK=null;mkKey=null;mkOpen.clear();mkShown=50;$('#mk').hidden=true;
@@ -1094,7 +1095,9 @@ function mkSetup(){
   const U=new URLSearchParams(location.search);
   if(!mkKey){for(const[k,id]of MKP)if(U.has(k)){const el=$('#'+id),v=U.get(k);if(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===v))el.value=v}
     if(!U.has('w')){const w=$('#mkW');w.value=MK.cards.some(r=>r[8]!=null)?'7':'1'}
-    if([...U.keys()].some(k=>MKP.some(m=>m[0]===k)))setTimeout(()=>$('#mk').scrollIntoView(),50)}
+    // scende all'elenco solo alla prima apertura da un link con una ricerca, non quando cambi gioco
+    if(!mkSetup.done&&[...U.keys()].some(k=>k!=='g'&&MKP.some(m=>m[0]===k)))setTimeout(()=>$('#mk').scrollIntoView(),50)}
+  mkSetup.done=true;
   $('#mk').hidden=false;renderMk();renderHero();newsInit();if(!mascot.done){mascot.done=1;setTimeout(mascot,1800)}
 }
 // tendenza forse gonfiata: la tendenza di Cardmarket è molto sopra la copia più economica in vendita e anche sopra
