@@ -438,6 +438,14 @@ def read_generic(token, guide):
             tr, a7, lo, a1 = guide.get(cmid, (None,) * 4)
             x, xn, xm = ct_ex(lst, langkey, l1, exclude=excl)
             y, yn, ym = ct_ex(lst, langkey, l2, exclude=excl)
+            # come per Magic: EX+ oltre 5 volte il prezzo di Cardmarket è quasi sempre un'altra versione abbinata male
+            # (Dragonite LA 429 € contro 6 €, Enel Treasure Cup 2797 € contro 110 €): meglio nessun prezzo
+            ref = max(tr or 0, lo or 0)
+            if ref:
+                if x and x >= 100 and x > 5 * ref:
+                    x, xn, xm = None, 0, None
+                if y and y >= 100 and y > 5 * ref:
+                    y, yn, ym = None, 0, None
             if tr is None and x is None and y is None:
                 continue
             cid = f"{GAME['id']}-{b['id']}"
@@ -569,6 +577,8 @@ def read_sealed(pg, cur, info):
         g = pg.get(pid)
         if not pid or not g or not g[6]:
             continue
+        if re.match(r"^\w*\s*Collection \((Up to|More than)", p.get("name") or ""):
+            continue   # lotti di carte sfuse a peso (Mini/Maxi/Mega Collection): la tendenza non vuol dire niente
         s7, _, lo, _, d1, _, tr = g
         cat = re.sub(r"^Magic\s+", "", p.get("categoryName") or "Sealed").strip()
         cid = f"cm-{pid}"
