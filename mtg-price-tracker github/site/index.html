@@ -150,6 +150,19 @@ td.weak{opacity:.55;cursor:help}
   #mkList .stack tr:not(.det) td:nth-child(6){grid-column:2;grid-row:2}
   #mkList .stack tr.det{display:block}
 }
+/* Trendy, la mascotte (originale) di TCG Trend: sbuca dall'angolo una volta al giorno con una notizia */
+#masc{position:fixed;right:14px;bottom:0;z-index:30;display:flex;align-items:flex-end;gap:6px;pointer-events:none}
+#masc .mb{width:96px;height:112px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transform:translateY(105%);transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+#masc .mb svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 10px #0004)}
+#masc .bub{max-width:260px;margin-bottom:70px;padding:12px 30px 12px 14px;background:var(--card);color:var(--ink);border:2px solid var(--mat);border-radius:14px 14px 4px 14px;box-shadow:0 10px 26px #0003;font-size:14px;line-height:1.4;position:relative;pointer-events:auto;opacity:0;transform:translateY(8px) scale(.96);transition:opacity .3s .45s,transform .3s .45s;cursor:pointer}
+#masc .bub p{margin:0}#masc .bub b{color:var(--mat)}#masc .bub b.up{color:var(--up)}#masc .bub b.down{color:var(--down)}
+#masc .mx{position:absolute;top:4px;right:4px;min-height:0;width:24px;height:24px;padding:0;border:0;background:none;color:var(--mute);font-size:18px;line-height:1}
+#masc.on .mb{transform:translateY(8%)}#masc.on .bub{opacity:1;transform:none}
+@media(prefers-reduced-motion:no-preference){#masc.on .wave{animation:wave 1.1s ease-in-out .7s 3;transform-origin:58px 150px}
+  #masc .eyes{animation:blink 5s infinite;transform-origin:120px 100px}
+  @keyframes wave{50%{transform:rotate(-22deg)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}}
+@media(prefers-reduced-motion:reduce){#masc .mb,#masc .bub{transition:none}}
+@media(max-width:600px){#masc{right:6px}#masc .mb{width:72px;height:84px}#masc .bub{max-width:210px;margin-bottom:52px;font-size:13px}}
 details.val{margin:0 0 10px}
 .recv{padding:14px 16px;margin:0 0 14px;border-color:var(--blue)}.recv p{margin:0 0 10px}
 .prh{font-size:15px;margin:14px 0 6px}table.prt tr.cur td{background:color-mix(in srgb,var(--blue) 10%,transparent)}details.val summary{cursor:pointer;font-weight:600;padding:6px 0}
@@ -453,6 +466,10 @@ RECS.push(...[["Occasioni di oggi: copie EX+ appena messe in vendita su CardTrad
   ["Va bene", "OK", "D'accord", "De acuerdo", "Okay"],
   ["Altri filtri", "More filters", "Plus de filtres", "Más filtros", "Weitere Filter"],
   ["Meno filtri", "Fewer filters", "Moins de filtres", "Menos filtros", "Weniger Filter"],
+  ["Ehi! Una carta della tua lista si è mossa: ", "Hey! A card in your list has moved: ", "Hé ! Une carte de votre liste a bougé : ", "¡Eh! Una carta de tu lista se ha movido: ", "Hey! Eine Karte deiner Liste hat sich bewegt: "],
+  ["Ciao, sono Trendy! Oggi la carta che si è mossa di più è ", "Hi, I'm Trendy! Today the card that moved the most is ", "Salut, je suis Trendy ! Aujourd'hui, la carte qui a le plus bougé est ", "¡Hola, soy Trendy! Hoy la carta que más se ha movido es ", "Hallo, ich bin Trendy! Heute hat sich diese Karte am meisten bewegt: "],
+  ["Ciao, sono Trendy! Segui le tue carte e ti dico io quando si muovono.", "Hi, I'm Trendy! Follow your cards and I'll tell you when they move.", "Salut, je suis Trendy ! Suivez vos cartes et je vous dirai quand elles bougent.", "¡Hola, soy Trendy! Sigue tus cartas y te avisaré cuando se muevan.", "Hallo, ich bin Trendy! Verfolge deine Karten und ich sage dir, wenn sie sich bewegen."],
+  ["Chiudi", "Close", "Fermer", "Cerrar", "Schließen"],
   ["Valore nel tempo", "Value over time", "Valeur dans le temps", "Valor en el tiempo", "Wert im Zeitverlauf"],
   ["In 7 giorni", "In 7 days", "En 7 jours", "En 7 días", "In 7 Tagen"],
   ["In 30 giorni", "In 30 days", "En 30 jours", "En 30 días", "In 30 Tagen"],
@@ -794,6 +811,24 @@ $('#mkMore').onclick=e=>{const c=$('#mk .ctrl'),o=c.classList.toggle('open');e.c
   let raf=0;fan.addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const b=fan.getBoundingClientRect(),px=(e.clientX-b.left)/b.width-.5,py=(e.clientY-b.top)/b.height-.5;
     fan.classList.add('tilt');fan.style.setProperty('--ry',(px*16).toFixed(2)+'deg');fan.style.setProperty('--rx',(-py*10).toFixed(2)+'deg');fan.style.setProperty('--mx',(110-(px+.5)*120).toFixed(1)+'%')})});
   fan.addEventListener('pointerleave',()=>{fan.classList.remove('tilt');for(const k of['--ry','--rx','--mx'])fan.style.removeProperty(k)})}}
+/* ---------- Trendy, la mascotte ---------- */
+// Sbuca una volta al giorno (per dispositivo), con la notizia più utile: una carta della tua lista che si è mossa,
+// oppure la carta che si è mossa di più oggi. Si chiude con la ×, o da sola dopo 12 secondi.
+function mascot(){
+  try{if(localStorage.getItem('pc-masc')===today())return}catch{}
+  const m=$('#masc');if(!m||!m.hidden)return;
+  let msg='',go='#mk';
+  const mine=D.cards.filter(c=>gameOf(c)===GAME).map(c=>({c,e:stats(c).e1})).filter(x=>x.e!=null&&Math.abs(x.e)>=1).sort((a,b)=>Math.abs(b.e)-Math.abs(a.e))[0];
+  if(mine){msg='<span>Ehi! Una carta della tua lista si è mossa: </span><b translate="no">'+esc(mine.c.name)+'</b> <b class="'+cls(mine.e)+'">'+esc(eurTxt(mine.e))+'</b>';go='#mine'}
+  else if(MK){const t=MK.cards.filter(r=>r[6]!=null&&r[7]&&!r[0].startsWith('cm-')&&!inflated(r,false)).map(r=>({r,d:r[6]-r[7]})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];
+    if(t&&t.d)msg='<span>Ciao, sono Trendy! Oggi la carta che si è mossa di più è </span><b translate="no">'+esc(t.r[1])+'</b> <b class="'+cls(t.d)+'">'+esc(eurTxt(t.d/100))+'</b>'}
+  if(!msg)msg='<span>Ciao, sono Trendy! Segui le tue carte e ti dico io quando si muovono.</span>';
+  $('#mascT').innerHTML=msg;m.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.add('on')));
+  const close=()=>{m.classList.remove('on');setTimeout(()=>{m.hidden=true},650);try{localStorage.setItem('pc-masc',today())}catch{}};
+  const tm=setTimeout(close,12000);
+  m.querySelector('.mx').onclick=e=>{e.stopPropagation();clearTimeout(tm);close()};
+  m.querySelector('.bub').onclick=$('#mascB').onclick=()=>{clearTimeout(tm);close();document.querySelector(go)?.scrollIntoView({behavior:'smooth'})};
+}
 function mkSetup(){
   {const v=MK.game&&MK.game.variants;if(v){for(const id of['#mkF','#gLang']){const o=[...$(id).options].filter(x=>x.value!=='b');o[0].textContent=v[0];o[1].textContent=v[1]}}}
   REPR=new Map();if(GAME==='mtg')fetch(DATA()+'reprints.json',{cache:'no-cache'}).then(q=>q.ok?q.json():null).then(j=>{if(j&&j.cards){for(const[k,v]of Object.entries(j.cards))REPR.set(k,v);if(REPR.size){mkKey=null;renderMk();render()}}}).catch(()=>{});
@@ -806,7 +841,7 @@ function mkSetup(){
   if(!mkKey){for(const[k,id]of MKP)if(U.has(k)){const el=$('#'+id),v=U.get(k);if(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===v))el.value=v}
     if(!U.has('w')){const w=$('#mkW');w.value=MK.cards.some(r=>r[8]!=null)?'7':'1'}
     if([...U.keys()].some(k=>MKP.some(m=>m[0]===k)))setTimeout(()=>$('#mk').scrollIntoView(),50)}
-  $('#mk').hidden=false;renderMk();renderHero();
+  $('#mk').hidden=false;renderMk();renderHero();if(!mascot.done){mascot.done=1;setTimeout(mascot,1800)}
 }
 // tendenza forse gonfiata: la tendenza di Cardmarket è molto sopra la copia più economica in vendita e anche sopra
 // le copie EX+ su CardTrader (o, senza queste, della media vendite a 7 giorni / mediana della media giornaliera).
@@ -1330,5 +1365,6 @@ async function start(){
 start();
 }
 </script>
+<div id="masc" hidden><div class="bub" role="status"><button class="mx" aria-label="Chiudi" title="Chiudi">×</button><p id="mascT"></p></div><button class="mb" id="mascB" aria-label="Trendy"><svg viewBox="0 0 240 280" aria-hidden="true"> <ellipse cx="120" cy="266" rx="62" ry="8" fill="#0f3046" opacity=".18"/> <rect x="84" y="236" width="22" height="26" rx="10" fill="#0f3046"/> <rect x="134" y="236" width="22" height="26" rx="10" fill="#0f3046"/> <g class="wave"><path d="M58 150 C34 138 28 112 36 92" fill="none" stroke="#0f3046" stroke-width="12" stroke-linecap="round"/><circle cx="36" cy="88" r="10" fill="#f7d046" stroke="#0f3046" stroke-width="6"/></g> <rect x="54" y="40" width="132" height="200" rx="18" fill="#f7d046" stroke="#0f3046" stroke-width="8"/> <rect x="68" y="56" width="104" height="96" rx="10" fill="#fff6cf"/> <g class="eyes"><ellipse cx="100" cy="100" rx="11" ry="14" fill="#0f3046"/><ellipse cx="140" cy="100" rx="11" ry="14" fill="#0f3046"/></g> <circle cx="104" cy="94" r="4" fill="#fff"/> <circle cx="144" cy="94" r="4" fill="#fff"/> <ellipse cx="86" cy="124" rx="9" ry="5" fill="#ff9a8a" opacity=".8"/> <ellipse cx="154" cy="124" rx="9" ry="5" fill="#ff9a8a" opacity=".8"/> <path d="M106 122 Q120 136 134 122" fill="none" stroke="#0f3046" stroke-width="6" stroke-linecap="round"/> <path d="M76 214 L102 188 L120 200 L156 168" fill="none" stroke="#0f3046" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/> <path d="M138 166 L158 166 L158 186" fill="none" stroke="#0f3046" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/> <path d="M186 160 C204 154 210 136 206 118" fill="none" stroke="#0f3046" stroke-width="12" stroke-linecap="round"/> <line x1="206" y1="130" x2="206" y2="40" stroke="#0f3046" stroke-width="6" stroke-linecap="round"/> <path d="M206 42 L236 54 L206 66 Z" fill="#3cc47c" stroke="#0f3046" stroke-width="5" stroke-linejoin="round"/> <circle cx="206" cy="122" r="10" fill="#f7d046" stroke="#0f3046" stroke-width="6"/> <path d="M150 40 C152 26 166 20 174 28" fill="none" stroke="#0f3046" stroke-width="6" stroke-linecap="round"/> </svg></button></div>
 </body>
 </html>
