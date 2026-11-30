@@ -902,7 +902,7 @@ $('#bImpG').onclick=async()=>{
   const sel=$('#selGame');
   sel.replaceChildren(...GAMES.map(g=>{const o=document.createElement('option');o.value=g.id;o.textContent=g.name;return o}));
   sel.value=GAME;$('#gameBox').hidden=GAMES.length<2;
-  addEventListener('pageshow',()=>{if(sel.value!==GAME)sel.value=GAME});setTimeout(()=>{if(sel.value!==GAME)sel.value=GAME},0);
+  const fix=()=>{if(sel.value!==GAME)sel.value=GAME;const l=$('#selLang');if(l&&l.value!==LANG)l.value=LANG};addEventListener('pageshow',fix);setTimeout(fix,0);
   gameUI();
   sel.addEventListener('change',async()=>{GAME=sel.value;try{localStorage.setItem('pc-game',GAME)}catch{}
     SRV=SRVG.get(GAME)||null;MK=null;mkKey=null;mkOpen.clear();mkShown=50;$('#mk').hidden=true;
