@@ -961,7 +961,7 @@ function hState(st,ms){const m=H.el;if(!m)return;if(st!==H.st){m.classList.remov
 function hSay(t,ms,raw,act){const m=H.el;$('#mascT').innerHTML=raw?t:'<span>'+esc(tr(t))+'</span>';const bb=m.querySelector('.bub');bb.classList.toggle('act',!!act);H.act=act||null;m.classList.add('talk');clearTimeout(H.talkT);H.talkT=setTimeout(()=>m.classList.remove('talk'),ms||6000)}
 /* ---- consigli utili sulle TUE carte: occasioni, ristampe, tendenze gonfiate (ognuno al massimo una volta al giorno) ---- */
 function hOcc(r,foil){if(!r)return null;const mn=r[foil?39:38],us=r[foil?41:40],lo0=r[foil?35:34],tr_=r[foil?10:6],lo=lo0&&tr_?Math.min(lo0,tr_):null;
-  return mn&&us&&us>=300&&mn<=us*0.85&&us-mn>=200&&lo&&mn<lo?mn:null}
+  return mn&&us&&us>=300&&mn<=us*0.85&&us-mn>=200&&lo&&mn<lo&&mn>=lo*.35?mn:null}
 function hAdvice(){const out=[],seen=hSeen();if(!MK||!MK.byId)return out;
   for(const c of D.cards){if(gameOf(c)!==GAME)continue;const r=MK.byId.get(c.id),k=c.id+(c.foil?'f':'');
     const mn=(GAME==='mtg'||!c.foil)?hOcc(r,c.foil):null;
@@ -1162,14 +1162,14 @@ function mkRows(){
     // Cardmarket = il più basso tra tendenza e copia più economica in vendita. Così non lo gonfia né una vendita
     // fuori scala (tendenza) né un'unica offerta cara quando su Cardmarket ce ne sono pochissime (minimo).
     // Nei giochi dove la versione è la lingua Cardmarket le mescola: si confronta solo l'inglese.
-    const cmp=GAME==='mtg'||!foil,lo0=r[foil?35:34],tr=r[foil?10:6],lo=lo0&&tr?Math.min(lo0,tr):null,ex=r[foil?26:22],nx=r[foil?31:30],deal=cmp&&lo&&ex&&nx>=3?(lo-ex)/lo*100:null;
+    const cmp=GAME==='mtg'||!foil,lo0=r[foil?35:34],tr=r[foil?10:6],lo=lo0&&tr?Math.min(lo0,tr):null,ex=r[foil?26:22],nx=r[foil?31:30],deal=cmp&&lo&&ex&&nx>=3&&ex>=lo*.35?(lo-ex)/lo*100:null;   /* sotto un terzo del prezzo di Cardmarket è quasi sempre un'altra versione abbinata male */
     if(s==='dl'&&!(deal>0&&lo>=200))continue;   // risparmio vero e carte da almeno 2 €
     // occasione di oggi: l'offerta EX+ più economica di oggi su CardTrader è molto sotto il livello solito dei giorni
     // prima (mediana delle offerte più economiche dei giorni prima), di almeno il 15% e 2 €, e costa meno anche su Cardmarket.
     let oc=null;
     if(s==='oc'){const mn=r[foil?39:38],us=r[foil?41:40];
       if(!(mn&&us&&us>=300&&mn<=us*0.85&&us-mn>=200))continue;
-      if(!(cmp&&lo)||mn>=lo)continue;   // serve un confronto con Cardmarket: il solo storico di CardTrader è troppo poco
+      if(!(cmp&&lo)||mn>=lo||mn<lo*.35)continue;   // serve un confronto con Cardmarket: il solo storico di CardTrader è troppo poco
       oc={mn,us,save:(cmp&&lo?Math.min(us,lo):us)-mn}}   // risparmio vero: rispetto al più basso tra il solito e Cardmarket
     out.push({r,f:foil,last,d,p:b?d/b*100:null,deal,ex,lo,oc,lc:weak(r,foil,P),save:oc?oc.save:deal!=null?lo-ex:null})}}
   const by0={dl:x=>x.save,oc:x=>x.save,ea:x=>x.d==null?null:Math.abs(x.d),eu:x=>x.d,ed:x=>x.d==null?null:-x.d,pu:x=>x.p,pd:x=>x.p==null?null:-x.p,pr:x=>x.last}[s];
