@@ -42,7 +42,7 @@ def eur(c):
 def candidates(mk, g):
     """Affari e occasioni con le regole del sito (index.html, funzione che costruisce mkCur)."""
     deals, finds = [], []
-    for r in mk["rows"]:
+    for r in mk["cards"]:
         for foil in (0, 1):
             if g != "mtg" and foil:
                 continue   # negli altri giochi il confronto con Cardmarket si fa solo sulla versione inglese
