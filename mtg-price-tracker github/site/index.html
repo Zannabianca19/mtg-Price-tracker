@@ -585,7 +585,7 @@ RECS.push(...[["Occasioni di oggi: copie EX+ appena messe in vendita su CardTrad
   ["tra ", "in ", "dans ", "en ", "in "],
   [" giorni", " days", " jours", " días", " Tagen"],
   [" ristampe da 10 € in su", " reprints worth €10 or more", " réimpressions à 10 € ou plus", " reimpresiones de 10 € o más", " Neudrucke ab 10 €"],
-  ["Nessun set in uscita nei prossimi 45 giorni.", "No sets coming out in the next 45 days.", "Aucun set ne sort dans les 45 prochains jours.", "Ningún set sale en los próximos 45 días.", "In den nächsten 45 Tagen erscheinen keine Sets."],
+  ["Nessun set in uscita nei prossimi 90 giorni.", "No sets coming out in the next 90 days.", "Aucun set ne sort dans les 90 prochains jours.", "Ningún set sale en los próximos 90 días.", "In den nächsten 90 Tagen erscheinen keine Sets."],
   ["Servono 7 giorni di prezzi.", "7 days of prices are needed.", "Il faut 7 jours de prix.", "Hacen falta 7 días de precios.", "Es braucht 7 Tage Preise."],
   [" bandita in ", " banned in ", " bannie en ", " baneada en ", " gebannt in "],
   [" sbloccata in ", " unbanned in ", " débannie en ", " desbaneada en ", " entbannt in "],
@@ -1072,7 +1072,7 @@ async function newsInit(){
     return'<li>'+head+nwChips(it.cards)+n+'</li>'}).join(''):'<li class="note">Ancora nessuna notizia: le prime arrivano con i prossimi aggiornamenti (ban, ristampe annunciate).</li>';
   const cal=NEWS.calendar||[];
   $('#nwCal').innerHTML=cal.length?'<div class="cal">'+cal.map(c=>{const dd=Math.round((Date.parse(c.date)-Date.parse(today()))/864e5);
-    return'<div><b>'+esc(c.name)+'</b><small>'+esc(fmtDate(c.date))+' · '+(dd<=0?esc(tr('esce oggi')):'<span>tra </span>'+dd+'<span> giorni</span>')+(c.reprints?' · '+c.reprints+'<span> ristampe da 10 € in su</span>':'')+'</small>'+(c.top&&c.top.length?nwChips(c.top):'')+'</div>'}).join('')+'</div>':'<p class="note">Nessun set in uscita nei prossimi 45 giorni.</p>';
+    return'<div><b>'+esc(c.name)+'</b><small>'+esc(fmtDate(c.date))+' · '+(dd<=0?esc(tr('esce oggi')):'<span>tra </span>'+dd+'<span> giorni</span>')+(c.reprints?' · '+c.reprints+'<span> ristampe da 10 € in su</span>':'')+'</small>'+(c.top&&c.top.length?nwChips(c.top):'')+'</div>'}).join('')+'</div>':'<p class="note">Nessun set in uscita nei prossimi 90 giorni.</p>';
   const w=NEWS.week||{},li=(arr,up)=>'<ol>'+arr.map(x=>'<li><button data-nw="'+esc(x[0])+'" translate="no">'+esc(x[0])+'</button> <span class="'+(up?'up':'down')+'">'+esc(eurTxt(x[4]/100))+'</span></li>').join('')+'</ol>';
   $('#nwWeek').innerHTML=(w.up&&w.up.length)||(w.down&&w.down.length)?'<div><b class="up">▲</b>'+li(w.up||[],1)+'</div><div><b class="down">▼</b>'+li(w.down||[],0)+'</div>':'<p class="note">Servono 7 giorni di prezzi.</p>';
   box.hidden=false;

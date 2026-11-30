@@ -700,13 +700,13 @@ def write_news(a, today, best, rp, market):
             names.sort(key=lambda n: -val(n))
             add({"d": today, "k": f"reprint:{code}:{today}", "t": "reprint", "set": code, "setName": sname, "date": rel,
                  "cards": [[n, cid(n), val(n)] for n in names[:12]], "n": len(names)})
-    # calendario dei set nei prossimi 45 giorni
+    # calendario dei set nei prossimi 90 giorni
     cal = []
     try:
         sets = json.loads(http("https://api.scryfall.com/sets")).get("data", [])
         for st in sets:
             rel = st.get("released_at") or ""
-            if today <= rel <= addd(today, 45) and st.get("set_type") in SET_TYPES and not st.get("digital"):
+            if today <= rel <= addd(today, 90) and st.get("set_type") in SET_TYPES and not st.get("digital"):
                 code = (st.get("code") or "").upper()
                 rv = sorted((n for n, v in rp.items() if v[0] == code and val(n) >= 1000), key=lambda n: -val(n))
                 cal.append({"set": code, "name": st.get("name", ""), "date": rel, "type": st.get("set_type"), "cards": st.get("card_count", 0),
