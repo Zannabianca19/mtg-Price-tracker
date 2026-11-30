@@ -108,7 +108,8 @@ def check(g, kind, r, foil, site_price, lo):
     if cheaper_excluded:
         cheaper_excluded.sort()
         lines.append("    più economiche ma escluse: " + "; ".join(f"{eur(c)} ({rs}, {cd}, {lg})" for c, rs, cd, lg in cheaper_excluded[:3]))
-    nm_ok = bp_name and bp_name[0] and r[1].split(" // ")[0].lower()[:12] in bp_name[0].lower()
+    base = r[1].split(" // ")[0].split(" (")[0].strip().lower()   # negli altri giochi il nome sul sito ha la versione tra parentesi
+    nm_ok = bp_name and bp_name[0] and base[:12] in bp_name[0].lower()
     if not nm_ok:
         verdict = "NOME DIVERSO (abbinamento sbagliato?)"
     elif ref is None:
