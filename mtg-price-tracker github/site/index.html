@@ -591,6 +591,11 @@ RECS.push(...[["Occasioni di oggi: copie EX+ appena messe in vendita su CardTrad
   [" sbloccata in ", " unbanned in ", " débannie en ", " desbaneada en ", " entbannt in "],
   [". Chi l'ha comprata ieri non è contento.", ". Whoever bought it yesterday isn't happy.", ". Celui qui l'a achetée hier n'est pas content.", ". Quien la compró ayer no está contento.", ". Wer sie gestern gekauft hat, ist nicht froh."],
   [". Qualcuno stasera brinda.", ". Someone's toasting tonight.", ". Quelqu'un trinque ce soir.", ". Alguien brinda esta noche.", ". Heute Abend stößt jemand an."],
+  ["Togli tutte le carte singole", "Remove all single cards", "Retirer toutes les cartes seules", "Quitar todas las cartas sueltas", "Alle Einzelkarten entfernen"],
+  ["Sicuro? Togli ", "Sure? Remove ", "Sûr ? Retirer ", "¿Seguro? Quitar ", "Sicher? Entferne "],
+  [" carte", " cards", " cartes", " cartas", " Karten"],
+  ["1 carta singola tolta", "1 single card removed", "1 carte seule retirée", "1 carta suelta quitada", "1 Einzelkarte entfernt"],
+  [" carte singole tolte", " single cards removed", " cartes seules retirées", " cartas sueltas quitadas", " Einzelkarten entfernt"],
   ["Valore nel tempo", "Value over time", "Valeur dans le temps", "Valor en el tiempo", "Wert im Zeitverlauf"],
   ["In 7 giorni", "In 7 days", "En 7 jours", "En 7 días", "In 7 Tagen"],
   ["In 30 giorni", "In 30 days", "En 30 jours", "En 30 días", "In 30 Tagen"],
@@ -1421,8 +1426,13 @@ function renderGroups(pick){
 }
 $('#selGrp').addEventListener('change',()=>{shown=50;render()});
 $('#bDelGrp').onclick=async()=>{
-  const g=$('#selGrp').value;if(!live||!g||g==='-')return;
+  const g=$('#selGrp').value,btn=$('#bDelGrp');if(!live||!g)return;
   const snap={cards:JSON.parse(JSON.stringify(D.cards)),sets:JSON.parse(JSON.stringify(D.sets||{}))};
+  // «Carte singole»: toglie tutte le carte che non sono in nessun gruppo (con conferma al secondo tocco; si può annullare)
+  if(g==='-'){const n=D.cards.filter(c=>!gs(c).length).length;if(!n)return;
+    if(!btn.dataset.sure){btn.dataset.sure='1';btn.textContent=tr('Sicuro? Togli ')+n+tr(' carte');setTimeout(()=>{delete btn.dataset.sure;render()},5000);return}
+    delete btn.dataset.sure;D.cards=D.cards.filter(c=>gs(c).length);removed={snap};await save();renderGroups('');shown=50;render();
+    toast((n===1?'1 carta singola tolta':n+' carte singole tolte')+'.');return}
   if(g.startsWith('S:')){const n=g.slice(2);delete D.sets[n];removed={snap};await save();renderGroups('');shown=50;render();toast('Insieme '+n+' tolto: i gruppi restano.');return}
   let gone=0,kept=0;
   D.cards=D.cards.filter(c=>{const l=gs(c);if(!l.includes(g))return true;c.groups=l.filter(x=>x!==g);if(c.groups.length||c.manual){kept++;return true}gone++;return false});
@@ -1526,7 +1536,7 @@ function render(){
   $('#sUpDown').textContent=up+' / '+down;valChart(rows);$('#sDate').textContent=fmtDate(D.lastUpdate);
   const mv=rows.filter(r=>r.e1!=null&&Math.abs(r.e1)>=0.01).sort((a,b)=>Math.abs(b.e1)-Math.abs(a.e1)).slice(0,5);
   $('#movers').innerHTML=mv.map(r=>'<span class="chip">'+esc(r.c.name)+' <span class="'+cls(r.d1)+'">'+esc(eurTxt(r.e1))+' ('+esc(pctTxt(r.d1))+')</span></span>').join('');
-  {const b=$('#bDelGrp');b.hidden=!g||g==='-';b.textContent=g.startsWith('S:')?'Togli l\'insieme':'Togli il gruppo'}
+  {const b=$('#bDelGrp');b.hidden=!g||(g==='-'&&!rows.length);if(!b.dataset.sure)b.textContent=g==='-'?'Togli tutte le carte singole':g.startsWith('S:')?'Togli l\'insieme':'Togli il gruppo'}
   $('#count').textContent=rows.length===all.length?all.length+' carte':rows.length+' di '+all.length+' carte';
   const val=r=>sortKey==='name'?r.c.name.toLowerCase():sortKey==='price'?r.last:sortKey==='m1'?(r.d1==null?null:Math.abs(r.d1)):sortKey==='m1e'?(r.e1==null?null:Math.abs(r.e1)):r[sortKey];
   const list=rows.slice().sort((a,b)=>{const x=val(a),y=val(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return-1;return(x<y?-1:x>y?1:0)*(sortKey==='name'?sortDir:sortDir)});
