@@ -127,15 +127,15 @@ td.weak{opacity:.55;cursor:help}
 .advBtn{display:none}
 @media(max-width:600px){
   .ctrl .adv{display:none}.ctrl.open .adv{display:grid}.advBtn{display:block;grid-column:1/-1;min-height:38px}
-  .tb nav{display:flex;order:9;flex-basis:100%;gap:16px;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+  header .tb nav{display:flex;order:9;flex-basis:100%;gap:16px;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
   #mkList .stack tr:not(.det){grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;align-items:start}
   #mkList .stack tr:not(.det) td{padding:0}
   #mkList .stack tr:not(.det) td::before{float:none;display:block;width:auto;margin:0;font-size:12px}
   #mkList .stack tr:not(.det) td:nth-child(1){grid-column:1/-1}
-  #mkList .stack tr:not(.det) td:nth-child(2){grid-column:1/3;font-weight:700}
+  #mkList .stack tr:not(.det) td:nth-child(2){grid-column:1;font-weight:700}
   #mkList .stack tr:not(.det) td:nth-child(2)::before,#mkList .stack tr:not(.det) td:nth-child(6)::before,#mkList .stack tr:not(.det) td:nth-child(7)::before{display:none}
   #mkList .stack tr:not(.det) td:nth-child(7){grid-column:3;grid-row:2;text-align:end}
-  #mkList .stack tr:not(.det) td:nth-child(6){grid-column:1/-1}
+  #mkList .stack tr:not(.det) td:nth-child(6){grid-column:2;grid-row:2}
   #mkList .stack tr.det{display:block}
 }
 details.val{margin:0 0 10px}
