@@ -42,5 +42,13 @@ for want in sys.argv[1:]:
                     props[k][str(v)] += 1
                 props["graded"][str(p.get("graded"))] += 1
         print(f"   OFFERTE: {n}")
+        sample = next((p for lst in prods.values() for p in lst), None)
+        if sample:
+            print("   CAMPI OFFERTA:", sorted(sample.keys()))
+            print("   UTENTE:", json.dumps(sample.get("user"), ensure_ascii=False)[:600])
+            hub = collections.Counter(str((p.get("user") or {}).get("can_sell_via_hub")) for lst in prods.values() for p in lst)
+            print("   can_sell_via_hub:", hub.most_common())
+            zero = collections.Counter(str(p.get(k)) for lst in prods.values() for p in lst for k in ("zero",) if k in p)
+            print("   zero:", zero.most_common())
         for k, c in props.items():
             print(f"   proprietà {k}: {c.most_common(8)}")
