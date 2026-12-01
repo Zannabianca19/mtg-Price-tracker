@@ -77,6 +77,15 @@ jobs:
       - name: Copia il sito
         run: cp -r "mtg-price-tracker github/site/." _site/
 
+      # prova di avvio: apre il sito in un Chrome senza finestra e cerca errori JavaScript. Se ce ne sono non pubblica,
+      # così resta online la versione di prima che funziona (e GitHub manda la mail del giro fallito)
+      - name: Prova di avvio del sito
+        run: |
+          cd _site && (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+          err=$(timeout 60 google-chrome --headless=new --no-sandbox --disable-gpu --enable-logging=stderr --v=0 --virtual-time-budget=8000 --dump-dom http://localhost:8765/index.html 2>&1 >/dev/null | grep -i "Uncaught" || true)
+          if [ -n "$err" ]; then echo "::error::Il sito non parte: $err"; exit 1; fi
+          echo "Il sito parte senza errori."
+
       - name: Copia mensile permanente e attività nel repository
         if: github.ref == 'refs/heads/main'
         continue-on-error: true   # se fallisce, il sito si pubblica lo stesso
