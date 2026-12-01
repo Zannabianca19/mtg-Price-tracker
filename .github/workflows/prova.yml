@@ -7,6 +7,9 @@ on:
       gioco:
         description: "mtg, pk, yg oppure op"
         default: "yg"
+      script:
+        description: "prova_sito oppure velocita"
+        default: "prova_sito"
 permissions:
   contents: read
 jobs:
@@ -22,4 +25,4 @@ jobs:
           for g in mtg pk yg op; do mkdir -p _s/data/$g; for f in meta market names news official reprints legal; do curl -sf "$B/$g/$f.json" -o "_s/data/$g/$f.json" || true; done; done
           cd _s && (python3 "$GITHUB_WORKSPACE/mtg-price-tracker github/scripts/serve_prova.py" >/tmp/srv.txt 2>&1 &) && sleep 2
           pip install -q playwright
-          python "$GITHUB_WORKSPACE/mtg-price-tracker github/scripts/prova_sito.py" ${{ inputs.gioco }}
+          python "$GITHUB_WORKSPACE/mtg-price-tracker github/scripts/${{ inputs.script }}.py" ${{ inputs.gioco }}
