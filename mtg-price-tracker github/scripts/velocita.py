@@ -21,6 +21,10 @@ with sync_playwright() as p:
         pg.wait_for_function(f"document.documentElement.dataset.game==='{g}' && document.querySelectorAll('#fan .pc[aria-label]').length>0 && (window.__last||'')!==document.querySelector('#fan .pc').getAttribute('aria-label')", timeout=90000)
         print(f"cambio gioco a {g}: {time.time()-t:.1f} s")
         pg.evaluate("window.__last=document.querySelector('#fan .pc').getAttribute('aria-label')")
+    t = time.time()
+    pg.wait_for_function("!/Carico|Loading/.test((document.querySelector('#mkList .count')||{}).textContent||'x')", timeout=90000)
+    print(f"elenco completo pronto dopo altri {time.time()-t:.1f} s")
+    pg.wait_for_timeout(1500)
     # fluidità: fotogrammi persi durante uno scorrimento
     fps = pg.evaluate("""async()=>{let n=0,t0=performance.now();const f=()=>{n++;if(performance.now()-t0<3000)requestAnimationFrame(f)};requestAnimationFrame(f);
       for(let i=0;i<30;i++){scrollBy(0,120);await new Promise(r=>setTimeout(r,90))}await new Promise(r=>setTimeout(r,400));return Math.round(n/((performance.now()-t0)/1000))}""")
