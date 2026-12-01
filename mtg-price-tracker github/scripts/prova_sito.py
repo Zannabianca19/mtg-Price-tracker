@@ -29,4 +29,22 @@ with sync_playwright() as p:
             if errs:
                 print("   ERRORI:", errs[:5])
             ctx.close()
+    # foto: telefono (in alto e all'elenco) e computer, stampate nel registro per poterle guardare senza scaricare nulla
+    import base64
+    shots = []
+    for name, vp, scroll in [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-elenco", {"width": 390, "height": 844}, "#mk"), ("computer", {"width": 1280, "height": 860}, None)]:
+        ctx = b.new_context(viewport=vp, device_scale_factor=1)
+        pg = ctx.new_page()
+        pg.goto(f"http://localhost:8765/index.html?g={games[0]}")
+        try:
+            pg.wait_for_function("document.querySelectorAll('#fan .pc[aria-label]').length>0", timeout=30000)
+        except Exception:
+            pass
+        pg.wait_for_timeout(2500)
+        if scroll:
+            pg.evaluate(f"document.querySelector('{scroll}').scrollIntoView()")
+            pg.wait_for_timeout(2500)
+        data = pg.screenshot(type="jpeg", quality=55)
+        print(f"FOTO {name} " + base64.b64encode(data).decode())
+        ctx.close()
     b.close()
