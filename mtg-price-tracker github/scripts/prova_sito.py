@@ -1,0 +1,32 @@
+"""Apre il sito (servito in locale con i dati pubblicati) in Chrome e racconta cosa vede: vetrina, errori, scheda confronto."""
+import sys, json
+from playwright.sync_api import sync_playwright
+
+games = sys.argv[1:] or ["mtg"]
+with sync_playwright() as p:
+    b = p.chromium.launch(channel="chrome")
+    for g in games:
+        for view in ["", "oc", "dl", "mv"]:
+            ctx = b.new_context(viewport={"width": 1280, "height": 900})
+            pg = ctx.new_page()
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "ERR_" not in m.text else None)
+            if view:
+                pg.add_init_script(f"try{{localStorage.setItem('pc-hero','{view}')}}catch(e){{}}")
+            pg.goto(f"http://localhost:8765/index.html?g={g}")
+            try:
+                pg.wait_for_function("document.querySelectorAll('#fan .pc[aria-label]').length>0", timeout=30000)
+            except Exception:
+                pass
+            pg.wait_for_timeout(1500)
+            info = pg.evaluate("""()=>({game:document.documentElement.dataset.game,
+              pressed:document.querySelector('.htabs [aria-pressed=true]')?.dataset.hv,
+              tabs:[...document.querySelectorAll('.htabs button')].map(b=>b.dataset.hv+(b.hidden?'(nascosto)':'')),
+              cap:document.querySelector('#fanCap')?.innerText,
+              cards:[...document.querySelectorAll('#fan .pc')].map(a=>(a.hidden?'NASCOSTA ':'')+(a.getAttribute('aria-label')||'-')+' | img '+((a.querySelector('img')||{}).src||'nessuna').slice(0,70))})""")
+            print(f"== {g} vista salvata «{view or 'nessuna'}»:", json.dumps(info, ensure_ascii=False, indent=1))
+            if errs:
+                print("   ERRORI:", errs[:5])
+            ctx.close()
+    b.close()

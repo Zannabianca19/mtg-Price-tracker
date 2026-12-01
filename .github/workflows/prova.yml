@@ -20,25 +20,6 @@ jobs:
           mkdir -p _s && cp -r "mtg-price-tracker github/site/." _s/
           B=https://zannabianca19.github.io/mtg-Price-tracker/data
           for g in mtg pk yg op; do mkdir -p _s/data/$g; for f in meta market names news official reprints legal; do curl -sf "$B/$g/$f.json" -o "_s/data/$g/$f.json" || true; done; done
-          ls -la _s/data/*/ | head -40
           cd _s && (python3 -m http.server 8765 >/tmp/srv.txt 2>&1 &) && sleep 2
-          for g in ${{ inputs.gioco }}; do
-            echo "===== gioco $g"
-            timeout 90 google-chrome --headless=new --no-sandbox --disable-gpu --enable-logging=stderr --v=0 --virtual-time-budget=20000 --dump-dom "http://localhost:8765/index.html?g=$g" 2>/tmp/err.txt > /tmp/dom.html || true
-            grep -i "CONSOLE" /tmp/err.txt | grep -v "ERR_BLOCKED" | head -12 | cut -c1-300
-            tail -15 /tmp/srv.txt
-            python3 - <<PY
-          import re,html
-          d=open('/tmp/dom.html').read()
-          fan=re.search(r'<figure class="fan".*?</figure>',d,re.S)
-          f=fan.group(0) if fan else ''
-          print('gioco nella pagina:',re.search(r'data-game="(\w+)"',d).group(1) if 'data-game=' in d else '?')
-          pcs=re.findall(r'<a class="pc[^>]*>',f)
-          print('carte:',len(pcs),'| nascoste:',sum(' hidden' in p for p in pcs))
-          for m in re.findall(r'aria-label="([^"]+)"',f): print('  ',html.unescape(m))
-          print('immagini:',re.findall(r'<img[^>]+src="([^"]{0,80})',f))
-          print('pulsanti:',re.findall(r'data-hv="(\w+)"( hidden="")?',f))
-          c=re.search(r'id="fanCap">(.*?)</span></figcaption',f,re.S)
-          print('didascalia:',re.sub('<[^>]+>','',c.group(1))[:200] if c else '')
-          PY
-          done
+          pip install -q playwright
+          python "$GITHUB_WORKSPACE/mtg-price-tracker github/scripts/prova_sito.py" ${{ inputs.gioco }}
