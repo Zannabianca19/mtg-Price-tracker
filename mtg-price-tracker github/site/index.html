@@ -1800,7 +1800,8 @@ $('#nThr').addEventListener('change',e=>{D.settings.threshold=Math.min(100,Math.
 /* ---------- image preview ---------- */
 const imgCache=new Map();let pvId=null,pvT=0;
 const MKIMG=new Map();
-const imgOf=r=>r&&r[33]?(/^https?:/.test(r[33])?r[33]:(MK&&MK.imgPrefix||'')+r[33]):null;
+/* niente immagine se CardTrader ha solo il segnaposto («fallbacks»): meglio nessuna immagine che un riquadro vuoto */
+const imgOf=r=>r&&r[33]&&!/\/fallbacks\//.test(r[33])?(/^https?:/.test(r[33])?r[33]:(MK&&MK.imgPrefix||'')+r[33]):null;
 async function imgFor(id){
   if(!UUID.test(id))return MKIMG.get(id)||null;
   if(imgCache.has(id))return imgCache.get(id);
