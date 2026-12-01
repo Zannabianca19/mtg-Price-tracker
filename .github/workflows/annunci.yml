@@ -1,12 +1,20 @@
 name: Annunci ufficiali
+# Ogni ora guarda gli annunci di ban (Duel Commander, Wizards). Se c'è qualcosa di nuovo ripubblica il sito
+# con l'annuncio, senza rifare i prezzi. Così la notizia arriva entro un'ora, senza aspettare Scryfall.
 on:
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       modo:
-        description: "esplora oppure controlla"
-        default: "esplora"
+        description: "controlla oppure esplora"
+        default: "controlla"
 permissions:
   contents: read
+  actions: write
+concurrency:
+  group: annunci
+  cancel-in-progress: true
 jobs:
   annunci:
     runs-on: ubuntu-latest
@@ -19,3 +27,18 @@ jobs:
       - name: Esplora
         if: inputs.modo == 'esplora'
         run: python "mtg-price-tracker github/scripts/esplora_annunci.py"
+      - name: Controlla e, se serve, ripubblica
+        if: inputs.modo != 'esplora'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          python "mtg-price-tracker github/scripts/annunci.py" --prev "https://zannabianca19.github.io/mtg-Price-tracker/data" --changed
+          r=$?
+          set -e
+          if [ $r -eq 10 ]; then
+            echo "Annuncio nuovo: ripubblico il sito"
+            gh workflow run archivio.yml -R "${{ github.repository }}" -f solo_dati=true
+          elif [ $r -ne 0 ]; then
+            echo "::warning::controllo degli annunci non riuscito (riprovo tra un'ora)"
+          fi

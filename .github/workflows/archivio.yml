@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "23 16 * * *"   # 17:23 in Italia, 18:23 con l'ora legale: dopo il listino Cardmarket del giorno
   workflow_dispatch:
+    inputs:
+      solo_dati:
+        description: "Solo ripubblicare i dati già online (con gli annunci ufficiali aggiornati), senza rifare i prezzi"
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -46,8 +51,12 @@ jobs:
           # Una modifica al sito (push) non ricostruisce i prezzi: ripubblica i dati già online. Così di notte
           # non nasce un "giorno nuovo" con i prezzi di ieri (variazioni a zero). I prezzi si aggiornano col giro
           # programmato, o avviando a mano il workflow (anche dopo una modifica al builder).
-          if [ "${{ github.event_name }}" = "push" ]; then
+          A="mtg-price-tracker github/scripts/annunci.py"
+          # annunci ufficiali di ban (Duel Commander, Wizards): se le fonti non rispondono si tiene il file di prima
+          annunci() { python "$A" --prev "$PREV" --out _site/data/mtg/official.json --check "$CHECK_FILE" || curl -sf "$PREV/mtg/official.json" -o _site/data/mtg/official.json || true; }
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.solo_dati }}" = "true" ]; then
             for g in mtg op pk yg; do python "$B" --game $g --copy --out _site/data --prev "$PREV" || echo "$g: dati non ripubblicati" >> "$CHECK_FILE"; done
+            annunci
             n=0; [ -f "$CHECK_FILE" ] && n=$(wc -l < "$CHECK_FILE")
             echo "problemi=$n" >> "$GITHUB_OUTPUT"
             { echo "testo<<FINE"; [ -f "$CHECK_FILE" ] && cat "$CHECK_FILE"; echo "FINE"; } >> "$GITHUB_OUTPUT"
@@ -59,6 +68,7 @@ jobs:
           for g in op pk yg; do
             python "$B" --game $g --out _site/data --prev "$PREV" || python "$B" --game $g --restore --out _site/data --prev "$PREV" || { echo "::warning::$g: nessun dato oggi"; echo "$g: nessun dato, né di oggi né precedente" >> "$CHECK_FILE"; }
           done
+          annunci
           # problemi di qualità dei dati trovati dal builder: li passa al lavoro «controllo», che manda l'email
           n=0; [ -f "$CHECK_FILE" ] && n=$(wc -l < "$CHECK_FILE") && cat "$CHECK_FILE"
           echo "problemi=$n" >> "$GITHUB_OUTPUT"
