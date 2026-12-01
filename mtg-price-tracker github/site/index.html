@@ -1293,7 +1293,7 @@ function gameFont(g){const f={mtg:'Cinzel:wght@700',pk:'Fredoka:wght@700',yg:'Ra
 function cmExUrl(r,f){const mtg=GAME==='mtg';try{const u=new URL(exUrl(mkUrl(r))||mkUrl(r));u.searchParams.set('language',mtg?1:(f?5:1));if(mtg)u.searchParams.set('isFoil',f?'Y':'N');return u.toString()}catch{return mkUrl(r)}}
 /* dove conviene vendere una carta della tua lista: dove si vende a di più, con almeno il 15% e 2 € di differenza */
 function sellTag(r,f){if(!r||(GAME!=='mtg'&&f))return'';const tr_=r[f?10:6],med=r[f?37:36],typ=med||tr_,ct=r[f?39:38]!=null?r[f?39:38]:r[f?26:22],nx=r[f?31:30]||0;
-  if(!typ||!ct||Math.max(typ,ct)<200||nx<3||Math.max(typ,ct)>Math.min(typ,ct)*2.5)return'';
+  const lo0=r[f?35:34];if(!typ||!ct||Math.max(typ,ct)<200||nx<3||Math.max(typ,ct)>Math.min(typ,ct)*2||!lo0||lo0<typ*.75)return'';
   if(ct>=typ*1.15&&ct-typ>=200)return'<small class="lo sell"><span>Da vendere: meglio su CardTrader</span> ('+esc(eur(ct/100))+' <span>contro</span> '+esc(eur(typ/100))+')</small>';
   if(typ>=ct*1.15&&typ-ct>=200)return'<small class="lo sell"><span>Da vendere: meglio su Cardmarket</span> ('+esc(eur(typ/100))+' <span>contro</span> '+esc(eur(ct/100))+')</small>';
   return''}
@@ -1325,7 +1325,7 @@ async function openCmp(id,f){const r=MK&&MK.byId&&MK.byId.get(id);if(!r)return f
     $('#cmpG').innerHTML=ser.length>1?bigChart(ser):'';const ys=ser.map(e=>e[1]);if(ys.length>=5)stab=Math.max(...ys)/Math.min(...ys)}else $('#cmpG').innerHTML=''}else $('#cmpG').innerHTML=''}catch{$('#cmpG').innerHTML=''}
   const V=$('#cmpV');let cls='',msg='';
   const typ=Math.max(tr_||0,med||0);
-  if(ct&&typ&&ct>=typ*1.15&&ct-typ>=200&&ct<=typ*2.5&&nx>=3){cls='cm';msg=tr('Qui conviene Cardmarket')+': '+tr('le vendite stanno intorno a')+' '+eur(typ/100)+', '+tr('su CardTrader la copia EX+ più economica è')+' '+eur(ct/100)+'.'}
+  if(ct&&typ&&ct>=typ*1.15&&ct-typ>=200&&ct<=typ*2&&nx>=3&&lo0&&lo0>=typ*.75){cls='cm';msg=tr('Qui conviene Cardmarket')+': '+tr('le vendite stanno intorno a')+' '+eur(typ/100)+', '+tr('su CardTrader la copia EX+ più economica è')+' '+eur(ct/100)+'.'}
   else if(save==null||save<=0){cls='warn';msg=tr('Oggi su CardTrader non costa meno di Cardmarket.')}
   else if(infl){cls='warn';msg=tr('Attenzione: la tendenza di Cardmarket sembra gonfiata (poche vendite). Il confronto giusto è con la copia più economica su Cardmarket')+(lo0!=null?': '+eur(lo0/100):'')+'.'}
   else{cls='ok';msg=tr('Risparmio vero')+': '+eurTxt(-save/100)+' ('+(save>0?'−':'+')+Math.abs(Math.round(save/ref*100))+'%)'+(stab==null?'':stab<=1.25?'. '+tr('Il prezzo di Cardmarket è stabile da 30 giorni.'):'. '+tr('Il prezzo di Cardmarket si è mosso parecchio nell\'ultimo mese: controlla il grafico.'))}
@@ -1487,7 +1487,7 @@ function mkRows(){
     let cmB=null;
     if(s==='cm'){const ctMin=r[foil?39:38]!=null?r[foil?39:38]:ex,med=r[foil?37:36];if(!cmp||!tr||!ctMin)continue;const typ=Math.max(tr,med||0);
       /* servono un mercato vero su CardTrader (almeno 3 offerte EX+, niente prezzi fuori scala) e copie su Cardmarket vicine alle vendite */
-      if(!(typ>=200&&ctMin-typ>=200&&ctMin>=typ*1.15&&ctMin<=typ*2.5&&(nx||0)>=3&&lo0&&lo0<=typ*1.1))continue;cmB={typ,ct:ctMin,save:ctMin-typ}}
+      if(!(typ>=200&&ctMin-typ>=200&&ctMin>=typ*1.15&&ctMin<=typ*2&&(nx||0)>=3&&lo0&&lo0<=typ*1.1&&lo0>=typ*.75))continue;   /* copia più economica vicina alle vendite: altrimenti le vendite sono di copie rovinate (carte vecchie) e il confronto con EX+ non vale */cmB={typ,ct:ctMin,save:ctMin-typ}}
     out.push({r,f:foil,last,d,p:b?d/b*100:null,deal,ex,lo,oc,lc:weak(r,foil,P),cmB,save:cmB?cmB.save:oc?oc.save:deal!=null?lo-ex:null})}}
   const by0={dl:x=>x.save,oc:x=>x.save,cm:x=>x.save,ea:x=>x.d==null?null:Math.abs(x.d),eu:x=>x.d,ed:x=>x.d==null?null:-x.d,pu:x=>x.p,pd:x=>x.p==null?null:-x.p,pr:x=>x.last}[s];
   // nelle classifiche di chi si muove, le variazioni poco affidabili vanno in fondo
