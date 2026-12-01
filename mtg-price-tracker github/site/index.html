@@ -372,6 +372,17 @@ body{font-variant-numeric:tabular-nums}
 .thm svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .thm .sun{display:none}:root[data-theme=dark] .thm .sun{display:inline}:root[data-theme=dark] .thm .moon{display:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .thm .sun{display:inline}:root:not([data-theme=light]) .thm .moon{display:none}}
+.fan.ld .pc{background:linear-gradient(100deg,#ffffff10 30%,#ffffff26 50%,#ffffff10 70%);background-size:300% 100%;animation:skl 1.3s ease-in-out infinite;box-shadow:none;border:1px solid #ffffff1f}
+.fan.ld .htabs{visibility:hidden}
+@media(max-width:600px){.brand{font-size:0;gap:0}.brand svg{width:24px;height:30px}}
+/* telefono: niente effetti pesanti mentre scorri (vetro sfocato, emblema che gira, riflesso di Holo) */
+@media(max-width:820px){
+  .topbar{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--mat)}
+  .bnav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}
+  .hero .emb{animation:none}
+  #holo .foil{animation:none}
+}
+.hero.off .emb,.hero.off .pc::after{animation-play-state:paused}.ticker.off .tk{animation-play-state:paused}
 .qchips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}.qchips::-webkit-scrollbar{display:none}
 .qchips button{flex:none;min-height:34px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .qchips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -870,7 +881,8 @@ function applyLang(){
 }
 {
   const sel=$('#selLang');
-  sel.innerHTML=Object.entries(LANGS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+  const narrow=matchMedia('(max-width:600px)').matches;
+  sel.innerHTML=Object.entries(LANGS).map(([k,v])=>'<option value="'+k+'"'+(narrow?' title="'+v+'"':'')+'>'+(narrow?k.toUpperCase():v)+'</option>').join('');
   sel.value=LANG;
   sel.addEventListener('change',()=>{LANG=sel.value;try{localStorage.setItem('pc-lang',LANG)}catch{}applyLang();heroTitle();render();if(typeof renderMk==='function')renderMk()});
   applyLang();
@@ -1113,7 +1125,7 @@ $('#bImpG').onclick=async()=>{
   gameUI();
   sel.addEventListener('change',async()=>{GAME=sel.value;try{localStorage.setItem('pc-game',GAME)}catch{}mkSaveUrl();
     SRV=SRVG.get(GAME)||null;MK=null;mkKey=null;mkOpen.clear();mkShown=50;$('#mk').hidden=true;
-    gameUI();
+    gameUI();heroLoading();
     await srvInit();if(SRV)await mkInit();else mkSaveUrl()});
 }
 /* ---------- tutte le carte (data/<gioco>/market.json) ---------- */
@@ -1419,6 +1431,7 @@ $('#qchips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');i
 document.querySelector('.bnav').addEventListener('click',e=>{const a=e.target.closest('[data-bn]');if(!a)return;const k=a.dataset.bn;
   if(k==='dl'){e.preventDefault();const s=$('#mkS');s.value='dl';s.dispatchEvent(new Event('change'));$('#mk').scrollIntoView({behavior:'smooth'})}
   else if(k==='tips'){e.preventDefault();$('#tipB').click()}});
+{const io=new IntersectionObserver(es=>{for(const en of es)en.target.classList.toggle('off',!en.isIntersecting)});io.observe(document.querySelector('.hero'));io.observe($('#ticker'))}
 /* voce attiva della barra in basso secondo la parte di pagina che stai guardando */
 {const map=[['top','.hero'],['dl','#mk'],['mine','#mine'],['news','#news']];const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){const k=map.find(m=>document.querySelector(m[1])===en.target);if(k)document.querySelectorAll('.bnav a').forEach(a=>a.classList.toggle('on',a.dataset.bn===k[0]))}},{rootMargin:'-45% 0px -50% 0px'});
   for(const[,sel]of map){const el=document.querySelector(sel);if(el)io.observe(el)}}
@@ -1593,8 +1606,10 @@ function heroPicks(mode){const out=[],mtg=GAME==='mtg';
       if(mode==='dl'){const ex=r[f?26:22],nx=r[f?31:30]||0;if(ex&&nx>=3&&ex>=lo*.35&&ex<lo&&lo-ex>=200&&(lo-ex)>=lo*.1)out.push({r,f,ct:ex,save:lo-ex})}
       else{const mn=r[f?39:38],us=r[f?41:40];if(mn&&us&&us>=300&&mn<=us*.85&&us-mn>=200&&mn<lo&&mn>=lo*.35)out.push({r,f,ct:mn,save:Math.min(us,lo)-mn})}}}
   out.sort((a,b)=>b.save-a.save);const seen=new Set();return out.filter(x=>!seen.has(x.r[1])&&seen.add(x.r[1])).slice(0,3)}
+function heroLoading(){$('#ticker').hidden=true;const f=$('#fan');f.classList.add('ld');$('#fanCap').textContent='';
+  f.querySelectorAll('.pc').forEach(a=>{a.innerHTML='';a.removeAttribute('href');a.removeAttribute('aria-label');delete a.dataset.cmp;a.hidden=false})}
 function renderHero(){
-  if(!MK)return;
+  if(!MK)return;$('#fan').classList.remove('ld');
   $('#heroDate').textContent="Prezzi dall'archivio comune, aggiornati il "+fmtDate(MK.updated);
   /* Cardmarket a volte non pubblica il listino del giorno: allora le variazioni di «1 giorno» coprono due giorni */
   srvMeta(GAME).then(m=>{const pc=m&&m.pgCreated&&String(m.pgCreated).slice(0,10);if(pc&&MK.updated&&pc<MK.updated)$('#heroDate').textContent=tr("Prezzi dall'archivio comune, aggiornati il ")+fmtDate(MK.updated)+' · '+tr('listino Cardmarket del')+' '+fmtDate(pc)+' ('+tr('oggi Cardmarket non ha pubblicato quello nuovo')+')'}).catch(()=>{});
