@@ -1307,7 +1307,7 @@ async function openCmp(id,f){const r=MK&&MK.byId&&MK.byId.get(id);if(!r)return f
     '</dl><div class="gr" id="cmpG"><p class="note">…</p></div></div>'+
     '<div class="col"><h3>CardTrader <small>(EX+, CardTrader Zero)</small></h3><dl>'+
       row('Copia EX+ più economica',mn!=null?eur(mn/100):null)+row('Media delle 3 più economiche',ex!=null?eur(ex/100):null)+row('Offerte EX+',nx||null)+row('Di solito',us!=null?eur(us/100):null)+
-      (save!=null?'<dt><b>'+esc(tr('Risparmio'))+'</b></dt><dd class="'+(save>0?'up':'down')+'">'+esc(eurTxt(-save/100))+' ('+Math.round(-save/ref*100)+'%)</dd>':'')+
+      (save!=null?'<dt><b>'+esc(tr('Risparmio'))+'</b></dt><dd class="'+(save>0?'up':'down')+'">'+esc(eurTxt(-save/100))+' ('+(save>0?'−':'+')+Math.abs(Math.round(save/ref*100))+'%)</dd>':'')+
     '</dl></div></div>'+
     '<div class="acts">'+(r[32]?'<a class="main" href="https://www.cardtrader.com/cards/'+(+r[32])+'" target="_blank" rel="noopener">'+esc(tr('Compra su CardTrader'))+'</a>':'')+'<a class="btn" href="'+esc(cm)+'" target="_blank" rel="noopener">'+esc(tr('Verifica su Cardmarket (EX+, già filtrato)'))+'</a></div>'+
     '<p class="note">'+esc(tr('I prezzi di Cardmarket sono quelli della notte; le offerte di CardTrader sono dell\'ultimo aggiornamento e le più convenienti possono essere già state vendute.'))+'</p>';
