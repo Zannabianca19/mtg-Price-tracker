@@ -259,6 +259,9 @@ def read_bulk(path):
     return cur, info
 
 
+PG_CREATED = None   # data del listino Cardmarket usato (Cardmarket a volte salta un giorno: il sito lo dice)
+
+
 def read_price_guide():
     """Media vendite 7 giorni per idProduct, in centesimi. Se il listino non si scarica, si va avanti senza."""
     try:
@@ -266,6 +269,8 @@ def read_price_guide():
         out = {it["idProduct"]: (cents(it.get("avg7")), cents(it.get("avg7-foil")), cents(it.get("low")), cents(it.get("low-foil")),
                                   pos(it.get("avg1")), pos(it.get("avg1-foil")), cents(it.get("trend")))
                for it in pg.get("priceGuides", []) if it.get("idProduct")}
+        global PG_CREATED
+        PG_CREATED = pg.get("createdAt")
         print(f"Listino Cardmarket del {pg.get('createdAt')}: {len(out)} prodotti.")
         return out
     except Exception as e:  # il listino è un extra: senza, l'archivio resta valido
@@ -547,7 +552,10 @@ def main():
             with open(a.guide, encoding="utf-8") as f:
                 items = json.load(f)["priceGuides"]
         else:
-            items = json.loads(http(PRICE_GUIDE.format(cm=GAME["cm"])))["priceGuides"]
+            pgj = json.loads(http(PRICE_GUIDE.format(cm=GAME["cm"])))
+            items = pgj["priceGuides"]
+            global PG_CREATED
+            PG_CREATED = pgj.get("createdAt")
         guide = {it["idProduct"]: (cents(it.get("trend")), cents(it.get("avg7")), cents(it.get("low")), pos(it.get("avg1"))) for it in items}
         print(f"Listino Cardmarket {GAME['name']}: {len(guide)} prodotti.")
         cur, info = read_generic(os.environ.get("CARDTRADER_TOKEN", "").strip(), guide)
@@ -928,7 +936,7 @@ def build_archive(a, today, old_days, hist, old_weeks, wk, cur, info):
     if getattr(a, "prev_game", ""):
         check_quality(a.prev_game, len(market), n_ct, n_cards)
     with open(os.path.join(a.out, "meta.json"), "w", encoding="utf-8") as f:
-        json.dump({"updated": today, "built": BUILT, "marketRows": len(market), "ctCount": n_ct, "days": cdays, "archiveDays": len(days), "archiveDayList": days, "weeks": weeks, "cards": n_cards, "source": "Scryfall bulk default_cards (Cardmarket trend price, EUR)"}, f)
+        json.dump({"updated": today, "built": BUILT, "pgCreated": PG_CREATED, "marketRows": len(market), "ctCount": n_ct, "days": cdays, "archiveDays": len(days), "archiveDayList": days, "weeks": weeks, "cards": n_cards, "source": "Scryfall bulk default_cards (Cardmarket trend price, EUR)"}, f)
     print(f"Fatto: {today}, {len(days)} giorni, {n_cards} carte, classifiche: " + ", ".join(f"{k}={len(v)}" for k, v in out_m.items()))
 
 
