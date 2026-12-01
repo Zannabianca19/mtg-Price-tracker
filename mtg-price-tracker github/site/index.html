@@ -1256,8 +1256,8 @@ function offHtml(it){const gs=offGroups(it);
     (it.next?'<small class="note"><span>'+esc(tr('Prossimo annuncio: '))+'</span>'+esc(/^\d{4}-/.test(it.next)?fmtDate(it.next):it.next)+'</small><br>':'')+
     '<a class="src" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(tr('Leggi l\'annuncio ufficiale'))+'</a></li>'}
 /* carattere dei titoli per gioco (font liberi di Google Fonts): si scarica solo quello del gioco aperto */
-const GFONT={mtg:'Cinzel:wght@700',pk:'Fredoka:wght@700',yg:'Rajdhani:wght@700',op:'Alfa+Slab+One'};
-function gameFont(g){const f=GFONT[g];if(!f)return;const id='gf-'+g,root=document.documentElement;
+/* elenco dentro la funzione: gameFont si usa già all'avvio, prima che il resto del codice sia letto */
+function gameFont(g){const f={mtg:'Cinzel:wght@700',pk:'Fredoka:wght@700',yg:'Rajdhani:wght@700',op:'Alfa+Slab+One'}[g];if(!f)return;const id='gf-'+g,root=document.documentElement;
   if(!document.getElementById(id)){const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f+'&display=swap';document.head.appendChild(l)}
   const fam=decodeURIComponent(f.split(':')[0].replace(/\+/g,' '));
   if(document.fonts&&document.fonts.load)document.fonts.load('700 40px "'+fam+'"').then(()=>root.classList.add('fonts-'+g)).catch(()=>{});else root.classList.add('fonts-'+g)}
