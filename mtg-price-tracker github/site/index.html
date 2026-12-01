@@ -89,10 +89,10 @@ a{color:var(--blue)}
 :root[data-game=pk]{--emb:url(img/tema/pk.svg);--tex:url(img/tema/pk-tex.svg)}
 :root[data-game=yg]{--emb:url(img/tema/yg.svg);--tex:url(img/tema/yg-tex.svg)}
 :root[data-game=op]{--emb:url(img/tema/op.svg);--tex:url(img/tema/op-tex.svg)}
-:root[data-game=mtg].fonts-mtg{--hfont:"Cinzel",serif;--hs:.74;--hstretch:normal;--hw:700;--hls:.01em}
-:root[data-game=pk].fonts-pk{--hfont:"Fredoka",sans-serif;--hs:.86;--hstretch:normal;--hw:700;--hls:0}
-:root[data-game=yg].fonts-yg{--hfont:"Rajdhani",sans-serif;--hs:.98;--hstretch:normal;--hw:700;--hls:.01em}
-:root[data-game=op].fonts-op{--hfont:"Alfa Slab One",serif;--hs:.74;--hstretch:normal;--hw:400;--hls:.01em}
+:root[data-game=mtg].fonts-mtg{--hfont:"Cinzel",serif;--hs:.84;--hstretch:normal;--hw:700;--hls:.01em}
+:root[data-game=pk].fonts-pk{--hfont:"Fredoka",sans-serif;--hs:.96;--hstretch:normal;--hw:700;--hls:0}
+:root[data-game=yg].fonts-yg{--hfont:"Rajdhani",sans-serif;--hs:1.06;--hstretch:normal;--hw:700;--hls:.01em}
+:root[data-game=op].fonts-op{--hfont:"Alfa Slab One",serif;--hs:.82;--hstretch:normal;--hw:400;--hls:.01em}
 .hero{position:relative;isolation:isolate}
 .hero>.wrap{position:relative;z-index:1}
 .hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--tex);opacity:1;-webkit-mask-image:linear-gradient(90deg,transparent 5%,#000 60%);mask-image:linear-gradient(90deg,transparent 5%,#000 60%)}
@@ -101,8 +101,7 @@ a{color:var(--blue)}
 :root[data-game=yg] .hero .emb{animation:embGlow 6s ease-in-out infinite;translate:6% -47%}
 @keyframes embSpin{to{rotate:360deg}}
 @keyframes embGlow{0%,100%{opacity:.65}50%{opacity:1}}
-h1{font-family:var(--hfont)}
-.hero h1{font-weight:var(--hw);font-stretch:var(--hstretch);letter-spacing:var(--hls);font-size:calc(clamp(40px,6.2vw,76px)*var(--hs))}
+.hero h1 .gname{font-family:var(--hfont);font-weight:var(--hw);font-stretch:var(--hstretch);letter-spacing:var(--hls);font-size:calc(1em*var(--hs));color:var(--tag);white-space:nowrap}
 /* cambio di gioco come un cambio di scena: l'emblema del nuovo gioco entra girando e ingrandendosi, il titolo sale */
 .hero.wiping .emb{animation:embIn 1.1s cubic-bezier(.2,.9,.25,1),embSpin 240s linear infinite}
 .hero.wiping h1,.hero.wiping .sub{animation:hUp .7s cubic-bezier(.2,.8,.2,1) backwards}.hero.wiping .sub{animation-delay:.12s}
@@ -415,7 +414,7 @@ tr.det td{background:var(--soft);text-align:left;white-space:normal;padding:12px
 </div></div>
 <div class="hero"><div class="emb" aria-hidden="true"></div><div class="wrap hg">
   <div>
-    <h1><span id="h1t">What every Magic card is worth on Cardmarket today</span> <span id="demo" class="sample" hidden>Sample data</span></h1>
+    <h1><span id="h1t" translate="no">What every Magic card is worth on Cardmarket today</span> <span id="demo" class="sample" hidden>Sample data</span></h1>
     <p class="sub" id="intro">The trend price of every printing, updated every day, with how much it rose or fell. Follow your cards and decks for free, without an account.</p>
     <p class="upd" id="heroDate"></p>
   </div>
@@ -784,10 +783,13 @@ function applyLang(){
   const sel=$('#selLang');
   sel.innerHTML=Object.entries(LANGS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
   sel.value=LANG;
-  sel.addEventListener('change',()=>{LANG=sel.value;try{localStorage.setItem('pc-lang',LANG)}catch{}applyLang();render();if(typeof renderMk==='function')renderMk()});
+  sel.addEventListener('change',()=>{LANG=sel.value;try{localStorage.setItem('pc-lang',LANG)}catch{}applyLang();heroTitle();render();if(typeof renderMk==='function')renderMk()});
   applyLang();
   trObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
 }
+/* titolo in alto: il carattere del gioco solo sul nome del gioco, il resto nel carattere del sito */
+function heroTitle(){const name=GAME==='mtg'?'Magic':(GAMES.find(g=>g.id===GAME)||{}).name||'',t=tr('Quanto vale oggi ogni carta '+name+' su Cardmarket'),i=name?t.indexOf(name):-1;
+  $('#h1t').innerHTML=i<0?esc(t):esc(t.slice(0,i))+'<span class="gname">'+esc(name)+'</span>'+esc(t.slice(i+name.length))}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>iso(new Date());
 const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)};
@@ -930,7 +932,7 @@ function gameUI(){
   for(const id of['dAddG','dImpG'])$('#'+id).hidden=mtg;
   $('#deck').hidden=!mtg;$('#navDeck').hidden=!mtg;$('#mkTBox').hidden=!mtg;if(!mtg)$('#mkT').value='c';
   $('#opNote').hidden=true;$('#gRes').innerHTML='';$('#gQ').value='';
-  $('#h1t').textContent=tr('Quanto vale oggi ogni carta '+(mtg?'Magic':(GAMES.find(g=>g.id===GAME)||{}).name)+' su Cardmarket');
+  heroTitle();
 }
 
 /* ---------- aggiungi e importa per i giochi senza Scryfall (catalogo data/<gioco>/catalog.json) ---------- */
