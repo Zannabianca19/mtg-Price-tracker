@@ -1,0 +1,16 @@
+name: Analisi dati
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "nome dello script in scripts/ (senza .py)"
+        default: "movimenti"
+permissions:
+  contents: read
+jobs:
+  analisi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: python "mtg-price-tracker github/scripts/${{ inputs.script }}.py"
