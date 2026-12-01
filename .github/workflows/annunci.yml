@@ -1,0 +1,21 @@
+name: Annunci ufficiali
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "esplora oppure controlla"
+        default: "esplora"
+permissions:
+  contents: read
+jobs:
+  annunci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Esplora
+        if: inputs.modo == 'esplora'
+        run: python "mtg-price-tracker github/scripts/esplora_annunci.py"
