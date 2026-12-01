@@ -20,11 +20,13 @@ jobs:
           mkdir -p _s && cp -r "mtg-price-tracker github/site/." _s/
           B=https://zannabianca19.github.io/mtg-Price-tracker/data
           for g in mtg pk yg op; do mkdir -p _s/data/$g; for f in meta market names news official reprints legal; do curl -sf "$B/$g/$f.json" -o "_s/data/$g/$f.json" || true; done; done
-          cd _s && (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+          ls -la _s/data/*/ | head -40
+          cd _s && (python3 -m http.server 8765 >/tmp/srv.txt 2>&1 &) && sleep 2
           for g in ${{ inputs.gioco }}; do
             echo "===== gioco $g"
             timeout 90 google-chrome --headless=new --no-sandbox --disable-gpu --enable-logging=stderr --v=0 --virtual-time-budget=20000 --dump-dom "http://localhost:8765/index.html?g=$g" 2>/tmp/err.txt > /tmp/dom.html || true
-            grep -i "uncaught" /tmp/err.txt | head -5
+            grep -i "CONSOLE" /tmp/err.txt | grep -v "ERR_BLOCKED" | head -12 | cut -c1-300
+            tail -15 /tmp/srv.txt
             python3 - <<PY
           import re,html
           d=open('/tmp/dom.html').read()
