@@ -14,12 +14,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f3046'/%3E%3Crect x='16' y='9' width='32' height='46' rx='4' fill='none' stroke='%23f7d046' stroke-width='4'/%3E%3Cpath d='M22 41l8-9 6 4 7-10M37 26h6v6' fill='none' stroke='%23f7d046' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "TCG Trend", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "description": "Free price tracker for Magic: The Gathering, Pokémon, Yu-Gi-Oh! and One Piece cards, with Cardmarket and CardTrader prices: daily changes in euros, foil and full art versions, deals in Excellent condition, deck costs, alerts. 5 languages.", "inLanguage": ["en", "it", "fr", "es", "de"]}</script>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="theme-color" content="#0f3046">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TCG Trend">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192-v2.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -404,9 +404,9 @@ tr.det td{background:var(--soft);text-align:left;white-space:normal;padding:12px
 #pv{position:fixed;z-index:20;pointer-events:none;width:250px;aspect-ratio:488/680;border-radius:4.75%/3.4%;background:var(--soft) center/cover no-repeat;box-shadow:0 12px 32px #0006;display:none}
 #pv.on{display:block}
 /* anteprima di una foil: un velo arcobaleno che scorre, così si capisce subito che è foil */
-#pv.foil::before{content:"";position:absolute;inset:0;border-radius:inherit;mix-blend-mode:color-dodge;opacity:.55;
+#pv.foil::before{content:"";position:absolute;inset:0;border-radius:inherit;mix-blend-mode:soft-light;opacity:.38;
   background:linear-gradient(125deg,#ff6ec4 0%,#ffd86e 18%,#7cffb2 34%,#6ecbff 50%,#b48cff 66%,#ff6ec4 82%,#ffd86e 100%);background-size:300% 300%}
-#pv.foil::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,transparent 35%,#fff7 48%,transparent 62%);background-size:250% 100%;mix-blend-mode:overlay}
+#pv.foil::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,transparent 40%,#ffffff40 49%,transparent 58%);background-size:250% 100%;mix-blend-mode:soft-light}
 @media(prefers-reduced-motion:no-preference){#pv.foil::before{animation:holo 4s linear infinite}#pv.foil::after{animation:holoS 2.6s ease-in-out infinite}
   @keyframes holo{to{background-position:300% 300%}}@keyframes holoS{from{background-position:130% 0}to{background-position:-30% 0}}}#pv.load::after{content:attr(data-load);position:absolute;inset:auto 0 45% 0;text-align:center;font-size:14px;color:var(--mute)}
 
