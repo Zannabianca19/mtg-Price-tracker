@@ -131,6 +131,8 @@ h1{font-weight:800;font-stretch:72%;font-size:clamp(40px,6.2vw,76px);line-height
 .pc{position:absolute;left:50%;top:46%;width:clamp(150px,15.5vw,206px);aspect-ratio:488/680;border-radius:4.75%/3.4%;background:#24465e;box-shadow:0 18px 40px #0007;text-decoration:none;color:inherit;transform:translate(-50%,-50%) translate(var(--x),calc(var(--y) + var(--lift,0%))) rotate(var(--r)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
 .pc:nth-child(1){--x:-62%;--y:4%;--r:-9deg;z-index:1}.pc:nth-child(2){--x:0%;--y:-3%;--r:0deg;z-index:3}.pc:nth-child(3){--x:62%;--y:4%;--r:9deg;z-index:2}
 .pc img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+/* le foto di CardTrader (Pokémon, Yu-Gi-Oh!, One Piece) sono scansioni con un bordino bianco: si ingrandiscono appena e si ritaglia il bordo */
+img[src*="cardtrader.com/uploads"]{transform:scale(1.09);clip-path:inset(4.2% round 4.75% / 3.4%)}
 .pc:hover,.pc:focus-visible{z-index:5;--lift:-5%;box-shadow:0 26px 50px #0009}
 /* riflesso olografico, come una carta foil: passa ogni tanto su una carta alla volta e, col mouse, segue il puntatore */
 .pc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;mix-blend-mode:screen;opacity:.0;
