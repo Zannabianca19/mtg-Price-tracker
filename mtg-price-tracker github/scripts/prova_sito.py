@@ -32,8 +32,9 @@ with sync_playwright() as p:
     # foto: telefono (in alto e all'elenco) e computer, stampate nel registro per poterle guardare senza scaricare nulla
     import base64
     shots = []
-    for name, vp, scroll in [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-elenco", {"width": 390, "height": 844}, "#mk"), ("computer", {"width": 1280, "height": 860}, None)]:
-        ctx = b.new_context(viewport=vp, device_scale_factor=1)
+    for name, vp, scroll in [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None)]:
+        ctx = b.new_context(viewport=vp, device_scale_factor=1, color_scheme="dark" if "scuro" in name else "light")
+        ctx.add_init_script("try{localStorage.setItem('pc-masc-off','1')}catch(e){}")
         pg = ctx.new_page()
         pg.goto(f"http://localhost:8765/index.html?g={games[0]}")
         try:
@@ -41,7 +42,14 @@ with sync_playwright() as p:
         except Exception:
             pass
         pg.wait_for_timeout(2500)
-        if scroll:
+        if scroll == "chart":
+            pg.evaluate("document.querySelector('#mkList .spb').click()")
+            pg.wait_for_timeout(2500)
+            pg.evaluate("document.querySelector('#mkList svg.big').scrollIntoView({block:'center'})")
+            box = pg.evaluate("(()=>{const r=document.querySelector('#mkList svg.big').getBoundingClientRect();return [r.left+r.width*0.6,r.top+r.height*0.5]})()")
+            pg.mouse.move(box[0], box[1])
+            pg.wait_for_timeout(800)
+        elif scroll:
             pg.evaluate(f"document.querySelector('{scroll}').scrollIntoView()")
             pg.wait_for_timeout(2500)
         data = pg.screenshot(type="jpeg", quality=55)
