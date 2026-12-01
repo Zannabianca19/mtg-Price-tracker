@@ -344,6 +344,14 @@ body{font-variant-numeric:tabular-nums}
   #holo{bottom:calc(78px + env(safe-area-inset-bottom))}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   .tipB{display:none}
+  /* barra in alto compatta: una riga sola (le sezioni stanno nella barra in basso) */
+  header .tb nav,.tb nav{display:none!important}
+  .tb{flex-wrap:nowrap;gap:8px;min-height:52px;padding-block:6px}
+  .tb .lang{font-size:0;gap:0;margin:0}.tb .lang select{font-size:14px;min-height:34px;padding-inline:8px 24px}
+  #gameBox{margin-left:auto}#gameBox select{max-width:150px}
+  .tb .inst{display:none}
+  .brand{font-size:16px;white-space:nowrap}
+  #mkList .stack tr:not(.det) td.name::before{display:none}
 }
 /* righe-scheda dell'elenco: miniatura, nome, prezzo grande e variazione in una pillola */
 #mkList .thumb{float:left;width:40px;aspect-ratio:488/680;border-radius:4px;margin:2px 10px 0 0;object-fit:cover;background:var(--soft);box-shadow:0 2px 6px #0002}
@@ -1391,7 +1399,7 @@ $('#cmpX').onclick=()=>$('#cmp').close();
 $('#cmp').addEventListener('click',e=>{if(e.target.id==='cmp')$('#cmp').close()});
 /* ---- restyling: nastro dei prezzi, navigazione in basso, filtri rapidi ---- */
 function renderTicker(){const T=$('#ticker');if(!MK||!MK.cards){T.hidden=true;return}
-  const l=MK.cards.filter(r=>r[6]>=500&&r[7]&&!String(r[0]).startsWith('cm-')&&!inflated(r,false)&&!inflated({...r,6:r[7]},false)).map(r=>({r,p:(r[6]-r[7])/r[7]*100})).filter(x=>Math.abs(x.p)>=1).sort((a,b)=>Math.abs(b.p)*Math.log(b.r[6])-Math.abs(a.p)*Math.log(a.r[6])).slice(0,14);
+  const l=MK.cards.filter(r=>r[6]>=500&&r[7]&&!String(r[0]).startsWith('cm-')&&!inflated(r,false)&&!inflated({...r,6:r[7]},false)).map(r=>({r,p:(r[6]-r[7])/r[7]*100})).filter(x=>Math.abs(x.p)>=1&&Math.abs(x.p)<=60&&!weak(x.r,false,'t')).sort((a,b)=>Math.abs(b.p)*Math.log(b.r[6])-Math.abs(a.p)*Math.log(a.r[6])).slice(0,14);
   if(l.length<4){T.hidden=true;return}
   const one=l.map(x=>'<button data-tk="'+esc(x.r[1])+'" translate="no">'+esc(x.r[1])+'<b class="'+(x.p>0?'u':'d')+'">'+(x.p>0?'+':'−')+Math.abs(x.p).toFixed(1).replace('.',LANG==='en'?'.':',')+'%</b></button>').join('');
   $('#tk').innerHTML=one+one;$('#tk').style.animationDuration=Math.max(30,l.length*5)+'s';T.hidden=false}

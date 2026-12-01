@@ -45,6 +45,8 @@ with sync_playwright() as p:
             pg.evaluate(f"document.querySelector('{scroll}').scrollIntoView()")
             pg.wait_for_timeout(2500)
         data = pg.screenshot(type="jpeg", quality=55)
-        print(f"FOTO {name} " + base64.b64encode(data).decode())
+        enc = base64.b64encode(data).decode()
+        for i in range(0, len(enc), 20000):   # righe corte: il registro di GitHub taglia quelle troppo lunghe
+            print(f"FOTO {name} {i // 20000} " + enc[i:i + 20000])
         ctx.close()
     b.close()
