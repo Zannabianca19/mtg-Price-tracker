@@ -1498,7 +1498,7 @@ function mkRows(){
 }
 /* la vetrina in alto: occasioni di oggi, affari o le carte più mosse (si sceglie con i pulsantini, la scelta resta) */
 function heroPicks(mode){const out=[],mtg=GAME==='mtg';
-  for(const r of MK.cards){if(String(r[0]).startsWith('cm-'))continue;
+  for(const r of MK.cards){if(String(r[0]).startsWith('cm-')||!(UUID.test(r[0])||imgOf(r)))continue;   /* in vetrina solo carte con l'immagine */
     for(const f of mtg?[0,1]:[0]){const lo0=r[f?35:34],tr_=r[f?10:6],lo=lo0&&tr_?Math.min(lo0,tr_):null;if(!lo||lo<500)continue;
       if(mode==='dl'){const ex=r[f?26:22],nx=r[f?31:30]||0;if(ex&&nx>=3&&ex>=lo*.35&&ex<lo&&lo-ex>=200&&(lo-ex)>=lo*.1)out.push({r,f,ct:ex,save:lo-ex})}
       else{const mn=r[f?39:38],us=r[f?41:40];if(mn&&us&&us>=300&&mn<=us*.85&&us-mn>=200&&mn<lo&&mn>=lo*.35)out.push({r,f,ct:mn,save:Math.min(us,lo)-mn})}}}
@@ -1507,9 +1507,11 @@ function renderHero(){
   if(!MK)return;
   $('#heroDate').textContent="Prezzi dall'archivio comune, aggiornati il "+fmtDate(MK.updated);
   let mode='';try{mode=localStorage.getItem('pc-hero')||''}catch{}
-  const finds=heroPicks('oc');if(!mode)mode=finds.length>=3?'oc':'dl';
-  let picks=mode==='oc'?finds:mode==='dl'?heroPicks('dl'):null,cap;
-  if(picks&&picks.length<3){picks=mode==='oc'?heroPicks('dl'):null;if(picks)mode='dl'}
+  /* servono sempre 3 carte: se la vista scelta oggi ne ha meno (es. poche occasioni in Yu-Gi-Oh!), si passa alla successiva */
+  const P={oc:heroPicks('oc'),dl:heroPicks('dl')},okv=v=>v==='mv'||(P[v]&&P[v].length>=3);
+  if(!mode)mode='oc';if(!okv(mode))mode=['oc','dl','mv'].find(okv);
+  $('#fan').querySelectorAll('.htabs button').forEach(b=>{b.hidden=!okv(b.dataset.hv)});
+  let picks=mode==='mv'?null:P[mode],cap;
   let top,moved=true;
   if(picks&&picks.length){top=picks.map(x=>({r:x.r,f:x.f,ct:x.ct,save:x.save}));
     cap='<span>'+esc(tr(mode==='oc'?'Copie EX+ appena messe in vendita su CardTrader sotto il loro prezzo abituale.':'EX+ su CardTrader sotto il prezzo di Cardmarket: il risparmio più grande in euro.'))+'</span> <span>'+esc(tr('Dati del'))+'</span> '+esc(fmtDate(MK.updated))+(mode==='oc'?' · <span>'+esc(tr('spariscono in fretta'))+'</span>':'')}
