@@ -44,7 +44,12 @@ def get(url, tries=3):
 
 def text(h):
     h = re.sub(r"(?s)<(script|style|noscript)[^>]*>.*?</\1>", " ", h)
-    t = H.unescape(H.unescape(re.sub(r"<[^>]+>", " ", h)))   # alcune pagine hanno gli apostrofi codificati due volte
+    t = re.sub(r"<[^>]+>", " ", h)
+    for _ in range(4):                      # alcune pagine codificano gli apostrofi più volte (&amp;amp;#039;)
+        u = H.unescape(t)
+        if u == t:
+            break
+        t = u
     return re.sub(r"\s+", " ", t.replace("’", "'")).strip()
 
 
