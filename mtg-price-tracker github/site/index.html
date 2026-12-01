@@ -1319,7 +1319,7 @@ async function openCmp(id,f){const r=MK&&MK.byId&&MK.byId.get(id);if(!r)return f
   const V=$('#cmpV');let cls='',msg='';
   if(save==null||save<=0){cls='warn';msg=tr('Oggi su CardTrader non costa meno di Cardmarket.')}
   else if(infl){cls='warn';msg=tr('Attenzione: la tendenza di Cardmarket sembra gonfiata (poche vendite). Il confronto giusto è con la copia più economica su Cardmarket')+(lo0!=null?': '+eur(lo0/100):'')+'.'}
-  else{cls='ok';msg=tr('Risparmio vero')+': '+eurTxt(-save/100)+' ('+Math.round(-save/ref*100)+'%)'+(stab==null?'':stab<=1.25?'. '+tr('Il prezzo di Cardmarket è stabile da 30 giorni.'):'. '+tr('Il prezzo di Cardmarket si è mosso parecchio nell\'ultimo mese: controlla il grafico.'))}
+  else{cls='ok';msg=tr('Risparmio vero')+': '+eurTxt(-save/100)+' ('+(save>0?'−':'+')+Math.abs(Math.round(save/ref*100))+'%)'+(stab==null?'':stab<=1.25?'. '+tr('Il prezzo di Cardmarket è stabile da 30 giorni.'):'. '+tr('Il prezzo di Cardmarket si è mosso parecchio nell\'ultimo mese: controlla il grafico.'))}
   if(cls==='ok'&&nx<3)msg+=' '+tr('Poche offerte EX+: controlla condizione e lingua.');
   V.className='vd '+cls;V.textContent=msg;return true}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-cmp]');if(!a||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
