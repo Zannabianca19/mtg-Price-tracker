@@ -490,10 +490,40 @@ def check_quality(prev_game, n_market, n_ct, n_cards):
             problem(f"{what}: {now} oggi contro {before} nell'ultimo aggiornamento (calo di {100 - now * 100 // before}%)")
 
 
+def write_market_top(out):
+    """market-top.json: le poche centinaia di carte che servono per aprire il sito subito (vetrina, nastro, prima pagina
+    dell'elenco). Il sito lo legge per primo e poi carica l'elenco completo in sottofondo."""
+    with open(os.path.join(out, "market.json"), encoding="utf-8") as f:
+        m = json.load(f)
+    rows, keep = m["cards"], {}
+    def add(lst, k):
+        for r in lst[:k]:
+            keep[r[0]] = r
+    single = [r for r in rows if not str(r[0]).startswith("cm-")]
+    add(sorted([r for r in single if r[6] and r[7]], key=lambda r: -abs(r[6] - r[7])), 400)                 # più mosse in euro
+    add(sorted([r for r in single if r[6] and r[7]], key=lambda r: -abs(r[6] - r[7]) / r[7]), 200)          # più mosse in %
+    def save(r):
+        best = 0
+        for f in (0, 1):
+            lo0, tr = r[35 if f else 34], r[10 if f else 6]
+            lo = min(lo0, tr) if lo0 and tr else None
+            for ct in (r[26 if f else 22], r[39 if f else 38] if len(r) > 39 else None):
+                if lo and ct and lo * .35 <= ct < lo:
+                    best = max(best, lo - ct)
+        return best
+    add(sorted(single, key=lambda r: -save(r)), 500)                                                          # affari e occasioni
+    add(single, 120)                                                                                         # le più care (già in ordine)
+    m["cards"] = [r for r in rows if r[0] in keep]
+    m["lite"] = True
+    with open(os.path.join(out, "market-top.json"), "w", encoding="utf-8") as f:
+        json.dump(m, f, separators=(",", ":"), ensure_ascii=False)
+    print(f"market-top.json: {len(m['cards'])} carte su {len(rows)}.")
+
+
 def restore(prev_game, out):
     """Ripubblica i dati di ieri di un gioco (quando l'aggiornamento di oggi non riesce)."""
     meta = json.loads(http(prev_game + "/meta.json"))
-    names = ["meta.json", "market.json", "movers.json", "catalog.json", "names.json", "reprints.json", "news.json", "legal.json"] + [f"{d}/{sh}.json" for d in ("a", "h") for sh in SHARDS]
+    names = ["meta.json", "market.json", "market-top.json", "movers.json", "catalog.json", "names.json", "reprints.json", "news.json", "legal.json"] + [f"{d}/{sh}.json" for d in ("a", "h") for sh in SHARDS]
     if meta.get("weeks"):
         names += [f"w/{sh}.json" for sh in SHARDS]
     for n in names:
@@ -504,6 +534,8 @@ def restore(prev_game, out):
         os.makedirs(os.path.dirname(os.path.join(out, n)) or out, exist_ok=True)
         with open(os.path.join(out, n), "wb") as f:
             f.write(data)
+    if os.path.exists(os.path.join(out, "market.json")) and not os.path.exists(os.path.join(out, "market-top.json")):
+        write_market_top(out)   # la prima volta (o se manca) si ricava dall'elenco completo
     print(f"Ripubblicati i dati di ieri ({meta.get('updated')}) da {prev_game}.")
 
 
@@ -913,6 +945,7 @@ def build_archive(a, today, old_days, hist, old_weeks, wk, cur, info):
                               "exCTOffers", "foilExCTOffers", "ctBlueprint", "image", "cmLow", "foilCmLow",
                               "sales1Med7", "foilSales1Med7", "exCTMin", "foilExCTMin", "exCTUsual", "foilExCTUsual"], "imgPrefix": CT_IMG, "cards": market},
                   f, separators=(",", ":"), ensure_ascii=False)
+    write_market_top(a.out)
     print(f"market.json: {len(market)} carte da almeno {MARKET_MIN / 100:.0f} €")
     if CATALOG:
         with open(os.path.join(a.out, "catalog.json"), "w", encoding="utf-8") as f:
