@@ -120,7 +120,10 @@ jobs:
           { echo "testo<<FINE"; [ -f "$CHECK_FILE" ] && cat "$CHECK_FILE"; echo "FINE"; } >> "$GITHUB_OUTPUT"
 
       - name: Copia il sito
-        run: cp -r "mtg-price-tracker github/site/." _site/
+        run: |
+          cp -r "mtg-price-tracker github/site/." _site/
+          # pagine con l'anteprima giusta per condividere una carta o un gioco (WhatsApp, Telegram...)
+          python "mtg-price-tracker github/scripts/condividi.py" _site || echo "::warning::pagine da condividere non create"
 
       # prova di avvio: apre il sito in un Chrome senza finestra e cerca errori JavaScript. Se ce ne sono non pubblica,
       # così resta online la versione di prima che funziona (e GitHub manda la mail del giro fallito)
