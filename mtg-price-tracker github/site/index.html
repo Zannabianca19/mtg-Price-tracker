@@ -504,6 +504,7 @@ footer.site .legal+.legal{border:0;padding-top:0}
 .chips .mn{font-style:normal;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:6px;background:var(--tag,#f8cf45);color:#1a1300;margin-right:2px}
 .chips small.up{color:var(--up)}.chips small.down{color:var(--down)}
 .brief li.bn{background:color-mix(in srgb,var(--down) 12%,transparent)}
+.nwk>.wait{grid-column:1/-1}
 .wait{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--mute) 45%,transparent);background:color-mix(in srgb,var(--line) 25%,transparent)}
 .wait svg{width:30px;height:30px;flex:none;fill:none;stroke:var(--tag,#f8cf45);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .wait .sand{fill:var(--tag,#f8cf45);stroke:none;animation:sand 2.4s ease-in-out infinite}
@@ -1780,7 +1781,7 @@ async function openCard(id,f,keepHash){const r=MK&&MK.byId&&MK.byId.get(id);if(!
   /* grafico grande: tutto lo storico disponibile, interattivo */
   try{if(SRV){const sh=shKey(id),d=sh?await shard(sh):{},v=d[id];if(CP.id!==id)return true;
     const ser=v?(()=>{const arr=decS(v[f?'f':'e'],SRV.days.length);return SRV.days.map((day,i)=>[day,arr[i]==null?null:arr[i]/100]).filter(e=>e[1]!=null)})():[];
-    $('#cpG').innerHTML=ser.length>1?bigChart(ser):waitNote(2,'Lo storico di questa carta inizia da oggi.')}}catch{$('#cpG').innerHTML=''}
+    $('#cpG').innerHTML=ser.length>1?bigChart(ser):waitNote(2,'Il grafico arriva domani')}}catch{$('#cpG').innerHTML=''}
   return true}
 function closeCard(){const D_=$('#cardPg');if(D_.open)D_.close()}
 $('#cardPg').addEventListener('close',()=>{document.documentElement.style.overflow='';if(/^#carta=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)});
