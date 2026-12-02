@@ -27,7 +27,7 @@ def line(r, foil):
 
 
 def main():
-    for g in ("mtg", "pk", "yg", "op"):
+    for g in ("mtg", "pk", "yg", "op", "lo", "rb", "fb", "dg"):
         meta = get(f"{SITE}data/{g}/meta.json?v={int(time.time())}")
         mk = get(f"{SITE}data/{g}/market.json?v={int(time.time())}")
         rows = mk["cards"]

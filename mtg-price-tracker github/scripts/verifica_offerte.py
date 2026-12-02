@@ -13,7 +13,24 @@ SITE = "https://zannabianca19.github.io/mtg-Price-tracker/"
 CT_API = "https://api.cardtrader.com/api/v2"
 GOOD = ("Mint", "Near Mint", "Slightly Played")
 LANG = {"mtg": ("mtg_language", ["en", "en"]), "pk": ("pokemon_language", ["en", "it"]),
-        "yg": ("yugioh_language", ["en", "it"]), "op": ("onepiece_language", ["en", "jp"])}
+        "yg": ("yugioh_language", ["en", "it"]), "op": ("onepiece_language", ["en", "jp"]),
+        "lo": ("lorcana_language", ["en", "en"]), "rb": ("riftbound_language", ["en", "en"]),
+        "fb": ("fab_language", ["en", "en"]), "dg": ("digimon_language", ["en", "jp"])}
+# giochi in cui la seconda versione è la foil: proprietà e valori che contano come foil (None = qualsiasi valore "vero")
+FOIL = {"mtg": ("mtg_foil", None), "lo": ("lorcana_foil", None), "rb": ("riftbound_foil", None),
+        "fb": ("fab_foil_new", ["Rainbow Foil"])}
+
+
+def foil_mismatch(g, ph, foil, name):
+    if g not in FOIL:
+        return False
+    key, vals = FOIL[g]
+    if vals and "foil" in name.lower():      # Flesh and Blood: carta che esiste solo foil (Cold Foil...)
+        return False
+    v = ph.get(key)
+    if not vals:
+        return bool(v) != bool(foil)
+    return (v not in vals) if foil else (v not in (None, "", False, "Regular"))
 TOKEN = os.environ.get("CARDTRADER_TOKEN", "")
 
 
@@ -44,7 +61,7 @@ def candidates(mk, g):
     deals, finds = [], []
     for r in mk["cards"]:
         for foil in (0, 1):
-            if g != "mtg" and foil:
+            if g not in FOIL and foil:
                 continue   # negli altri giochi il confronto con Cardmarket si fa solo sulla versione inglese
             lo0, tr = r[35 if foil else 34], r[10 if foil else 6]
             lo = min(lo0, tr) if lo0 and tr else None
@@ -68,7 +85,7 @@ def check(g, kind, r, foil, site_price, lo):
     data = get(f"{CT_API}/marketplace/products?blueprint_id={int(bid)}", auth=True)
     lst = data.get(str(bid)) or next(iter(data.values()), []) if isinstance(data, dict) else []
     langkey, langs = LANG[g]
-    lang = langs[foil] if g != "mtg" else "en"
+    lang = langs[foil] if g not in FOIL else langs[0]
     why = {"condizione": 0, "lingua": 0, "foil": 0, "senza Zero": 0, "gradata/firmata/lotto": 0, "altra valuta": 0}
     ok, cheaper_excluded, bp_name = [], [], None
     for p in lst:
@@ -80,7 +97,7 @@ def check(g, kind, r, foil, site_price, lo):
             reason = "condizione"
         elif ph.get(langkey, lang) != lang:
             reason = "lingua"
-        elif g == "mtg" and bool(ph.get("mtg_foil")) != bool(foil):
+        elif foil_mismatch(g, ph, foil, r[1]):
             reason = "foil"
         elif g == "pk" and ph.get("pokemon_reverse"):
             reason = "foil"
@@ -128,7 +145,7 @@ def main():
     n_mtg = int(sys.argv[1]) if len(sys.argv) > 1 else 12
     n_oth = int(sys.argv[2]) if len(sys.argv) > 2 else 5
     tally = {}
-    for g in ("mtg", "pk", "yg", "op"):
+    for g in ("mtg", "pk", "yg", "op", "lo", "rb", "fb", "dg"):
         mk = get(f"{SITE}data/{g}/market.json?v={int(time.time())}")
         deals, finds = candidates(mk, g)
         n = n_mtg if g == "mtg" else n_oth
