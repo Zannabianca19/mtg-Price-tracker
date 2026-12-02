@@ -2,7 +2,7 @@
 import os, subprocess, sys, tempfile, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 d = tempfile.mkdtemp()
-for g in ("pk", "yg", "op", "dg", "lo", "rb"):
+for g in ("lo", "rb"):
     p = os.path.join(d, g + ".json")
     r = subprocess.run([sys.executable, os.path.join(HERE, "notizie.py"), "--game", g, "--prev",
                         "https://zannabianca19.github.io/mtg-Price-tracker/data", "--out", p], capture_output=True, text=True)

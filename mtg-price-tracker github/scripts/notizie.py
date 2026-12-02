@@ -263,15 +263,23 @@ def lorcana(prev):
     for u, title in arts[:4]:
         d = re.search(r"/news/(\d{4})/(\d{2})/", u)
         try:
-            body = " ".join(tokens(get(u)))
+            tk = tokens(get(u))
         except Exception as e:
             print("Lorcana, articolo non letto:", u, e)
             continue
+        # solo il testo dell'articolo: dal titolo in poi (prima c'è il menu, con i nomi dei set)
+        t0 = title[:40]
+        pos = [i for i, x in enumerate(tk) if t0 and x.startswith(t0)]
+        body = " ".join(tk[pos[-1] if pos else 0:])
         dm = re.search(rf"((?:{MONTHS}) \d{{1,2}}, \d{{4}})", body)
         when = iso(dm.group(1)) if dm else (f"{d.group(1)}-{d.group(2)}-01" if d else today())
         fmt = "Infinity" if "Infinity Constructed" in body and "Core Constructed" not in body[:3000] else "Core"
         kind = "unban" if re.search(r"(?i)unban", title) else "ban"
-        found = find_names(body[:6000], names)[:8]
+        # le carte nominate nelle frasi che parlano di ban, esclusi i nomi dei set
+        sets = {norm(x) for x in ("Attack of the Vine", "Winterspell", "Fabled", "Archazia's Island", "Hyperia City",
+                                   "Wilds Unknown", "Into the Inkdark", "Cosmic Quest", "Reign of Jafar", "Shimmering Skies")}
+        sent = " ".join(x for x in re.split(r"(?<=[.!?])\s+", body[:8000]) if re.search(r"(?i)\bban", x))
+        found = [n for n in find_names(sent, names) if norm(n) not in sets][:8]
         items.append({"k": "lo-" + re.sub(r"\W+", "-", u.rstrip("/").split("/")[-1])[:60], "src": "Ravensburger", "d": when,
                       "title": title[:140], "summary": "", "url": u, "changes": [[kind, fmt, n] for n in found]})
     return {"sources": [{"name": "Disney Lorcana · News", "url": idx}], "current": {}, "items": items, "url": idx,
@@ -295,7 +303,8 @@ def riftbound(prev):
             print("Riftbound, articolo non letto:", u, e)
             continue
         tk = tokens(raw)
-        title = re.sub(r"\s*\|.*$", "", (re.search(r"<title>(.*?)</title>", raw, re.S) or [None, path])[1]).strip()
+        tm = re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', raw) or re.search(r"<title>(.*?)</title>", raw, re.S)
+        title = H.unescape(re.sub(r"\s*\|.*$", "", tm.group(1))).strip() if tm else path.rstrip("/").split("/")[-1].replace("-", " ")
         body = " ".join(tk)
         em = re.search(rf"(?i)effective:?\s*((?:{MONTHS}) \d{{1,2}},? \d{{4}})", body)
         pm = re.search(r'"(?:datePublished|publishedAt|date)"\s*:\s*"(\d{4}-\d{2}-\d{2})', raw)
