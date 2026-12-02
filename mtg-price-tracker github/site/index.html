@@ -2388,7 +2388,7 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#collSh'))retu
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
 /* ---- «Novità nella tua lista»: riepilogo (tutti i giochi) all'apertura, una volta per ogni aggiornamento dei prezzi ---- */
 function renderBrief(all){const B=$('#brief');if(!B)return;
-  const key=String(D.lastUpdate||'');let st={};try{st=JSON.parse(localStorage.getItem('pc-brief')||'{}')}catch{}
+  const key=String(D.lastUpdate||(SRV&&SRV.updated)||'');let st={};try{st=JSON.parse(localStorage.getItem('pc-brief')||'{}')}catch{}
   if(!all.length||!key||st.closed===key){B.hidden=true;return}
   const own=all.filter(r=>r.last!=null);
   const prev=st.snap&&st.snap.k!==key?st.snap:(st.prevSnap||null);   /* prezzi dell'ultima volta che hai aperto il sito */
@@ -2403,7 +2403,7 @@ function renderBrief(all){const B=$('#brief');if(!B)return;
   if(!mv.length&&!tg.length&&Math.abs(dt)<0.5){B.hidden=true;return}
   const gn=c=>{const g=gameOf(c);return g===GAME?'':' · '+(g==='mtg'?'Magic':(GAMES.find(x=>x.id===g)||{}).name||g)};
   const since=st.prevSnap?tr('dalla tua ultima visita'):tr('dall\'ultimo aggiornamento');
-  B.innerHTML='<button class="bx" aria-label="'+esc(tr('Chiudi'))+'">×</button><h2>'+esc(tr('Novità nella tua lista'))+'</h2><p class="bs">'+esc(tr('Prezzi del'))+' '+esc(fmtDate(D.lastUpdate))+', '+esc(since)+'</p>'+
+  B.innerHTML='<button class="bx" aria-label="'+esc(tr('Chiudi'))+'">×</button><h2>'+esc(tr('Novità nella tua lista'))+'</h2><p class="bs">'+esc(tr('Prezzi del'))+' '+esc(fmtDate(key))+', '+esc(since)+'</p>'+
     '<div class="bv"><b class="'+cls(dt)+'">'+esc(eurTxt(dt))+'</b><span>'+esc(tr('valore della collezione'))+': '+esc(eur(tot))+'</span><span class="up">▲ '+up+'</span><span class="down">▼ '+down+'</span></div><ul>'+
     tg.slice(0,3).map(r=>'<li class="tg"><span><b translate="no">'+esc(r.c.name)+'</b>'+esc(gn(r.c))+' · '+esc(tr('sotto il tuo prezzo'))+' ('+esc(eur(r.c.target))+')</span><b>'+esc(eur(r.last))+'</b></li>').join('')+
     mv.map(x=>'<li><span translate="no">'+esc(x.r.c.name)+esc(gn(x.r.c))+'</span><b class="'+cls(x.d)+'">'+esc(eurTxt(x.d))+' · '+esc(pctTxt(x.d/x.base*100))+'</b></li>').join('')+'</ul>'+
