@@ -42,6 +42,14 @@ GAMES = {
            "exclude": ["pokemon_reverse"]},
     "yg": {"name": "Yu-Gi-Oh!", "cm": 3, "ct": 4, "variants": ["Inglese", "Italiano"], "formats": [],
            "cmPath": "YuGiOh", "langs": ["en", "it"], "ctSingles": [44], "langkey": "yugioh_language"},
+    # Lorcana e Riftbound: come Magic la "versione" è normale o foil (stessa carta su CardTrader, proprietà *_foil);
+    # EX+ solo in inglese, i prezzi Cardmarket hanno già tendenza e medie separate per la foil.
+    "lo": {"name": "Disney Lorcana", "cm": 19, "ct": 18, "variants": ["Normale", "Foil"], "formats": [],
+           "cmPath": "Lorcana", "langs": ["en", "en"], "ctSingles": [214], "langkey": "lorcana_language",
+           "foilkey": "lorcana_foil"},
+    "rb": {"name": "Riftbound", "cm": 22, "ct": 22, "variants": ["Normale", "Foil"], "formats": [],
+           "cmPath": "Riftbound", "langs": ["en", "en"], "ctSingles": [258], "langkey": "riftbound_language",
+           "foilkey": "riftbound_foil"},
 }
 GAME = dict(GAMES["mtg"], id="mtg")   # il gioco in lavorazione (lo sceglie --game)
 # Serie salvate per ogni edizione: e/f = prezzo di tendenza normale/foil (Scryfall),
@@ -387,12 +395,12 @@ def ex_level(ok):
     return round(sum(top) / len(top))
 
 
-def ct_ex(lst, langkey, lang, foil=None, exclude=()):
+def ct_ex(lst, langkey, lang, foil=None, exclude=(), foilkey="mtg_foil"):
     """Media delle 3 offerte più economiche in condizione Mint/Near Mint/Slightly Played (centesimi) e quante sono."""
     ok = sorted((p.get("price") or {}).get("cents") for p in lst
                 if (p.get("properties_hash") or {}).get("condition") in CT_GOOD
                 and (p.get("properties_hash") or {}).get(langkey, lang) == lang
-                and (foil is None or bool((p.get("properties_hash") or {}).get("mtg_foil")) == foil)
+                and (foil is None or bool((p.get("properties_hash") or {}).get(foilkey)) == foil)
                 and not (p.get("properties_hash") or {}).get("signed")
                 and not (p.get("properties_hash") or {}).get("altered")
                 and (p.get("user") or {}).get("can_sell_via_hub", True)
@@ -440,23 +448,28 @@ def read_generic(token, guide):
             CATALOG_SETS[(e.get("code") or "").upper()] = e.get("name", "")
             lst = prods.get(str(b["id"])) or []
             cmid = next((c for c in (b.get("card_market_ids") or []) if c in guide), None)
-            tr, a7, lo, a1 = guide.get(cmid, (None,) * 4)
-            x, xn, xm = ct_ex(lst, langkey, l1, exclude=excl)
-            y, yn, ym = ct_ex(lst, langkey, l2, exclude=excl)
+            tr, a7, lo, a1, trf, a7f, lof, a1f = guide.get(cmid, (None,) * 8)
+            fk = GAME.get("foilkey")
+            if fk:     # normale e foil (Lorcana, Riftbound)
+                x, xn, xm = ct_ex(lst, langkey, l1, foil=False, exclude=excl, foilkey=fk)
+                y, yn, ym = ct_ex(lst, langkey, l2, foil=True, exclude=excl, foilkey=fk)
+            else:      # due lingue, stesso prezzo Cardmarket per entrambe
+                x, xn, xm = ct_ex(lst, langkey, l1, exclude=excl)
+                y, yn, ym = ct_ex(lst, langkey, l2, exclude=excl)
+                trf, a7f, lof, a1f = tr, a7, lo, a1
             # come per Magic: EX+ oltre 5 volte il prezzo di Cardmarket è quasi sempre un'altra versione abbinata male
             # (Dragonite LA 429 € contro 6 €, Enel Treasure Cup 2797 € contro 110 €): meglio nessun prezzo
-            ref = max(tr or 0, lo or 0)
-            if ref:
-                if x and x >= 100 and x > 5 * ref:
-                    x, xn, xm = None, 0, None
-                if y and y >= 100 and y > 5 * ref:
-                    y, yn, ym = None, 0, None
-            if tr is None and x is None and y is None:
+            ref, reff = max(tr or 0, lo or 0), max(trf or 0, lof or 0)
+            if ref and x and x >= 100 and x > 5 * ref:
+                x, xn, xm = None, 0, None
+            if reff and y and y >= 100 and y > 5 * reff:
+                y, yn, ym = None, 0, None
+            if tr is None and trf is None and x is None and y is None:
                 continue
             cid = f"{GAME['id']}-{b['id']}"
-            cur[cid] = {"e": tr, "f": tr, "s": a7, "t": a7, "x": x, "y": y, "d": a1, "g": a1, "m": xm, "n": ym, "o": xn or None, "p": yn or None, "ctn": [xn or None, yn or None, b["id"]]}
-            if lo is not None:
-                cur[cid]["lo"] = [lo, lo]
+            cur[cid] = {"e": tr, "f": trf, "s": a7, "t": a7f, "x": x, "y": y, "d": a1, "g": a1f, "m": xm, "n": ym, "o": xn or None, "p": yn or None, "ctn": [xn or None, yn or None, b["id"]]}
+            if lo is not None or lof is not None:
+                cur[cid]["lo"] = [lo, lof]
             info[cid] = [b.get("name", "") + (f" ({ver})" if ver else ""), (e.get("code") or "").upper(), e.get("name", ""),
                          props.get("collector_number") or "", 0,
                          f"https://www.cardmarket.com/en/{GAME['cmPath']}/Products?idProduct={cmid}" if cmid else "",
@@ -588,7 +601,11 @@ def main():
             items = pgj["priceGuides"]
             global PG_CREATED
             PG_CREATED = pgj.get("createdAt")
-        guide = {it["idProduct"]: (cents(it.get("trend")), cents(it.get("avg7")), cents(it.get("low")), pos(it.get("avg1"))) for it in items}
+        # un prezzo a zero vuol dire "nessun prezzo" (es. carte che esistono solo foil: la tendenza normale è 0)
+        z = lambda v: v or None
+        guide = {it["idProduct"]: (z(cents(it.get("trend"))), z(cents(it.get("avg7"))), z(cents(it.get("low"))), pos(it.get("avg1")),
+                                   z(cents(it.get("trend-foil"))), z(cents(it.get("avg7-foil"))), z(cents(it.get("low-foil"))),
+                                   pos(it.get("avg1-foil"))) for it in items}
         print(f"Listino Cardmarket {GAME['name']}: {len(guide)} prodotti.")
         cur, info = read_generic(os.environ.get("CARDTRADER_TOKEN", "").strip(), guide)
         if len(cur) < 100:
