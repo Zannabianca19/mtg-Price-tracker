@@ -15,7 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f3046'/%3E%3Crect x='16' y='9' width='32' height='46' rx='4' fill='none' stroke='%23f7d046' stroke-width='4'/%3E%3Cpath d='M23.2 39.8L28.8 31.4L33 34.8L39.4 24.2M40.8 29.6L39.4 24.2L34 25.6' fill='none' stroke='%23f7d046' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "TCG Trend", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "description": "Free price tracker for Magic: The Gathering, Pokémon, Yu-Gi-Oh!, One Piece, Lorcana, Riftbound, Flesh and Blood and Digimon cards, with Cardmarket and CardTrader prices: daily changes in euros, foil and full art versions, deals in Excellent condition, deck costs, alerts. 5 languages.", "inLanguage": ["en", "it", "fr", "es", "de"]}</script>
 <script>try{var t=localStorage.getItem("pc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="manifest" href="manifest.webmanifest?v=6">
 <meta name="theme-color" content="#0f3046">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -156,6 +156,7 @@ h1{font-weight:800;font-stretch:72%;font-size:clamp(40px,6.2vw,76px);line-height
 .pc{position:absolute;left:50%;top:46%;width:clamp(150px,15.5vw,206px);aspect-ratio:488/680;border-radius:4.75%/3.4%;background:#24465e;box-shadow:0 18px 40px #0007;text-decoration:none;color:inherit;transform:translate(-50%,-50%) translate(var(--x),calc(var(--y) + var(--lift,0%))) rotate(var(--r)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
 .pc:nth-child(1){--x:-62%;--y:4%;--r:-9deg;z-index:1}.pc:nth-child(2){--x:0%;--y:-3%;--r:0deg;z-index:3}.pc:nth-child(3){--x:62%;--y:4%;--r:9deg;z-index:2}
 .pc img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+@media(max-width:520px){.pc .tag .tf{display:none}}   /* sul telefono il cartellino è stretto: la foil si vede già dall'effetto sulla carta */
 /* le foto di CardTrader (Pokémon, Yu-Gi-Oh!, One Piece) sono scansioni con un bordino bianco: si ingrandiscono appena e si ritaglia il bordo */
 img[src*="cardtrader.com/uploads"]{transform:scale(1.09);clip-path:inset(4.2% round 4.75% / 3.4%)}
 .pc:hover,.pc:focus-visible{z-index:5;--lift:-5%;box-shadow:0 26px 50px #0009}
@@ -1029,7 +1030,7 @@ RECS.push(...[["Occasioni di oggi: copie EX+ appena messe in vendita su CardTrad
   ["Totale", "Total", "Total", "Total", "Gesamt"],
   ["tendenza ", "trend ", "tendance ", "tendencia ", "Trend "],
   ["«Dove conviene» confronta la tendenza di Cardmarket con la copia più economica su CardTrader in condizione Mint, Near Mint o Slightly Played. «Cardmarket da» è la copia più economica in qualsiasi condizione, anche rovinata. Spese di spedizione escluse.", "«Best place» compares the Cardmarket trend with the cheapest copy on CardTrader in Mint, Near Mint or Slightly Played condition. «Cardmarket from» is the cheapest copy in any condition, even damaged. Shipping not included.", "«Meilleur endroit» compare la tendance Cardmarket à l'exemplaire le moins cher sur CardTrader en état Mint, Near Mint ou Slightly Played. «Cardmarket dès» est l'exemplaire le moins cher dans n'importe quel état, même abîmé. Frais de port non compris.", "«Dónde conviene» compara la tendencia de Cardmarket con la copia más barata en CardTrader en estado Mint, Near Mint o Slightly Played. «Cardmarket desde» es la copia más barata en cualquier estado, incluso dañada. Envío no incluido.", "«Wo günstiger» vergleicht den Cardmarket-Trend mit dem günstigsten Exemplar auf CardTrader in Mint, Near Mint oder Slightly Played. «Cardmarket ab» ist das günstigste Exemplar in beliebigem Zustand, auch beschädigt. Versand nicht inbegriffen."],
-  ["tendenza forse gonfiata", "trend possibly inflated", "tendance peut-être gonflée", "tendencia quizá inflada", "Trend womöglich aufgebläht"],
+  ["Variazione poco affidabile: carta poco venduta, o tendenza spostata da una vendita fuori scala.", "Unreliable change: a rarely sold card, or a trend moved by an out-of-line sale.", "Variation peu fiable : carte rarement vendue, ou tendance déplacée par une vente hors norme.", "Variación poco fiable: carta que se vende poco, o tendencia movida por una venta fuera de lo normal.", "Unzuverlässige Veränderung: selten verkaufte Karte oder ein Ausreißer-Verkauf hat den Trend verschoben."],   ["Nessuna copia EX+ con CardTrader Zero in vendita all'ultimo controllo.", "No EX+ copy with CardTrader Zero for sale at the last check.", "Aucun exemplaire EX+ avec CardTrader Zero en vente au dernier contrôle.", "Ninguna copia EX+ con CardTrader Zero a la venta en la última comprobación.", "Beim letzten Check kein EX+-Exemplar mit CardTrader Zero im Angebot."],["Vedi tutte le offerte su CardTrader", "See all offers on CardTrader", "Voir toutes les offres sur CardTrader", "Ver todas las ofertas en CardTrader", "Alle Angebote auf CardTrader ansehen"],   ["tendenza forse gonfiata", "trend possibly inflated", "tendance peut-être gonflée", "tendencia quizá inflada", "Trend womöglich aufgebläht"],
   ["Le occasioni di oggi compaiono dal prossimo aggiornamento dei prezzi.", "Today's finds appear from the next price update.", "Les trouvailles du jour apparaissent à la prochaine mise à jour des prix.", "Los hallazgos de hoy aparecen a partir de la próxima actualización de precios.", "Die Fundstücke des Tages erscheinen ab der nächsten Preisaktualisierung."]]);
 RECS.push(...[["Affari: EX+ su CardTrader sotto la copia più economica di Cardmarket", "Deals: EX+ on CardTrader below the cheapest copy on Cardmarket", "Bonnes affaires : EX+ sur CardTrader sous l'exemplaire le moins cher de Cardmarket", "Gangas: EX+ en CardTrader por debajo de la copia más barata de Cardmarket", "Schnäppchen: EX+ auf CardTrader unter dem günstigsten Exemplar auf Cardmarket"]]);
 RECS.push(...[["Cardmarket da ", "Cardmarket from ", "Cardmarket dès ", "Cardmarket desde ", "Cardmarket ab "], ["rispetto a Cardmarket", "compared with Cardmarket", "par rapport à Cardmarket", "respecto a Cardmarket", "gegenüber Cardmarket"]]);
@@ -1554,7 +1555,7 @@ $('#cmpX').onclick=()=>$('#cmp').close();
 $('#cmp').addEventListener('click',e=>{if(e.target.id==='cmp')$('#cmp').close()});
 /* ---- restyling: nastro dei prezzi, navigazione in basso, filtri rapidi ---- */
 function renderTicker(){const T=$('#ticker');if(!MK||!MK.cards){T.hidden=true;return}
-  const l=MK.cards.filter(r=>r[6]>=500&&r[7]&&!String(r[0]).startsWith('cm-')&&!inflated(r,false)&&!inflated({...r,6:r[7]},false)).map(r=>({r,p:(r[6]-r[7])/r[7]*100})).filter(x=>Math.abs(x.p)>=1&&Math.abs(x.p)<=60&&!weak(x.r,false,'t')).sort((a,b)=>Math.abs(b.p)*Math.log(b.r[6])-Math.abs(a.p)*Math.log(a.r[6])).slice(0,14);
+  const l=MK.cards.filter(r=>r[6]>=500&&r[7]&&!String(r[0]).startsWith('cm-')&&!inflated(r,false)&&!inflated({...r,6:r[7]},false)).map(r=>({r,p:(r[6]-r[7])/r[7]*100})).filter(x=>Math.abs(x.p)>=1&&Math.abs(x.p)<=60&&!weak(x.r,false,'t',6,1)).sort((a,b)=>Math.abs(b.p)*Math.log(b.r[6])-Math.abs(a.p)*Math.log(a.r[6])).slice(0,14);
   if(l.length<4){T.hidden=true;return}
   const th=r=>UUID.test(r[0])?'https://cards.scryfall.io/small/front/'+r[0][0]+'/'+r[0][1]+'/'+r[0]+'.jpg':imgOf(r);
   const one=l.map(x=>{const t=th(x.r);return'<button data-tk="'+esc(x.r[1])+'" translate="no">'+(t?'<img alt="" decoding="async" src="'+esc(t)+'" onerror="this.remove()">':'')+esc(x.r[1])+'<b class="'+(x.p>0?'u':'d')+'">'+(x.p>0?'+':'−')+Math.abs(x.p).toFixed(1).replace('.',LANG==='en'?'.':',')+'%</b></button>'}).join('');
@@ -1636,7 +1637,10 @@ async function openCard(id,f,keepHash){const r=MK&&MK.byId&&MK.byId.get(id);if(!
     '<div class="cpbody">'+(vm?'<div class="cpvd '+vc+'">'+esc(vm)+'</div>':'')+
       '<div class="cpbox cpwide"><h3>'+esc(tr('Andamento del prezzo'))+'</h3><div id="cpG"><div class="skl"><div class="sk"><i style="height:160px;width:100%"></i></div></div></div></div>'+
       '<div class="cpbox"><h3>Cardmarket</h3><dl>'+row('Tendenza',P!=null?eur(P/100):null)+row('Copia più economica (qualsiasi condizione)',lo0!=null?eur(lo0/100):null)+row('Media giornaliera, mediana 7 giorni',med!=null?eur(med/100):null)+'</dl></div>'+
-      '<div class="cpbox"><h3>CardTrader <small>(EX+, CardTrader Zero)</small></h3><dl>'+row('Copia EX+ più economica',mn!=null?eur(mn/100):null)+row('Media delle 3 più economiche',ex!=null?eur(ex/100):null)+row('Offerte EX+',nx||null)+row('Di solito',us!=null?eur(us/100):null)+'</dl></div>'+
+      '<div class="cpbox"><h3>CardTrader <small>(EX+, CardTrader Zero)</small></h3>'+(mn==null&&ex==null&&!nx&&us==null?
+        /* nessuna offerta: meglio dirlo che lasciare il riquadro vuoto */
+        '<p class="note">'+esc(tr('Nessuna copia EX+ con CardTrader Zero in vendita all\'ultimo controllo.'))+'</p>'+(r[32]?'<p><a href="https://www.cardtrader.com/cards/'+(+r[32])+'" target="_blank" rel="noopener">'+esc(tr('Vedi tutte le offerte su CardTrader'))+'</a></p>':''):
+        '<dl>'+row('Copia EX+ più economica',mn!=null?eur(mn/100):null)+row('Media delle 3 più economiche',ex!=null?eur(ex/100):null)+row('Offerte EX+',nx||null)+row('Di solito',us!=null?eur(us/100):null)+'</dl>')+'</div>'+
       sellBox(P,med,lo0,mn,nx,us,infl)+
       (fmts&&mtg?'<div class="cpbox cpwide"><h3>'+esc(tr('Legale in'))+'</h3><div class="cplg">'+fmts+'</div></div>':'')+
       '<div class="cpbox cpwide" id="cpPr">'+printsOf(r,f)+'</div>'+
@@ -1841,7 +1845,13 @@ async function deckCost(){
 $('#bDeck').onclick=deckCost;
 // variazione poco affidabile: prezzo EX+ con meno di 3 offerte su CardTrader (basta una vendita a farlo saltare),
 // oppure tendenza forse gonfiata da una vendita fuori scala
-const weak=(r,foil,P)=>P==='x'?(r[foil?31:30]||0)<3:P==='t'?inflated(r,foil):false;
+const weak=(r,foil,P,o,w)=>{if(P==='x')return(r[foil?31:30]||0)<3;if(P!=='t')return false;if(inflated(r,foil))return true;
+  if(o==null)return false;const l=r[o],b=r[o+(w||1)];if(l==null||b==null)return false;
+  if(l<10||b<10)return true;   /* 1-2 centesimi: è il «nessun prezzo» di Cardmarket, non un prezzo vero (es. 0,02 € -> 5,28 €) */
+  if(Math.abs(l-b)/b<.4)return false;
+  /* salto di almeno il 40% su una carta poco venduta: si fida solo se oggi e prima stanno vicini alla mediana delle vendite
+     giornaliere degli ultimi 7 giorni (es. Dragon Whelp 30A da 280 € a 86 € con vendite intorno ai 300 €: poco affidabile) */
+  const m=r[foil?37:36],ok=v=>v>=m*.5&&v<=m*2;return!!(m&&(!ok(l)||!ok(b)))};
 function mkRows(){
   // versione: normale, foil (o la seconda lingua) o entrambe, ciascuna nella sua riga
   // negli altri giochi le due versioni sono due lingue: Cardmarket ha un solo prezzo per entrambe, quindi
@@ -1873,7 +1883,7 @@ function mkRows(){
     if(s==='cm'){const ctMin=r[foil?39:38]!=null?r[foil?39:38]:ex,med=r[foil?37:36];if(!cmp||!tr||!ctMin)continue;const typ=Math.max(tr,med||0);
       /* servono un mercato vero su CardTrader (almeno 3 offerte EX+, niente prezzi fuori scala) e copie su Cardmarket vicine alle vendite */
       if(!(typ>=200&&ctMin-typ>=200&&ctMin>=typ*1.15&&ctMin<=typ*2&&(nx||0)>=3&&lo0&&lo0<=typ*1.1&&lo0>=typ*.75))continue;   /* copia più economica vicina alle vendite: altrimenti le vendite sono di copie rovinate (carte vecchie) e il confronto con EX+ non vale */cmB={typ,ct:ctMin,save:ctMin-typ}}
-    out.push({r,f:foil,last,d,p:b?d/b*100:null,deal,ex,lo,oc,lc:weak(r,foil,P),cmB,save:cmB?cmB.save:oc?oc.save:deal!=null?lo-ex:null})}}
+    out.push({r,f:foil,last,d,p:b?d/b*100:null,deal,ex,lo,oc,lc:weak(r,foil,P,o,w),cmB,save:cmB?cmB.save:oc?oc.save:deal!=null?lo-ex:null})}}
   const by0={dl:x=>x.save,oc:x=>x.save,cm:x=>x.save,ea:x=>x.d==null?null:Math.abs(x.d),eu:x=>x.d,ed:x=>x.d==null?null:-x.d,pu:x=>x.p,pd:x=>x.p==null?null:-x.p,pr:x=>x.last}[s];
   // nelle classifiche di chi si muove, le variazioni poco affidabili vanno in fondo
   const by=/^(ea|eu|ed|pu|pd|pr)$/.test(s)?x=>x.lc?null:by0(x):by0;
@@ -1920,7 +1930,7 @@ function renderHero(){
     const t=x.ct!=null?'up':x.d==null?'':(x.d>0?'up':'down');
     const im=UUID.test(r[0])?API+'/cards/'+r[0]+'?format=image&version=normal':imgOf(r);
     a.innerHTML=(im?'<img alt="" loading="eager" src="'+esc(im)+'">':'')+
-      '<span class="tag '+t+'">'+(x.ct!=null?esc(eur(x.ct/100))+'<small>'+esc(eurTxt(-x.save/100))+(f&&FOILG(GAME)?' · foil':'')+'</small>':x.d==null?esc(eur(price/100)):esc(eurTxt(x.d/100))+'<small>'+esc(eur(price/100))+'</small>')+'</span>'});
+      '<span class="tag '+t+'">'+(x.ct!=null?esc(eur(x.ct/100))+'<small>'+esc(eurTxt(-x.save/100))+(f&&FOILG(GAME)?'<span class="tf"> · foil</span>':'')+'</small>':x.d==null?esc(eur(price/100)):esc(eurTxt(x.d/100))+'<small>'+esc(eur(price/100))+'</small>')+'</span>'});
 }
 $('#fan').addEventListener('click',e=>{const b=e.target.closest('.htabs button');if(!b)return;e.preventDefault();try{localStorage.setItem('pc-hero',b.dataset.hv)}catch{}renderHero()});
 // tutte le versioni di una carta (da almeno 1 €, quelle che sono nell'elenco), per scegliere quale comprare
@@ -1940,7 +1950,7 @@ function renderMk(){moreLbl();if(typeof renderQchips==='function')renderQchips()
   const rows=mkRows();mkSaveUrl();
   if(!rows.length){$('#mkList').innerHTML='<div class="empty">'+($('#mkS').value==='oc'&&!MK.cards.some(r=>r[40]||r[41])?'Le occasioni di oggi compaiono dal prossimo aggiornamento dei prezzi.':'Nessuna carta per questi filtri.')+'</div>';return}
   const have=new Set(D.cards.map(c=>c.id+(c.foil?'|f':'')));
-  const ch=(r,k,foil)=>{const o=(ctm?22:avg?14:6)+(foil?4:0),l=r[o],b=r[o+k];if(l==null||!b)return'<td class="flat">—</td>';const d=(l-b)/100,p=(l-b)/b*100;return weak(r,foil,P)?'<td class="flat weak" title="'+esc(tr(P==='x'?'Poche offerte su CardTrader: basta una vendita per far saltare il prezzo.':'Tendenza forse gonfiata da una vendita fuori scala.'))+'">'+vc(p,d)+'</td>':'<td class="'+cls(p)+'">'+vc(p,d)+'</td>'};
+  const ch=(r,k,foil)=>{const o=(ctm?22:avg?14:6)+(foil?4:0),l=r[o],b=r[o+k];if(l==null||!b)return'<td class="flat">—</td>';const d=(l-b)/100,p=(l-b)/b*100;return weak(r,foil,P,o,k)?'<td class="flat weak" title="'+esc(tr(P==='x'?'Poche offerte su CardTrader: basta una vendita per far saltare il prezzo.':'Variazione poco affidabile: carta poco venduta, o tendenza spostata da una vendita fuori scala.'))+'">'+vc(p,d)+'</td>':'<td class="'+cls(p)+'">'+vc(p,d)+'</td>'};
   $('#mkList').innerHTML='<p class="count"><span>'+(MK.lite?esc(tr('Carico tutte le carte…')):rows.length.toLocaleString(LOC())+' carte')+(avg?'<span>. Prezzi: media delle vendite degli ultimi 7 giorni, dal listino pubblico di Cardmarket.</span>':ctm?'<span><span>. Prezzi: media delle offerte più economiche in inglese, condizione Mint, Near Mint o Slightly Played, spedite con CardTrader Zero, su </span><a href="https://www.cardtrader.com/" target="_blank" rel="noopener">CardTrader</a>.</span>':'')+'</span> <button class="x share" data-share="1">Copia il link di questa ricerca</button></p><div class="sheet scroll"><table class="stack"><thead><tr><th>Carta</th><th>Prezzo</th><th>1 giorno</th><th>7 giorni</th><th>30 giorni</th><th>Andamento</th><th></th></tr></thead><tbody>'+
     rows.slice(0,mkShown).map((x,i)=>{const r=x.r,foil=x.f,ok=r[0]+(foil?'|f':''),sk=ctm?(foil?'y':'x'):avg?(foil?'t':'s'):(foil?'f':'e');
       const th=UUID.test(r[0])?'https://cards.scryfall.io/small/front/'+r[0][0]+'/'+r[0][1]+'/'+r[0]+'.jpg':imgOf(r);
