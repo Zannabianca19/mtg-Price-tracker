@@ -32,7 +32,13 @@ with sync_playwright() as p:
     # foto: telefono (in alto e all'elenco) e computer, stampate nel registro per poterle guardare senza scaricare nulla
     import base64
     shots = []
-    for name, vp, scroll in [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None), ("carta-computer", {"width": 1280, "height": 900}, "card"), ("carta-telefono", {"width": 390, "height": 844}, "card"), ("mercato", {"width": 1280, "height": 900}, "#mercato"), ("mercato-telefono", {"width": 390, "height": 844}, "#mercato")]:
+    import os
+    SHOTS = [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None), ("carta-computer", {"width": 1280, "height": 900}, "card"), ("carta-telefono", {"width": 390, "height": 844}, "card"), ("mercato", {"width": 1280, "height": 900}, "#mercato"), ("mercato-telefono", {"width": 390, "height": 844}, "#mercato"),
+             ("notizie", {"width": 1280, "height": 900}, "#news"), ("notizie-telefono", {"width": 390, "height": 844}, "#news"), ("mazzo", {"width": 1280, "height": 900}, "deck"), ("mazzo-telefono", {"width": 390, "height": 844}, "deck"), ("lista", {"width": 1280, "height": 900}, "list"), ("lista-telefono", {"width": 390, "height": 844}, "list")]
+    only = os.environ.get("FOTO", "")
+    if only:
+        SHOTS = [x for x in SHOTS if x[0] in only.split(",")]
+    for name, vp, scroll in SHOTS:
         ctx = b.new_context(viewport=vp, device_scale_factor=1, color_scheme="dark" if "scuro" in name else "light")
         ctx.add_init_script("try{localStorage.setItem('pc-masc-off','1')}catch(e){}")
         pg = ctx.new_page()
@@ -42,7 +48,17 @@ with sync_playwright() as p:
         except Exception:
             pass
         pg.wait_for_timeout(2500)
-        if scroll == "card":
+        if scroll == "deck":
+            pg.evaluate("document.querySelector('#dkList').value='1 Sol Ring\\n1 Mana Crypt\\n4 Lightning Bolt\\n1 Barrowgoyf\\n1 Ragavan, Nimble Pilferer\\n1 The One Ring';document.querySelector('#bDeck').click()")
+            pg.wait_for_timeout(4000)
+            pg.evaluate("document.querySelector('#deck').scrollIntoView()")
+            pg.wait_for_timeout(800)
+        elif scroll == "list":
+            pg.evaluate("[...document.querySelectorAll('#mkList [data-follow]')].slice(0,4).forEach(b=>b.click())")
+            pg.wait_for_timeout(3000)
+            pg.evaluate("document.querySelector('#mine').scrollIntoView()")
+            pg.wait_for_timeout(800)
+        elif scroll == "card":
             pg.evaluate("document.querySelector('#mkList td.name a[data-pv]').click()")
             pg.wait_for_timeout(3000)
         elif scroll == "chart":
