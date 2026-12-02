@@ -51,12 +51,14 @@ with sync_playwright() as p:
         if scroll == "deck":
             pg.evaluate("document.querySelector('#dkList').value='1 Sol Ring\\n1 Mana Crypt\\n4 Lightning Bolt\\n1 Barrowgoyf\\n1 Ragavan, Nimble Pilferer\\n1 The One Ring';document.querySelector('#bDeck').click()")
             pg.wait_for_timeout(4000)
-            pg.evaluate("document.querySelector('#deck').scrollIntoView()")
+            pg.wait_for_timeout(1500)
+            pg.evaluate("document.querySelector('#dkOut').scrollIntoView({block:'start'});scrollBy(0,-120)")
             pg.wait_for_timeout(800)
         elif scroll == "list":
             pg.evaluate("[...document.querySelectorAll('#mkList [data-follow]')].slice(0,4).forEach(b=>b.click())")
             pg.wait_for_timeout(3000)
-            pg.evaluate("document.querySelector('#mine').scrollIntoView()")
+            pg.wait_for_timeout(1500)
+            pg.evaluate("document.querySelector('#mine').scrollIntoView({block:'start'})")
             pg.wait_for_timeout(800)
         elif scroll == "card":
             pg.evaluate("document.querySelector('#mkList td.name a[data-pv]').click()")
