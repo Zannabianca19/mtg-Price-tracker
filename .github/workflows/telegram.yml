@@ -1,0 +1,61 @@
+name: Bot Telegram
+run-name: "Bot Telegram"
+
+# Ogni ora legge i messaggi arrivati al bot (Telegram li tiene 24 ore) e controlla i prezzi obiettivo.
+# Gira anche subito dopo l'aggiornamento dei prezzi della sera, così gli avvisi arrivano appena ci sono i prezzi nuovi.
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_run:
+    workflows: ["Archivio prezzi e sito"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # per salvare lo stato cifrato del bot nel ramo «bot-stato»
+
+concurrency:
+  group: telegram-bot
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Bot attivo?
+        id: on
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: |
+          if [ -z "$TELEGRAM_TOKEN" ]; then echo "Manca il segreto TELEGRAM_TOKEN: il bot non è ancora attivo."; echo "ok=0" >> "$GITHUB_OUTPUT"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v7
+        if: steps.on.outputs.ok == '1'
+
+      - uses: actions/setup-python@v7
+        if: steps.on.outputs.ok == '1'
+        with:
+          python-version: "3.12"
+
+      - id: pages
+        if: steps.on.outputs.ok == '1'
+        uses: actions/configure-pages@v6
+
+      - name: Leggi i messaggi e controlla i prezzi
+        if: steps.on.outputs.ok == '1'
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          BASE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          pip install -q cryptography
+          git fetch -q --depth=1 origin bot-stato && git show origin/bot-stato:stato.bin > "$RUNNER_TEMP/stato.bin" || : > "$RUNNER_TEMP/stato.bin"
+          cp "$RUNNER_TEMP/stato.bin" "$RUNNER_TEMP/prima.bin"
+          python "mtg-price-tracker github/scripts/telegram_bot.py" --state "$RUNNER_TEMP/stato.bin" --data "$BASE/data" --site "$BASE/"
+          if cmp -s "$RUNNER_TEMP/stato.bin" "$RUNNER_TEMP/prima.bin"; then echo "Stato invariato."; exit 0; fi
+          # ramo con un solo commit, sovrascritto ogni volta: niente storia che si allunga
+          d=$(mktemp -d); cp "$RUNNER_TEMP/stato.bin" "$d/stato.bin"; cd "$d"
+          git init -q -b bot-stato; git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stato.bin; git commit -q -m "Stato del bot Telegram (cifrato)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" bot-stato

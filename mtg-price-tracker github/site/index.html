@@ -660,6 +660,7 @@ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>setTimeout(lab,0))})
     <button class="main" id="bUpd">Update prices</button>
     <button id="bCopy">Copy as table</button>
     <button id="bSend">Send to your phone</button>
+    <button id="bTg" hidden>Telegram alerts</button>
     <button id="bExport">Save a backup</button>
     <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Load a backup<input type="file" id="fImport" accept=".json,application/json" hidden></label>
     <span class="msg" id="msg" role="status"></span>
@@ -955,6 +956,7 @@ RECS.push(...[["Occasioni di oggi: copie EX+ appena messe in vendita su CardTrad
 RECS.push(...[["Affari: EX+ su CardTrader sotto la copia più economica di Cardmarket", "Deals: EX+ on CardTrader below the cheapest copy on Cardmarket", "Bonnes affaires : EX+ sur CardTrader sous l'exemplaire le moins cher de Cardmarket", "Gangas: EX+ en CardTrader por debajo de la copia más barata de Cardmarket", "Schnäppchen: EX+ auf CardTrader unter dem günstigsten Exemplar auf Cardmarket"]]);
 RECS.push(...[["Cardmarket da ", "Cardmarket from ", "Cardmarket dès ", "Cardmarket desde ", "Cardmarket ab "], ["rispetto a Cardmarket", "compared with Cardmarket", "par rapport à Cardmarket", "respecto a Cardmarket", "gegenüber Cardmarket"]]);
 RECS.push(...[["La tua lista è salvata solo in questo browser: se cambi telefono o cancelli i dati, la perdi.", "Your list is saved only in this browser: if you change phone or clear your data, you lose it.", "Ta liste n'est enregistrée que dans ce navigateur : si tu changes de téléphone ou effaces tes données, tu la perds.", "Tu lista solo está guardada en este navegador: si cambias de móvil o borras los datos, la pierdes.", "Deine Liste ist nur in diesem Browser gespeichert: Wenn du das Handy wechselst oder die Daten löschst, ist sie weg."], ["È passato più di un mese dall'ultima copia della tua lista.", "It's been more than a month since you last backed up your list.", "Ta dernière sauvegarde de la liste date de plus d'un mois.", "Hace más de un mes de la última copia de tu lista.", "Deine letzte Sicherung der Liste ist über einen Monat her."], ["Salva una copia", "Save a backup", "Enregistrer une copie", "Guardar una copia", "Sicherung speichern"], ["Mandala al telefono", "Send it to your phone", "L'envoyer au téléphone", "Enviarla al móvil", "Ans Handy senden"], ["Più tardi", "Later", "Plus tard", "Más tarde", "Später"]]);
+RECS.push(...[["Avvisi su Telegram", "Telegram alerts", "Alertes Telegram", "Avisos en Telegram", "Telegram-Benachrichtigungen"], ["Prima metti un prezzo obiettivo ad almeno una carta (colonna Obiettivo), poi riprova.", "First set a target price on at least one card (Target column), then try again.", "Fixe d'abord un prix cible sur au moins une carte (colonne Objectif), puis réessaie.", "Primero pon un precio objetivo en al menos una carta (columna Objetivo) y vuelve a intentarlo.", "Lege zuerst für mindestens eine Karte einen Zielpreis fest (Spalte Ziel) und versuche es dann erneut."], ["Troppe carte con un prezzo obiettivo per un solo messaggio: tienine al massimo un centinaio.", "Too many cards with a target price for one message: keep it to about a hundred.", "Trop de cartes avec un prix cible pour un seul message : garde-en une centaine au maximum.", "Demasiadas cartas con precio objetivo para un solo mensaje: deja un centenar como máximo.", "Zu viele Karten mit Zielpreis für eine Nachricht: höchstens etwa hundert."], ["Il messaggio con le tue carte è stato copiato.", "The message with your cards has been copied.", "Le message avec tes cartes a été copié.", "Se ha copiado el mensaje con tus cartas.", "Die Nachricht mit deinen Karten wurde kopiert."], ["Copia il messaggio qui sotto.", "Copy the message below.", "Copie le message ci-dessous.", "Copia el mensaje de abajo.", "Kopiere die Nachricht unten."], ["Apri il bot e premi Avvia.", "Open the bot and tap Start.", "Ouvre le bot et appuie sur Démarrer.", "Abre el bot y pulsa Iniciar.", "Öffne den Bot und tippe auf Starten."], ["Incolla il messaggio e invialo.", "Paste the message and send it.", "Colle le message et envoie-le.", "Pega el mensaje y envíalo.", "Füge die Nachricht ein und sende sie."], ["Ti scrive solo quando una carta scende sotto il tuo obiettivo. Se cambi gli obiettivi, rimandagli il messaggio.", "It only writes when a card drops below your target. If you change your targets, send it the message again.", "Il t'écrit seulement quand une carte passe sous ton objectif. Si tu changes tes objectifs, renvoie-lui le message.", "Solo te escribe cuando una carta baja de tu objetivo. Si cambias los objetivos, vuelve a enviarle el mensaje.", "Er schreibt nur, wenn eine Karte unter dein Ziel fällt. Wenn du die Ziele änderst, schick ihm die Nachricht erneut."], ["Apri il bot", "Open the bot", "Ouvrir le bot", "Abrir el bot", "Bot öffnen"], ["Chiudi", "Close", "Fermer", "Cerrar", "Schließen"]]);
 const DICT={};for(const r of RECS){DICT[r[1]]=DICT[r[1]]||r;DICT[r[0]]=r}
 const ITK=RECS.map(r=>r[0]);
 let LANG='en';try{const l=localStorage.getItem('pc-lang');if(LANGS[l])LANG=l}catch{}
@@ -2278,6 +2280,24 @@ $('#bSend').onclick=async()=>{setTimeout(bkMark,0);
     if(navigator.share){try{await navigator.share({title:'TCG Trend',text:tr('La mia lista di carte su TCG Trend: apri il link sul telefono.'),url});return}catch(e){if(e.name==='AbortError')return}}
     await navigator.clipboard.writeText(url);say(tr('Link copiato: mandalo a te stesso (per esempio su WhatsApp o per email) e aprilo sul telefono.'))}
   catch(e){say('Non riesco a creare il link: '+e.message)}
+};
+/* avvisi su Telegram: copia il messaggio con le carte che hanno un prezzo obiettivo e apre la chat del bot */
+const TG_BOT='';
+if(TG_BOT)$('#bTg').hidden=false;
+$('#bTg').onclick=async()=>{
+  const cards=D.cards.filter(c=>c.target>0).map(c=>({id:c.id,game:gameOf(c),foil:!!c.foil,target:c.target,name:c.name}));
+  if(!cards.length)return say(tr('Prima metti un prezzo obiettivo ad almeno una carta (colonna Obiettivo), poi riprova.'));
+  let txt;try{txt='/lista '+await zip(JSON.stringify({v:1,cards}))}catch(e){return say('Non riesco a creare il messaggio: '+e.message)}
+  if(txt.length>4000)return say(tr('Troppe carte con un prezzo obiettivo per un solo messaggio: tienine al massimo un centinaio.'));
+  let copied=false;try{await navigator.clipboard.writeText(txt);copied=true}catch{}
+  document.querySelector('.sheet.tgs')?.remove();
+  const box=document.createElement('div');box.className='sheet recv tgs';box.setAttribute('role','dialog');
+  box.innerHTML='<p><b>'+esc(tr('Avvisi su Telegram'))+'</b></p><ol style="margin:.4em 0 .8em 1.2em;padding:0;display:grid;gap:4px"><li>'+esc(tr(copied?'Il messaggio con le tue carte è stato copiato.':'Copia il messaggio qui sotto.'))+'</li><li>'+esc(tr('Apri il bot e premi Avvia.'))+'</li><li>'+esc(tr('Incolla il messaggio e invialo.'))+'</li></ol>'
+    +(copied?'':'<textarea readonly style="width:100%;height:80px">'+esc(txt)+'</textarea>')
+    +'<p class="note">'+esc(tr('Ti scrive solo quando una carta scende sotto il tuo obiettivo. Se cambi gli obiettivi, rimandagli il messaggio.'))+'</p>'
+    +'<a class="btn main" href="https://t.me/'+TG_BOT+'" target="_blank" rel="noopener" data-r="1">'+esc(tr('Apri il bot'))+'</a> <button data-r="0">'+esc(tr('Chiudi'))+'</button>';
+  $('#mine').prepend(box);box.scrollIntoView({block:'center'});
+  box.onclick=e=>{const b=e.target.closest('[data-r]');if(b)setTimeout(()=>box.remove(),b.dataset.r==='1'?400:0)};
 };
 async function receiveList(){
   const m=location.hash.match(/^#lista=([A-Za-z0-9_-]+)/);if(!m)return;
