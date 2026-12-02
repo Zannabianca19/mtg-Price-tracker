@@ -349,7 +349,9 @@ td.weak{opacity:.55;cursor:help}
 .ticker{background:color-mix(in srgb,var(--mat) 70%,#000);color:#cfe0ea;font-size:13px;overflow:hidden;white-space:nowrap;border-bottom:1px solid #ffffff12;font-variant-numeric:tabular-nums}
 .ticker .tk{display:inline-flex;padding:7px 0;animation:tick 70s linear infinite}
 .ticker:hover .tk{animation-play-state:paused}
-.ticker button{all:unset;cursor:pointer;margin:0 14px;font-weight:600}.ticker button:hover{color:#fff;text-decoration:underline}
+.ticker button{all:unset;cursor:pointer;margin:0 14px;font-weight:600;display:inline-flex;align-items:center}
+.ticker img{width:20px;height:28px;object-fit:cover;border-radius:3px;margin-inline-end:7px;box-shadow:0 1px 4px rgba(0,0,0,.45);background:#ffffff14;flex:none}
+.ticker .tk{padding:5px 0}.ticker button:hover{color:#fff;text-decoration:underline}
 .ticker b{margin-inline-start:6px}.ticker .u{color:#3cc47c}.ticker .d{color:#ff6b6b}
 @keyframes tick{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.ticker{overflow-x:auto}.ticker .tk{animation:none}}
@@ -1686,7 +1688,8 @@ $('#cmp').addEventListener('click',e=>{if(e.target.id==='cmp')$('#cmp').close()}
 function renderTicker(){const T=$('#ticker');if(!MK||!MK.cards){T.hidden=true;return}
   const l=MK.cards.filter(r=>r[6]>=500&&r[7]&&!String(r[0]).startsWith('cm-')&&!inflated(r,false)&&!inflated({...r,6:r[7]},false)).map(r=>({r,p:(r[6]-r[7])/r[7]*100})).filter(x=>Math.abs(x.p)>=1&&Math.abs(x.p)<=60&&!weak(x.r,false,'t')).sort((a,b)=>Math.abs(b.p)*Math.log(b.r[6])-Math.abs(a.p)*Math.log(a.r[6])).slice(0,14);
   if(l.length<4){T.hidden=true;return}
-  const one=l.map(x=>'<button data-tk="'+esc(x.r[1])+'" translate="no">'+esc(x.r[1])+'<b class="'+(x.p>0?'u':'d')+'">'+(x.p>0?'+':'−')+Math.abs(x.p).toFixed(1).replace('.',LANG==='en'?'.':',')+'%</b></button>').join('');
+  const th=r=>UUID.test(r[0])?'https://cards.scryfall.io/small/front/'+r[0][0]+'/'+r[0][1]+'/'+r[0]+'.jpg':imgOf(r);
+  const one=l.map(x=>{const t=th(x.r);return'<button data-tk="'+esc(x.r[1])+'" translate="no">'+(t?'<img alt="" decoding="async" src="'+esc(t)+'" onerror="this.remove()">':'')+esc(x.r[1])+'<b class="'+(x.p>0?'u':'d')+'">'+(x.p>0?'+':'−')+Math.abs(x.p).toFixed(1).replace('.',LANG==='en'?'.':',')+'%</b></button>'}).join('');
   $('#tk').innerHTML=one+one;$('#tk').style.animationDuration=Math.max(30,l.length*5)+'s';T.hidden=false}
 $('#ticker').addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(b)nwGo(b.dataset.tk)});
 const QCH=[['ea','Più mosse'],['dl','Affari'],['oc','Occasioni di oggi'],['cm','Conviene Cardmarket'],['pr','Più care'],['pd','In calo']];
