@@ -77,7 +77,7 @@ CT_API = "https://api.cardtrader.com/api/v2"
 CT_MIN = 500             # CardTrader solo per le espansioni con carte da almeno 5 € (tendenza)
 CT_GOOD = ("Mint", "Near Mint", "Slightly Played")
 CT_BUDGET = 40 * 60      # secondi massimi per CardTrader per Magic: oltre, si tiene quello che c'è
-CT_BUDGET_OTHER = 20 * 60   # per gli altri giochi (di solito 1-8 minuti): così 4 giochi stanno sempre nel tempo del lavoro
+CT_BUDGET_OTHER = 35 * 60   # per gli altri giochi (di solito 1-15 minuti; Pokémon fino a ~25): resta margine nel tempo del lavoro
 HEAD = {"User-Agent": "CardmarketPriceArchive/1.0 (GitHub Actions; daily, once a day)", "Accept": "application/json"}
 SHARDS = [f"{i:02x}" for i in range(256)]
 
