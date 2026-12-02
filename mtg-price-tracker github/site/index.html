@@ -51,9 +51,12 @@ a{color:var(--blue)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--matInk);text-decoration:none;font-weight:800;font-stretch:80%;font-size:20px;letter-spacing:.005em}
 .brand svg{width:22px;height:28px;flex:none}
 /* «Per te»: la freccia del logo si accende quando c'è qualcosa di nuovo sulle tue carte */
+/* sempre un respiro leggero; quando c'è qualcosa di nuovo per te diventa più veloce e più forte */
+.brand svg{animation:arrowSoft 4.5s ease-in-out infinite}
 .brand.live svg{animation:arrowGlow 1.8s ease-in-out infinite}
-@keyframes arrowGlow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 3px #f7d046) drop-shadow(0 0 9px #f7d046aa)}}
-@media(prefers-reduced-motion:reduce){.brand.live svg{animation:none;filter:drop-shadow(0 0 4px #f7d046)}}
+@keyframes arrowSoft{0%,100%{filter:drop-shadow(0 0 1px #f7d04655)}50%{filter:drop-shadow(0 0 3px #f7d046aa) drop-shadow(0 0 7px #f7d04655)}}
+@keyframes arrowGlow{0%,100%{filter:drop-shadow(0 0 1px #f7d04666)}50%{filter:drop-shadow(0 0 3px #f7d046) drop-shadow(0 0 10px #f7d046bb)}}
+@media(prefers-reduced-motion:reduce){.brand svg{animation:none;filter:drop-shadow(0 0 3px #f7d04699)}.brand.live svg{animation:none;filter:drop-shadow(0 0 4px #f7d046)}}
 .tipB{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:2px 6px 2px 12px;border:1px solid #ffffff38;border-radius:999px;background:#ffffff0d;color:var(--matInk);font:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-left:-10px}
 .tipB:hover{background:#ffffff1c}
 .tipB .n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#ffffff26;color:var(--matInk);font-size:12px;font-weight:800}
