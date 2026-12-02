@@ -33,7 +33,7 @@ with sync_playwright() as p:
     import base64
     shots = []
     import os
-    SHOTS = [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None), ("carta-computer", {"width": 1280, "height": 900}, "card"), ("carta-telefono", {"width": 390, "height": 844}, "card"), ("mercato", {"width": 1280, "height": 900}, "#mercato"), ("mercato-telefono", {"width": 390, "height": 844}, "#mercato"),
+    SHOTS = [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None), ("carta-computer", {"width": 1280, "height": 900}, "card"), ("carta-telefono", {"width": 390, "height": 844}, "card"), ("carta-vendi", {"width": 390, "height": 844}, "sell"), ("mercato", {"width": 1280, "height": 900}, "#mercato"), ("mercato-telefono", {"width": 390, "height": 844}, "#mercato"),
              ("notizie", {"width": 1280, "height": 900}, "#news"), ("notizie-telefono", {"width": 390, "height": 844}, "#news"), ("mazzo", {"width": 1280, "height": 900}, "deck"), ("mazzo-telefono", {"width": 390, "height": 844}, "deck"), ("lista", {"width": 1280, "height": 900}, "list"), ("lista-telefono", {"width": 390, "height": 844}, "list")]
     only = os.environ.get("FOTO", "")
     if only:
@@ -59,6 +59,11 @@ with sync_playwright() as p:
             pg.wait_for_timeout(3000)
             pg.wait_for_timeout(1500)
             pg.evaluate("document.querySelector('#mine').scrollIntoView({block:'start'})")
+            pg.wait_for_timeout(800)
+        elif scroll == "sell":
+            pg.evaluate("document.querySelector('#mkList td.name a[data-pv]').click()")
+            pg.wait_for_timeout(3000)
+            pg.evaluate("(document.querySelector('.cpsell')||document.body).scrollIntoView({block:'start'})")
             pg.wait_for_timeout(800)
         elif scroll == "card":
             pg.evaluate("document.querySelector('#mkList td.name a[data-pv]').click()")
