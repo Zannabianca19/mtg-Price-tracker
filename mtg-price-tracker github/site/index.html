@@ -382,7 +382,10 @@ body{font-variant-numeric:tabular-nums}
   .hero .emb{will-change:rotate;contain:paint;backface-visibility:hidden}
   #holo .foil{animation:none}
 }
-.hero.off .emb,.hero.off .pc::after{animation-play-state:paused}.ticker.off .tk{animation-play-state:paused}
+.hero.off .emb,.hero.off .pc::after{animation-play-state:paused}
+/* telefono: Holo sta in testata; quando scorri verso i prezzi si fa da parte (torna se ha qualcosa da dirti) */
+@media(max-width:820px){#holo{transition:transform .35s ease,opacity .35s}#holo.away:not(.talk){transform:translateX(130%);opacity:0;pointer-events:none}
+  .mkk .t b{font-size:22px}.hnums{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 18px}.hnums b{font-size:16px}.hnums li{font-size:11.5px}}.ticker.off .tk{animation-play-state:paused}
 /* ---- credibilità: stato dei dati, numeri del sito, piè di pagina con fonti e note legali ---- */
 .hstat{display:inline-flex;align-items:center;gap:8px;margin:2px 0 0;padding:5px 12px 5px 10px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff22;font-size:13.5px;color:var(--matInk)}
 .hstat .dot{width:8px;height:8px;border-radius:50%;background:#3cc47c;box-shadow:0 0 0 0 #3cc47c88;animation:pulse 2.4s ease-out infinite}
@@ -1568,7 +1571,7 @@ $('#qchips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');i
 document.querySelector('.bnav').addEventListener('click',e=>{const a=e.target.closest('[data-bn]');if(!a)return;const k=a.dataset.bn;
   if(k==='dl'){e.preventDefault();const s=$('#mkS');s.value='dl';s.dispatchEvent(new Event('change'));$('#mk').scrollIntoView({behavior:'smooth'})}
   else if(k==='tips'){e.preventDefault();$('#tipB').click()}});
-{const io=new IntersectionObserver(es=>{for(const en of es)en.target.classList.toggle('off',!en.isIntersecting)});io.observe(document.querySelector('.hero'));io.observe($('#ticker'))}
+{const io=new IntersectionObserver(es=>{for(const en of es){en.target.classList.toggle('off',!en.isIntersecting);if(en.target.classList.contains('hero')){const h=$('#holo');if(h)h.classList.toggle('away',!en.isIntersecting)}}});io.observe(document.querySelector('.hero'));io.observe($('#ticker'))}
 /* voce attiva della barra in basso secondo la parte di pagina che stai guardando */
 {const map=[['top','.hero'],['dl','#mk'],['mine','#mine'],['news','#news']];const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){const k=map.find(m=>document.querySelector(m[1])===en.target);if(k)document.querySelectorAll('.bnav a').forEach(a=>a.classList.toggle('on',a.dataset.bn===k[0]))}},{rootMargin:'-45% 0px -50% 0px'});
   for(const[,sel]of map){const el=document.querySelector(sel);if(el)io.observe(el)}}
