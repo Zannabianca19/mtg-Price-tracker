@@ -614,50 +614,46 @@ tr.det td{background:var(--soft);text-align:left;white-space:normal;padding:12px
 <script>{let q=0;const lab=()=>{q=0;for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table').rows[0].cells[i]?.textContent||'';if(c.dataset.l!==t)c.dataset.l=t}};
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>setTimeout(lab,0))}).observe(document,{childList:true,subtree:true,characterData:true})}</script>
 <style>
-/* ---- apertura dell'app installata: il logo si disegna, la freccia sale, poi l'app appare ---- */
+/* ---- apertura dell'app installata: parte dal logo identico a quello della schermata di Android (stessa misura, stesso
+   punto, stesso fondo), così non c'è stacco; poi passa un riflesso, la freccia scatta in su, brillano le stelline ---- */
 #appIntro{display:none}
 @media (display-mode:standalone),(display-mode:fullscreen){
-  #appIntro{display:grid;place-items:center;position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 80% at 50% 42%,#164466 0%,#0f3046 45%,#06182a 100%);
-    animation:inOut .55s cubic-bezier(.6,0,.4,1) 1.55s forwards}
+  #appIntro{display:block;position:fixed;inset:0;z-index:9999;background:#0f3046;animation:inOut .5s cubic-bezier(.6,0,.4,1) 1.45s forwards}
   #appIntro.skip{animation-delay:0s;animation-duration:.25s}
 }
-#appIntro .box{display:grid;justify-items:center;gap:22px}
-#appIntro svg{width:168px;height:auto;overflow:visible;filter:drop-shadow(0 10px 30px rgba(0,0,0,.35))}
-#appIntro .card{fill:#123a57;stroke:#f8cf45;stroke-width:15;stroke-linejoin:round;stroke-dasharray:1050;stroke-dashoffset:1050;fill-opacity:0;
-  animation:draw .75s cubic-bezier(.5,0,.2,1) .05s forwards,fillIn .4s ease .5s forwards}
-#appIntro .sheen{fill:#7fd3ff;opacity:0;animation:sheen .9s ease .7s forwards}
-#appIntro .line{fill:none;stroke:#f8cf45;stroke-width:22;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:330;stroke-dashoffset:330;
-  animation:draw .55s cubic-bezier(.3,0,.2,1) .55s forwards}
-#appIntro .head{fill:none;stroke:#f8cf45;stroke-width:22;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform-origin:340px 210px;
-  animation:pop .35s cubic-bezier(.3,1.6,.5,1) 1s forwards}
-#appIntro .sp{fill:#fff1b8;opacity:0;transform-box:fill-box;transform-origin:center;animation:twinkle .7s ease 1.05s forwards}
-#appIntro .sp2{fill:#7fe6ff;animation-delay:1.2s}
-#appIntro .word{font:800 34px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;color:#fff;opacity:0;translate:0 10px;animation:up .5s ease .95s forwards}
+#appIntro::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 50%,#1a4b70 0%,transparent 70%);opacity:0;animation:fadeIn .8s ease .1s forwards}
+#appIntro svg{position:absolute;left:50%;top:50%;width:220px;height:220px;translate:-50% -50%;overflow:visible}
+#appIntro .card{fill:#123a57;stroke:#f8cf45;stroke-width:15;stroke-linejoin:round}
+#appIntro .sheen{fill:#7fd3ff;opacity:.16}
+#appIntro .flash{fill:#fff;opacity:0;animation:flash .75s ease .15s forwards}
+#appIntro .arrow{animation:nudge .55s cubic-bezier(.3,1.5,.5,1) .3s}
+#appIntro .line,#appIntro .head{fill:none;stroke:#f8cf45;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}
+#appIntro .sp{fill:#fff1b8;transform-box:fill-box;transform-origin:center;animation:twinkle .6s ease .45s}
+#appIntro .sp2{fill:#7fe6ff;animation-delay:.6s}
+#appIntro .word{position:absolute;left:0;right:0;top:calc(50% + 92px);text-align:center;font:800 30px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;color:#fff;opacity:0;translate:0 10px;animation:up .45s ease .5s forwards}
 #appIntro .word b{color:#f8cf45;font-weight:800}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes fillIn{to{fill-opacity:1}}
-@keyframes sheen{0%{opacity:0;transform:translateX(-60px)}40%{opacity:.35}100%{opacity:.18;transform:translateX(0)}}
-@keyframes pop{0%{opacity:0;transform:scale(.3) rotate(-20deg)}100%{opacity:1;transform:none}}
-@keyframes twinkle{0%{opacity:0;transform:scale(0) rotate(-45deg)}60%{opacity:1;transform:scale(1.3)}100%{opacity:1;transform:scale(1)}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes flash{0%{opacity:0;transform:translateX(-170px)}35%{opacity:.35}100%{opacity:0;transform:translateX(170px)}}
+@keyframes nudge{40%{transform:translate(6px,-12px)}}
+@keyframes twinkle{50%{transform:scale(1.6) rotate(45deg)}}
 @keyframes up{to{opacity:1;translate:0 0}}
-@keyframes inOut{to{opacity:0;transform:scale(1.08);visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#appIntro,#appIntro *{animation-duration:.01s!important;animation-delay:0s!important}#appIntro{animation-delay:.6s!important}}
+@keyframes inOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#appIntro,#appIntro *,#appIntro::before{animation-duration:.01s!important;animation-delay:0s!important}#appIntro{animation-delay:.6s!important}}
 </style>
 </head>
 <body>
-<div id="appIntro" aria-hidden="true"><div class="box">
+<div id="appIntro" aria-hidden="true">
 <svg viewBox="0 0 512 512"><clipPath id="inClip"><rect x="146" y="86" width="220" height="340" rx="30"/></clipPath>
 <rect class="card" x="146" y="86" width="220" height="340" rx="34"/>
-<g clip-path="url(#inClip)"><path class="sheen" d="M130 300 L310 90 L345 90 L130 340Z"/><path class="sheen" d="M180 440 L370 230 L370 260 L205 440Z"/></g>
-<path class="line" d="M196 314 L250 258 L282 286 L340 214"/>
-<path class="head" d="M292 212 L340 208 L344 260"/>
+<g clip-path="url(#inClip)"><path class="sheen" d="M130 300 L310 90 L345 90 L130 340Z"/><path class="sheen" d="M180 440 L370 230 L370 260 L205 440Z"/><path class="flash" d="M150 330 L330 80 L380 80 L180 380Z"/></g>
+<g class="arrow"><path class="line" d="M196 314 L250 258 L282 286 L340 214"/><path class="head" d="M292 212 L340 208 L344 260"/></g>
 <path class="sp" d="M398 84 l8 22 22 8 -22 8 -8 22 -8 -22 -22 -8 22 -8z"/>
 <path class="sp sp2" d="M112 380 l6 15 15 6 -15 6 -6 15 -6 -15 -15 -6 15 -6z"/>
 </svg>
-<div class="word">TCG <b>Trend</b></div></div></div>
+<div class="word">TCG <b>Trend</b></div></div>
 <script>(function(){var i=document.getElementById('appIntro');if(!i)return;
 /* tocco = salta; in ogni caso dopo 2,2 s l'elemento sparisce dalla pagina */
-i.addEventListener('click',function(){i.classList.add('skip')});setTimeout(function(){i.remove()},2200)})();</script>
+i.addEventListener('click',function(){i.classList.add('skip')});setTimeout(function(){i.remove()},2100)})();</script>
 <header class="topbar"><div class="wrap tb">
   <a class="brand" href="#top" id="top"><svg viewBox="0 0 22 28" aria-hidden="true"><rect x="1" y="1" width="20" height="26" rx="2.5" fill="none" stroke="#f7d046" stroke-width="2"/><path d="M5 19l4.5-5 3.5 2.6L17 11M13.5 11H17v3.5" fill="none" stroke="#f7d046" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>TCG Trend</a>
   <button type="button" class="tipB" id="tipB" hidden aria-expanded="false" aria-controls="tipP">For you <span class="n" id="tipN"></span></button>
