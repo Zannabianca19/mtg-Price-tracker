@@ -73,7 +73,7 @@ a{color:var(--blue)}
 .lang{display:flex;gap:8px;align-items:center;font-size:0;color:var(--matMute)}.lang select{font-size:15px}
 .tb nav{min-width:max-content}
 .tb nav a[href="#how-it-works"]{display:none}   /* «Come funziona» resta in fondo alla pagina */
-@media(min-width:821px){.topbar .wrap.tb{max-width:min(1480px,calc(100% - 40px))}.tb{gap:14px;flex-wrap:nowrap}.tb>*{flex:none;white-space:nowrap}.tb nav{gap:16px;flex:1 1 auto;min-width:0}.lang select{max-width:165px}}
+@media(min-width:821px){.tb .tipB{margin-left:4px}.topbar .wrap.tb{max-width:min(1480px,calc(100% - 40px))}.tb{gap:14px;flex-wrap:nowrap}.tb>*{flex:none;white-space:nowrap}.tb nav{gap:16px;flex:1 1 auto;min-width:0}.lang select{max-width:165px}}
 @media(max-width:1500px) and (min-width:821px){.tb nav{gap:12px}.tb nav a{font-size:14px}.inst{padding:0 10px}}
 @media(max-width:1020px) and (min-width:821px){.tb{flex-wrap:wrap;row-gap:4px}.tb nav{order:9;flex-basis:100%;padding-bottom:6px}.tb .lang:first-of-type{margin-left:auto}}
 @media(max-width:1280px) and (min-width:821px){.tb .inst{display:none}.lang select{max-width:128px}.tb nav{gap:10px}.tb nav a{font-size:13.5px}.tb{gap:10px}}
@@ -509,7 +509,7 @@ footer.site .legal+.legal{border:0;padding-top:0}
 .coll .top li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .coll .top b{font-variant-numeric:tabular-nums;color:#fff}
 .coll .nt{margin:12px 0 0;font-size:12.5px;color:rgba(255,255,255,.6)}
-.coll .shb{position:absolute;top:14px;right:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.coll .shb{position:absolute;top:14px;right:14px;z-index:2;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer}
 .coll .shb:hover{background:rgba(255,255,255,.16)}
 @media(max-width:700px){.coll{padding:18px 16px 14px}.coll .ct{grid-template-columns:1fr}}
 #deck .sum,#mine .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0 16px}
