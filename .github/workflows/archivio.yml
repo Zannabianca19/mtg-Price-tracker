@@ -4,6 +4,9 @@ run-name: "${{ (github.event_name == 'push' || inputs.solo_dati) && 'Ripubblica 
 on:
   schedule:
     - cron: "23 16 * * *"   # 17:23 in Italia, 18:23 con l'ora legale: dopo il listino Cardmarket del giorno
+    # giri di riserva: partono davvero solo se oggi non c'è ancora stato un aggiornamento (vedi il job «decidi»)
+    - cron: "23 19 * * *"   # 20:23 in Italia
+    - cron: "53 20 * * *"   # 21:53 in Italia: ultima possibilità della giornata (lascia margine ai ritardi di GitHub prima di mezzanotte)
   workflow_dispatch:
     inputs:
       solo_dati:
@@ -27,7 +30,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Serve aggiornare? Solo per i giri programmati: se oggi i prezzi sono già stati aggiornati non si rifà nulla;
+  # se Cardmarket non ha ancora pubblicato il listino di oggi si aspetta il giro successivo (all'ultimo si aggiorna comunque,
+  # e il sito avvisa che il listino è quello di ieri). Così niente «giorni finti» con i prezzi di ieri.
+  decidi:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.d.outputs.go }}
+    steps:
+      - id: d
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          today=$(TZ=Europe/Rome date +%F); hour=$(TZ=Europe/Rome date +%H)
+          upd=$(curl -sf "https://zannabianca19.github.io/mtg-Price-tracker/data/mtg/meta.json?x=$RANDOM" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated',''))" || echo "")
+          if [ "$upd" = "$today" ]; then echo "Prezzi di oggi già aggiornati: niente da fare."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          pg=$(curl -sf "https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_1.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('createdAt','')[:10])" || echo "")
+          echo "Listino Cardmarket del $pg, oggi è $today, ore $hour."
+          if [ -n "$pg" ] && [ "$pg" \< "$today" ] && [ "$hour" -lt 21 ]; then echo "Listino di oggi non ancora pubblicato: riprovo al giro successivo."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: decidi
+    if: needs.decidi.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     outputs:
