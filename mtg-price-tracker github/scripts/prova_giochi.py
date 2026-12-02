@@ -8,8 +8,8 @@ TOKEN = os.environ.get("CARDTRADER_TOKEN", "")
 
 # lingue presenti su CardTrader per Riftbound (per scegliere quella giusta)
 req = urllib.request.Request("https://api.cardtrader.com/api/v2/expansions", headers={"Authorization": "Bearer " + TOKEN})
-exps = [e for e in json.load(urllib.request.urlopen(req)) if e.get("game_id") in (18, 22)]
-for gid in (18, 22):
+exps = [e for e in json.load(urllib.request.urlopen(req)) if e.get("game_id") in (6, 8)]
+for gid in (6, 8):
     e = max((e for e in exps if e["game_id"] == gid), key=lambda e: len(e.get("code") or "") < 5 and e["id"])
     req = urllib.request.Request(f"https://api.cardtrader.com/api/v2/marketplace/products?expansion_id={e['id']}",
                                  headers={"Authorization": "Bearer " + TOKEN})
@@ -21,7 +21,7 @@ for gid in (18, 22):
             c[(next((v for k, v in ph.items() if k.endswith("_language")), None), next((v for k, v in ph.items() if k.endswith("_foil")), None), ph.get("condition"))] += 1
     print(f"gioco {gid}, espansione {e.get('code')} {e.get('name')}: {sum(c.values())} offerte", c.most_common(10))
 
-for g in ("lo", "rb"):
+for g in ("fb", "dg"):
     print(f"\n===== {g} =====", flush=True)
     r = subprocess.run([sys.executable, os.path.join(HERE, "build.py"), "--game", g, "--out", out], capture_output=True, text=True)
     print(r.stdout[-3000:], r.stderr[-3000:])

@@ -50,6 +50,13 @@ GAMES = {
     "rb": {"name": "Riftbound", "cm": 22, "ct": 22, "variants": ["Normale", "Foil"], "formats": [],
            "cmPath": "Riftbound", "langs": ["en", "en"], "ctSingles": [258], "langkey": "riftbound_language",
            "foilkey": "riftbound_foil"},
+    # Flesh and Blood: la foil di riferimento è la Rainbow; le Cold Foil valgono molto di più e restano fuori
+    "fb": {"name": "Flesh and Blood", "cm": 16, "ct": 6, "variants": ["Normale", "Foil"], "formats": [],
+           "cmPath": "FleshAndBlood", "langs": ["en", "en"], "ctSingles": [80], "langkey": "fab_language",
+           "foilkey": "fab_foil_new", "foilvals": ["Rainbow Foil"]},
+    # Digimon: come One Piece, la seconda versione è il giapponese
+    "dg": {"name": "Digimon", "cm": 17, "ct": 8, "variants": ["Inglese", "Giapponese"], "formats": [],
+           "cmPath": "Digimon", "langs": ["en", "jp"], "ctSingles": [130], "langkey": "digimon_language"},
 }
 GAME = dict(GAMES["mtg"], id="mtg")   # il gioco in lavorazione (lo sceglie --game)
 # Serie salvate per ogni edizione: e/f = prezzo di tendenza normale/foil (Scryfall),
@@ -395,12 +402,20 @@ def ex_level(ok):
     return round(sum(top) / len(top))
 
 
-def ct_ex(lst, langkey, lang, foil=None, exclude=(), foilkey="mtg_foil"):
+def is_foil(v, vals, want):
+    """La copia è della versione voluta? Con foilvals (Flesh and Blood) la foil è solo quella nell'elenco e la normale è
+    «Regular»: le altre foil (Cold Foil) non contano né come normale né come foil."""
+    if not vals:
+        return bool(v) == want
+    return (v in vals) if want else (v in (None, "", False, "Regular"))
+
+
+def ct_ex(lst, langkey, lang, foil=None, exclude=(), foilkey="mtg_foil", foilvals=None):
     """Media delle 3 offerte più economiche in condizione Mint/Near Mint/Slightly Played (centesimi) e quante sono."""
     ok = sorted((p.get("price") or {}).get("cents") for p in lst
                 if (p.get("properties_hash") or {}).get("condition") in CT_GOOD
                 and (p.get("properties_hash") or {}).get(langkey, lang) == lang
-                and (foil is None or bool((p.get("properties_hash") or {}).get(foilkey)) == foil)
+                and (foil is None or is_foil((p.get("properties_hash") or {}).get(foilkey), foilvals, foil))
                 and not (p.get("properties_hash") or {}).get("signed")
                 and not (p.get("properties_hash") or {}).get("altered")
                 and (p.get("user") or {}).get("can_sell_via_hub", True)
@@ -451,8 +466,9 @@ def read_generic(token, guide):
             tr, a7, lo, a1, trf, a7f, lof, a1f = guide.get(cmid, (None,) * 8)
             fk = GAME.get("foilkey")
             if fk:     # normale e foil (Lorcana, Riftbound)
-                x, xn, xm = ct_ex(lst, langkey, l1, foil=False, exclude=excl, foilkey=fk)
-                y, yn, ym = ct_ex(lst, langkey, l2, foil=True, exclude=excl, foilkey=fk)
+                fv = GAME.get("foilvals")
+                x, xn, xm = ct_ex(lst, langkey, l1, foil=False, exclude=excl, foilkey=fk, foilvals=fv)
+                y, yn, ym = ct_ex(lst, langkey, l2, foil=True, exclude=excl, foilkey=fk, foilvals=fv)
             else:      # due lingue, stesso prezzo Cardmarket per entrambe
                 x, xn, xm = ct_ex(lst, langkey, l1, exclude=excl)
                 y, yn, ym = ct_ex(lst, langkey, l2, exclude=excl)
