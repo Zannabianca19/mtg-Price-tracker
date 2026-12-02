@@ -583,7 +583,8 @@ def write_ristampe(out, prev_game, today, cur):
         v = max(c.get("e") or 0, c.get("f") or 0)
         if v and r[2] in old_sets:
             k = key(r)
-            if k and v > price.get(k, (0, ""))[0]:
+            # la stampa più economica: è quella che una ristampa fa scendere (le promo rare restano a parte)
+            if k and (k not in price or v < price[k][0]):
                 price[k] = (v, r[1])
     items = [it for it in old.get("items", []) if it.get("d", "") >= addd(today, -RIST_KEEP_DAYS)]
     known = {it["set"] for it in items}
