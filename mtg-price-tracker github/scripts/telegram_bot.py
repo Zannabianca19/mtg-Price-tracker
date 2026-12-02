@@ -17,7 +17,7 @@ import argparse, base64, hashlib, html, json, os, sys, time, urllib.error, urlli
 
 from cryptography.fernet import Fernet, InvalidToken
 
-GAMES = {"mtg": "Magic", "op": "One Piece", "pk": "Pokémon", "yg": "Yu-Gi-Oh!"}
+GAMES = {"mtg": "Magic", "op": "One Piece", "pk": "Pokémon", "yg": "Yu-Gi-Oh!", "lo": "Lorcana", "rb": "Riftbound"}
 MAX_CARDS = 300          # carte seguite per chat
 MAX_CHATS = 500
 UUID_LEN = 36
@@ -195,7 +195,7 @@ def card_link(site, c):
 
 
 def card_label(c):
-    return html.escape(c["n"]) + (" (foil)" if c["f"] else "") + ("" if c["g"] == "mtg" else f" · {GAMES[c['g']]}")
+    return html.escape(c["n"]) + ((" (foil)" if c["g"] in ("mtg", "lo", "rb") else " (JP)" if c["g"] == "op" else " (IT)") if c["f"] else "") + ("" if c["g"] == "mtg" else f" · {GAMES[c['g']]}")
 
 
 def describe(cards):
