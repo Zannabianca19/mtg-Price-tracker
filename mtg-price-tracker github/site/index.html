@@ -324,7 +324,7 @@ body{font-variant-numeric:tabular-nums}
   .bnav .bnN{position:absolute;top:0;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--tag);color:#14202a;font-size:11px;line-height:17px;text-align:center}
   body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
   #holo{bottom:calc(78px + env(safe-area-inset-bottom))}
-  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body .toast{bottom:calc(84px + env(safe-area-inset-bottom))}   /* «body»: vale sulla regola generale della .toast, che viene dopo */
   .tipB{display:none}
   /* barra in alto compatta: una riga sola (le sezioni stanno nella barra in basso) */
   header .tb nav,.tb nav{display:none!important}
@@ -597,7 +597,7 @@ tr.det td{background:var(--soft);text-align:left;white-space:normal;padding:12px
 .how{margin-top:56px;border-top:1px solid var(--line);padding-top:8px;max-width:760px}
 .how h2{font-size:26px;margin:28px 0 10px}.how li{margin:6px 0}.how details{background:none;border:0;padding:0}.how summary{min-height:40px}
 
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--mat);color:var(--matInk);padding:10px 16px;border-radius:8px;display:none;gap:12px;align-items:center;box-shadow:0 8px 24px #0005;max-width:calc(100vw - 32px)}
+.toast{position:fixed;z-index:40;left:50%;bottom:20px;transform:translateX(-50%);background:var(--mat);color:var(--matInk);padding:10px 16px;border-radius:8px;display:none;gap:12px;align-items:center;box-shadow:0 8px 24px #0005;max-width:calc(100vw - 32px)}
 .toast.on{display:flex}.toast button{min-height:34px}
 #pv{position:fixed;z-index:20;pointer-events:none;width:250px;aspect-ratio:488/680;border-radius:4.75%/3.4%;background:var(--soft) center/cover no-repeat;box-shadow:0 12px 32px #0006;display:none}
 #pv.on{display:block}
