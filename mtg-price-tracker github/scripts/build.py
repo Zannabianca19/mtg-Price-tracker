@@ -553,10 +553,61 @@ def write_market_top(out):
     print(f"market-top.json: {len(m['cards'])} carte su {len(rows)}.")
 
 
+RIST_KEEP_DAYS = 120
+
+
+def write_ristampe(out, prev_game, today, cur):
+    """Ristampe in arrivo per i giochi senza Scryfall: quando nel catalogo di CardTrader compare un'espansione nuova
+    (di solito con i preordini, prima dell'uscita), le carte che esistevano già e valgono almeno 3 € sono ristampe.
+    La stessa carta si riconosce dal numero (One Piece, Digimon) o dal nome senza la versione (gli altri).
+    Pokémon no: lo stesso nome indica carte diverse. Scrive ristampe.json con le espansioni trovate negli ultimi mesi."""
+    g = GAME["id"]
+    if g in ("mtg", "pk") or not prev_game:
+        return
+    try:
+        old_cat = json.loads(http(prev_game + "/catalog.json"))
+    except Exception:
+        print("Ristampe: catalogo di ieri non disponibile, si comincia da domani.")
+        return
+    try:
+        old = json.loads(http(prev_game + "/ristampe.json"))
+    except Exception:
+        old = {"items": []}
+    old_sets = set((old_cat.get("sets") or {}).keys()) | {r[2] for r in old_cat.get("cards") or []}
+    old_sets -= set(filter(None, os.environ.get("PROVA_SET_NUOVO", "").split(",")))   # solo per le prove
+    by_code = g in ("op", "dg")
+    key = (lambda r: re.sub(r"[A-Za-z]+$", "", str(r[3]).upper())) if by_code else (lambda r: re.sub(r"\s*\(.*\)$", "", r[1]).strip().lower())
+    price = {}
+    for r in CATALOG:
+        c = cur.get(r[0]) or {}
+        v = max(c.get("e") or 0, c.get("f") or 0)
+        if v and r[2] in old_sets:
+            k = key(r)
+            if k and v > price.get(k, (0, ""))[0]:
+                price[k] = (v, r[1])
+    items = [it for it in old.get("items", []) if it.get("d", "") >= addd(today, -RIST_KEEP_DAYS)]
+    known = {it["set"] for it in items}
+    new_sets = sorted({r[2] for r in CATALOG} - old_sets - known)
+    for code in new_sets:
+        rows = [r for r in CATALOG if r[2] == code]
+        hits = {}
+        for r in rows:
+            k = key(r)
+            if k in price and price[k][0] >= 300:
+                hits[k] = (re.sub(r"\s*\(.*\)$", "", price[k][1]).strip(), price[k][0])
+        if hits:
+            top = sorted(hits.values(), key=lambda x: -x[1])
+            items.append({"set": code, "setName": CATALOG_SETS.get(code, code), "d": today, "n": len(top), "cards": [list(x) for x in top[:15]]})
+            print(f"Ristampe: {code} {CATALOG_SETS.get(code, '')}: {len(top)} carte già uscite da 3 € in su.")
+    items.sort(key=lambda x: x["d"], reverse=True)
+    with open(os.path.join(out, "ristampe.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated": today, "game": g, "fields": ["name", "price"], "items": items}, f, separators=(",", ":"), ensure_ascii=False)
+
+
 def restore(prev_game, out):
     """Ripubblica i dati di ieri di un gioco (quando l'aggiornamento di oggi non riesce)."""
     meta = json.loads(http(prev_game + "/meta.json"))
-    names = ["meta.json", "market.json", "market-top.json", "movers.json", "catalog.json", "names.json", "reprints.json", "news.json", "legal.json"] + [f"{d}/{sh}.json" for d in ("a", "h") for sh in SHARDS]
+    names = ["meta.json", "market.json", "market-top.json", "movers.json", "catalog.json", "names.json", "reprints.json", "ristampe.json", "news.json", "legal.json"] + [f"{d}/{sh}.json" for d in ("a", "h") for sh in SHARDS]
     if meta.get("weeks"):
         names += [f"w/{sh}.json" for sh in SHARDS]
     for n in names:
@@ -990,6 +1041,10 @@ def build_archive(a, today, old_days, hist, old_weeks, wk, cur, info):
                        "fields": ["id", "name", "set", "cn", "image"], "cards": CATALOG},
                       f, separators=(",", ":"), ensure_ascii=False)
         print(f"catalog.json: {len(CATALOG)} carte.")
+        try:
+            write_ristampe(a.out, a.prev_game, today, cur)
+        except Exception as e:
+            print("ristampe in arrivo non calcolate:", e)
     if GAME["id"] == "mtg":
         best = write_names(a.out, today, cur, info)
         # ristampe annunciate: il nome ha già versioni uscite e una nuova in arrivo (di solito il prezzo scende)
