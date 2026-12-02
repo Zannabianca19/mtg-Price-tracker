@@ -16,7 +16,7 @@ def get(url, auth=False):
 
 
 print("== Cardmarket: listini per gioco ==")
-for i in range(1, 31):
+for i in (16, 17):
     try:
         pg = get(f"{CM}priceGuide/price_guide_{i}.json")
     except Exception as e:
@@ -44,7 +44,7 @@ games = games.get("array", games) if isinstance(games, dict) else games
 for g in games:
     print(g.get("id"), g.get("name"), g.get("display_name"))
 want = [g for g in games if any(k in (g.get("name", "") + (g.get("display_name") or "")).lower()
-                                for k in ("lorcana", "riftbound", "league"))]
+                                for k in ("flesh", "digimon"))]
 exps = get(CT + "/expansions", True)
 cats = get(CT + "/categories", True)
 for g in want:
@@ -55,7 +55,7 @@ for g in want:
     print("   categorie:", [(c["id"], c["name"]) for c in gc][:12])
     for c in gc[:3]:
         print("   proprietà", c["name"], [p.get("name") for p in c.get("properties", [])])
-    for e in sorted(ge, key=lambda e: -e["id"])[:2]:
+    for e in sorted(ge, key=lambda e: -e["id"])[3:6]:
         print(f"   ultima: {e.get('code')} {e.get('name')}")
         try:
             mk = get(f"{CT}/marketplace/products?expansion_id={e['id']}", True)
@@ -67,5 +67,12 @@ for g in want:
                   f"lingue {dict(langs.most_common(6))}")
             if offers:
                 print("   proprietà offerta:", sorted((offers[0].get("properties_hash") or {}).keys()))
+                vals = collections.defaultdict(collections.Counter)
+                for o in offers:
+                    for k, v in (o.get("properties_hash") or {}).items():
+                        if k not in ("collector_number",):
+                            vals[k][str(v)] += 1
+                for k, c in vals.items():
+                    print("     ", k, dict(c.most_common(8)))
         except Exception as ex:
             print("   marketplace errore", ex)
