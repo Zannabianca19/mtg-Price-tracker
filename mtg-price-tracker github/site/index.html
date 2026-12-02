@@ -51,8 +51,8 @@ a{color:var(--blue)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--matInk);text-decoration:none;font-weight:800;font-stretch:80%;font-size:20px;letter-spacing:.005em}
 .brand svg{width:22px;height:28px;flex:none}
 /* «Per te»: la freccia del logo si accende quando c'è qualcosa di nuovo sulle tue carte */
-/* sempre un respiro leggero; quando c'è qualcosa di nuovo per te diventa più veloce e più forte */
-.brand svg{animation:arrowSoft 4.5s ease-in-out infinite}
+/* all'apertura qualche respiro luminoso; quando c'è qualcosa di nuovo per te brilla finché non lo guardi */
+.brand svg{animation:arrowSoft 2.2s ease-in-out 3;filter:drop-shadow(0 0 2px #f7d04666)}   /* all'apertura 3 respiri, poi un alone fermo */
 .brand.live svg{animation:arrowGlow 1.8s ease-in-out infinite}
 @keyframes arrowSoft{0%,100%{filter:drop-shadow(0 0 1px #f7d04655)}50%{filter:drop-shadow(0 0 3px #f7d046aa) drop-shadow(0 0 7px #f7d04655)}}
 @keyframes arrowGlow{0%,100%{filter:drop-shadow(0 0 1px #f7d04666)}50%{filter:drop-shadow(0 0 3px #f7d046) drop-shadow(0 0 10px #f7d046bb)}}
