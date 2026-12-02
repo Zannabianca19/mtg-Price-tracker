@@ -601,8 +601,10 @@ def main():
             items = pgj["priceGuides"]
             global PG_CREATED
             PG_CREATED = pgj.get("createdAt")
-        guide = {it["idProduct"]: (cents(it.get("trend")), cents(it.get("avg7")), cents(it.get("low")), pos(it.get("avg1")),
-                                   cents(it.get("trend-foil")), cents(it.get("avg7-foil")), cents(it.get("low-foil")),
+        # un prezzo a zero vuol dire "nessun prezzo" (es. carte che esistono solo foil: la tendenza normale è 0)
+        z = lambda v: v or None
+        guide = {it["idProduct"]: (z(cents(it.get("trend"))), z(cents(it.get("avg7"))), z(cents(it.get("low"))), pos(it.get("avg1")),
+                                   z(cents(it.get("trend-foil"))), z(cents(it.get("avg7-foil"))), z(cents(it.get("low-foil"))),
                                    pos(it.get("avg1-foil"))) for it in items}
         print(f"Listino Cardmarket {GAME['name']}: {len(guide)} prodotti.")
         cur, info = read_generic(os.environ.get("CARDTRADER_TOKEN", "").strip(), guide)
