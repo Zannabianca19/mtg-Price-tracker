@@ -1,0 +1,106 @@
+name: Offerte CardTrader
+run-name: "Ricontrollo offerte"
+# Durante il giorno ricontrolla su CardTrader, carta per carta, gli affari e le occasioni mostrati dal sito più una
+# riserva di carte «quasi in offerta», e ripubblica il sito: le offerte vendute spariscono, ne entrano di nuove.
+# I prezzi Cardmarket e lo storico restano quelli dell'aggiornamento della sera (archivio.yml).
+on:
+  schedule:
+    # ore italiane d'inverno (con l'ora legale un'ora dopo): 8:37, 11:37, 13:37, 15:37, 19:37, 22:37
+    - cron: "37 7,10,12,14,18,21 * * *"
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: "Solo prova: ricontrolla e mostra i numeri, senza pubblicare"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read     # per vedere se c'è un aggiornamento dei prezzi in corso
+
+# stessa fila delle ripubblicazioni del sito (archivio.yml): mai due pubblicazioni insieme
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      go: ${{ steps.guard.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # se l'aggiornamento della sera è in corso non serve: tra poco pubblica tutto nuovo
+      - name: Aggiornamento dei prezzi in corso?
+        id: busy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list -R "${{ github.repository }}" -w archivio.yml -L 20 --json displayTitle,status --jq '[.[]|select(.displayTitle=="Aggiornamento prezzi" and .status!="completed")]|length' || echo 0)
+          if [ "$n" != "0" ]; then echo "Aggiornamento dei prezzi in corso: salto questo giro."; echo "skip=1" >> "$GITHUB_OUTPUT"; else echo "skip=0" >> "$GITHUB_OUTPUT"; fi
+
+      - id: pages
+        if: steps.busy.outputs.skip == '0'
+        uses: actions/configure-pages@v6
+
+      - name: Copia i dati del sito e ricontrolla le offerte
+        if: steps.busy.outputs.skip == '0'
+        env:
+          CARDTRADER_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
+          PREV: ${{ steps.pages.outputs.base_url }}/data
+        run: |
+          B="mtg-price-tracker github/scripts/build.py"
+          curl -sf "$PREV/mtg/meta.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('built',''))" > "$RUNNER_TEMP/built.txt"
+          for g in mtg op pk yg lo rb fb dg; do python "$B" --game $g --copy --out _site/data --prev "$PREV"; done
+          for g in mtg pk yg op dg lo rb fb; do curl -sf "$PREV/$g/official.json" -o _site/data/$g/official.json || rm -f _site/data/$g/official.json; done
+          python "mtg-price-tracker github/scripts/offerte.py" --data _site/data
+
+      - name: Copia il sito
+        if: steps.busy.outputs.skip == '0'
+        run: |
+          cp -r "mtg-price-tracker github/site/." _site/
+          python "mtg-price-tracker github/scripts/condividi.py" _site || echo "::warning::pagine da condividere non create"
+
+      - name: Prova di avvio del sito
+        if: steps.busy.outputs.skip == '0'
+        run: |
+          cd _site && (python3 -m http.server 8765 >/dev/null 2>&1 &) && sleep 2
+          err=$(timeout 60 google-chrome --headless=new --no-sandbox --disable-gpu --enable-logging=stderr --v=0 --virtual-time-budget=8000 --dump-dom http://localhost:8765/index.html 2>&1 >/dev/null | grep -i "Uncaught" || true)
+          if [ -n "$err" ]; then echo "::error::Il sito non parte: $err"; exit 1; fi
+          echo "Il sito parte senza errori."
+
+      # se nel frattempo è uscito l'aggiornamento della sera, i dati copiati sono vecchi: non si pubblica
+      - name: I dati online sono ancora quelli copiati?
+        id: guard
+        if: steps.busy.outputs.skip == '0'
+        env:
+          PREV: ${{ steps.pages.outputs.base_url }}/data
+        run: |
+          now=$(curl -sf "$PREV/mtg/meta.json?x=$RANDOM" | python3 -c "import sys,json;print(json.load(sys.stdin).get('built',''))" || echo "?")
+          if [ "$now" != "$(cat "$RUNNER_TEMP/built.txt")" ]; then echo "Nel frattempo sono stati pubblicati dati nuovi: non ripubblico."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "${{ inputs.prova }}" = "true" ]; then echo "Solo prova: non pubblico."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.guard.outputs.go == 'true'
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

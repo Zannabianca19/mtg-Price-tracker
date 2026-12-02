@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Ricontrollo delle offerte CardTrader durante il giorno (ogni 2-3 ore), senza rifare tutto l'archivio.
+
+L'aggiornamento della sera legge tutto CardTrader (lungo). Qui si richiedono a CardTrader, carta per carta, solo:
+  - le carte che oggi il sito mostra come «Affare» o «Occasione di oggi»;
+  - una riserva di carte «quasi in offerta» (EX+ di CardTrader vicino al prezzo di Cardmarket), così quando
+    un'offerta viene venduta spesso ne entra un'altra al suo posto.
+Per ognuna si ricalcolano, con le stesse regole di build.py, il prezzo EX+ (media delle 3 offerte più economiche),
+l'offerta EX+ più economica e quante offerte ci sono. Le offerte vendute spariscono, i prezzi si correggono.
+
+Lavora sui dati già copiati dal sito (build.py --copy): cambia market.json, market-top.json, h/XX.json
+(solo l'ultimo giorno), names.json (Magic) e segna l'ora del controllo in meta.json e market.json («ctAt»).
+L'archivio completo (a/, w/) resta quello della sera: lo storico tiene un valore al giorno.
+
+Uso:  python offerte.py --data _site/data [--games mtg,op,...] [--budget 900]
+"""
+import argparse, datetime, json, os, re, sys, time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build  # noqa: E402
+
+# quante carte «quasi in offerta» ricontrollare per gioco, oltre agli affari e alle occasioni di oggi
+RISERVA = {"mtg": 200}
+RISERVA_ALTRI = 60
+MAX_OFFERTE = {"mtg": 500}   # tetto agli affari/occasioni ricontrollati (i più convenienti prima)
+MAX_OFFERTE_ALTRI = 150
+QUASI = 1.25                 # «quasi in offerta»: EX+ di CardTrader fino al 25% sopra il prezzo di Cardmarket
+PAUSA = 0.12                 # secondi tra due richieste a CardTrader (sotto il limite di 10 al secondo)
+GAMES_ORDER = ["mtg", "op", "pk", "yg", "lo", "rb", "fb", "dg"]
+FOIL_GAMES = ("mtg", "lo", "rb", "fb")   # la seconda versione è la foil (negli altri è la seconda lingua)
+
+
+def F(mk):
+    """Posizione di ogni campo nelle righe di market.json."""
+    f = mk["fields"]
+    need = ["id", "name", "price", "foil", "exCT", "foilExCT", "exCTOffers", "foilExCTOffers", "ctBlueprint",
+            "cmLow", "foilCmLow", "exCTMin", "foilExCTMin", "exCTUsual", "foilExCTUsual"]
+    return {k: f.index(k) for k in need}
+
+
+def get(r, i):
+    return r[i] if i < len(r) else None
+
+
+def deal_save(r, foil, ix):
+    """Risparmio dell'affare o dell'occasione di oggi sulla riga (stesse regole del sito, funzione dealOf), o None."""
+    lo0, tr_ = get(r, ix["foilCmLow" if foil else "cmLow"]), get(r, ix["foil" if foil else "price"])
+    lo = min(lo0, tr_) if lo0 and tr_ else None
+    if not lo:
+        return None
+    d = None
+    ex, nx = get(r, ix["foilExCT" if foil else "exCT"]), get(r, ix["foilExCTOffers" if foil else "exCTOffers"]) or 0
+    if ex and nx >= 3 and lo * .35 <= ex < lo and lo >= 200:
+        d = (lo - ex, lo)
+    mn, us = get(r, ix["foilExCTMin" if foil else "exCTMin"]), get(r, ix["foilExCTUsual" if foil else "exCTUsual"])
+    if mn and us and us >= 300 and mn <= us * .85 and us - mn >= 200 and lo * .35 <= mn < lo:
+        sv = min(us, lo) - mn
+        if not d or sv > d[0]:
+            d = (sv, lo)
+    return d[0] if d and d[0] >= 100 and d[0] >= d[1] * .1 else None
+
+
+def near_ratio(r, foil, ix):
+    """Quanto è vicina a diventare un affare: prezzo EX+ di CardTrader diviso il riferimento di Cardmarket."""
+    lo0, tr_ = get(r, ix["foilCmLow" if foil else "cmLow"]), get(r, ix["foil" if foil else "price"])
+    lo = min(lo0, tr_) if lo0 and tr_ else None
+    if not lo or lo < 200:
+        return None
+    vals = [v for v in (get(r, ix["foilExCT" if foil else "exCT"]), get(r, ix["foilExCTMin" if foil else "exCTMin"])) if v]
+    if not vals:
+        return None
+    q = min(vals) / lo
+    return q if q < QUASI else None
+
+
+def choose(mk, g, ix):
+    """Righe da ricontrollare: prima gli affari e le occasioni di oggi, poi la riserva dei «quasi»."""
+    versions = (0, 1) if g in FOIL_GAMES else (0,)   # negli altri giochi il sito confronta solo la prima lingua
+    deals, near = [], []
+    for r in mk["cards"]:
+        if str(r[0]).startswith("cm-") or not get(r, ix["ctBlueprint"]):
+            continue
+        sv = max((s for s in (deal_save(r, f, ix) for f in versions) if s), default=None)
+        if sv:
+            deals.append((-sv, r))
+            continue
+        q = min((x for x in (near_ratio(r, f, ix) for f in versions) if x), default=None)
+        if q:
+            near.append((q, r))
+    deals.sort(key=lambda x: x[0])
+    near.sort(key=lambda x: x[0])
+    d = [r for _, r in deals[:MAX_OFFERTE.get(g, MAX_OFFERTE_ALTRI)]]
+    n = [r for _, r in near[:RISERVA.get(g, RISERVA_ALTRI)]]
+    return d, n
+
+
+def version_of(name):
+    m = re.search(r"\(([^()]*)\)\s*$", name or "")
+    return m.group(1) if m else ""
+
+
+def recompute(g, r, ix, lst):
+    """Nuovi valori CardTrader della riga: {"x","xn","xm","y","yn","ym"} (None = nessuna offerta valida adesso)."""
+    G = build.GAMES[g]
+    lo, lof = get(r, ix["cmLow"]), get(r, ix["foilCmLow"])
+    tn, tf = get(r, ix["price"]), get(r, ix["foil"])
+    out = {}
+    if g == "mtg":
+        for key, foil, trend, low in (("x", False, tn, lo), ("y", True, tf, lof)):
+            v, n, m = build.ct_ex(lst, "mtg_language", "en", foil=foil)
+            if v is not None and trend and trend >= 100 and not (0.25 <= v / trend <= 15):
+                v, n, m = None, 0, None   # quasi certamente un'altra versione (come nell'aggiornamento della sera)
+            ref = max([t for t in (trend, low) if t] or [0])
+            if v is not None and ref >= 100 and v > 5 * ref:
+                v, m = None, None
+            out[key], out[key + "n"], out[key + "m"] = v, n, m
+        return out
+    l1, l2 = G["langs"]
+    langkey, excl = G.get("langkey", "language"), G.get("exclude", ())
+    fk = G.get("foilkey")
+    if fk:
+        fv = G.get("foilvals")
+        if fv and "foil" in version_of(r[ix["name"]]).lower():
+            x = build.ct_ex(lst, langkey, l1, exclude=excl)
+            y = (None, 0, None)
+        else:
+            x = build.ct_ex(lst, langkey, l1, foil=False, exclude=excl, foilkey=fk, foilvals=fv)
+            y = build.ct_ex(lst, langkey, l2, foil=True, exclude=excl, foilkey=fk, foilvals=fv)
+    else:
+        x = build.ct_ex(lst, langkey, l1, exclude=excl)
+        y = build.ct_ex(lst, langkey, l2, exclude=excl)
+    # stesso controllo della sera: EX+ oltre 5 volte il prezzo di Cardmarket è quasi sempre un abbinamento sbagliato
+    ref, reff = max(tn or 0, lo or 0), max(tf or 0, lof or 0)
+    if ref and x[0] and x[0] >= 100 and x[0] > 5 * ref:
+        x = (None, 0, None)
+    if reff and y[0] and y[0] >= 100 and y[0] > 5 * reff:
+        y = (None, 0, None)
+    out["x"], out["xn"], out["xm"] = x
+    out["y"], out["yn"], out["ym"] = y
+    return out
+
+
+def set_last(rec, k, v):
+    """Cambia il valore dell'ultimo giorno di una serie compatta di h/XX.json."""
+    s = rec.get(k)
+    if not s:
+        if v is not None:
+            rec[k] = str(v)
+        return
+    parts = s.split(",")
+    parts[-1] = "" if v is None else str(v)
+    rec[k] = ",".join(parts)
+
+
+def refresh_game(g, base, token, deadline, stats, fetch=None):
+    """Ricontrolla un gioco. fetch(blueprint) -> lista offerte (per le prove si può passare un finto CardTrader)."""
+    out = os.path.join(base, g)
+    path = os.path.join(out, "market.json")
+    if not os.path.exists(path):
+        print(f"{g}: nessun market.json, salto.")
+        return
+    build.GAME = dict(build.GAMES[g], id=g)
+    with open(path, encoding="utf-8") as f:
+        mk = json.load(f)
+    ix = F(mk)
+    deals, near = choose(mk, g, ix)
+    real = fetch is None
+    if real:
+        def fetch(bid):
+            q = f"/marketplace/products?blueprint_id={int(bid)}" + ("&language=en" if g == "mtg" else "")
+            data = build.ct_get(q, token)
+            return (data.get(str(bid)) or []) if isinstance(data, dict) else []
+    st = {"controllate": 0, "affari prima": len(deals), "riserva": len(near), "sparite": 0, "cambiate": 0,
+          "nuove": 0, "errori": 0, "affari dopo": 0}
+    was_deal = {id(r) for r in deals}
+    changed = {}   # id carta -> nuovi valori
+    by_bp = {}
+    for r in deals + near:
+        by_bp.setdefault(int(r[ix["ctBlueprint"]]), []).append(r)
+    for bid, rows in by_bp.items():
+        if time.time() > deadline:
+            print(f"{g}: tempo finito, ricontrollate {st['controllate']} carte su {len(deals) + len(near)}.")
+            break
+        try:
+            lst = fetch(bid)
+        except Exception as e:
+            st["errori"] += 1
+            print(f"{g}: blueprint {bid} non letto ({type(e).__name__}), resta il dato di prima.")
+            continue
+        finally:
+            time.sleep(PAUSA if real else 0)
+        for r in rows:
+            st["controllate"] += 1
+            new = recompute(g, r, ix, lst)
+            old = [get(r, ix[k]) for k in ("exCT", "exCTOffers", "exCTMin", "foilExCT", "foilExCTOffers", "foilExCTMin")]
+            r[ix["exCT"]], r[ix["exCTOffers"]], r[ix["exCTMin"]] = new["x"], new["xn"] or None, new["xm"]
+            r[ix["foilExCT"]], r[ix["foilExCTOffers"]], r[ix["foilExCTMin"]] = new["y"], new["yn"] or None, new["ym"]
+            now = [get(r, ix[k]) for k in ("exCT", "exCTOffers", "exCTMin", "foilExCT", "foilExCTOffers", "foilExCTMin")]
+            if now != old:
+                st["cambiate"] += 1
+                changed[str(r[0])] = (new, bid)
+            versions = (0, 1) if g in FOIL_GAMES else (0,)
+            is_deal = any(deal_save(r, f, ix) for f in versions)
+            if id(r) in was_deal and not is_deal:
+                st["sparite"] += 1
+            if id(r) not in was_deal and is_deal:
+                st["nuove"] += 1
+    st["affari dopo"] = sum(1 for r in mk["cards"] if not str(r[0]).startswith("cm-")
+                           and any(deal_save(r, f, ix) for f in ((0, 1) if g in FOIL_GAMES else (0,))))
+    now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    mk["ctAt"] = now_iso
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(mk, f, separators=(",", ":"), ensure_ascii=False)
+    build.write_market_top(out)
+    # pagina della carta (h/): solo il valore dell'ultimo giorno; l'archivio a/ resta quello della sera
+    shards = {}
+    for cid in changed:
+        shards.setdefault(build.shard_of(cid), []).append(cid)
+    for sh, cids in shards.items():
+        p = os.path.join(out, "h", f"{sh}.json")
+        if not os.path.exists(p):
+            continue
+        with open(p, encoding="utf-8") as f:
+            data = json.load(f)
+        for cid in cids:
+            rec = data.get(cid)
+            if rec is None:
+                continue
+            new, bid = changed[cid]
+            for k, nk in (("x", "x"), ("y", "y"), ("m", "xm"), ("n", "ym")):
+                set_last(rec, k, new[nk])
+            rec["ctn"] = [new["xn"] or None, new["yn"] or None, bid]
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+    # costo dei mazzi (Magic): la copia EX+ più economica per nome, se ora è più bassa o è la stessa carta
+    np_ = os.path.join(out, "names.json")
+    if g == "mtg" and changed and os.path.exists(np_):
+        with open(np_, encoding="utf-8") as f:
+            nm = json.load(f)
+        names = {}
+        for r in mk["cards"]:
+            if str(r[0]) in changed:
+                new, bid = changed[str(r[0])]
+                vals = [x for x in (new["xm"] or new["x"], new["ym"] or new["y"]) if x]
+                v = min(vals) if vals else None
+                names.setdefault(r[ix["name"]], []).append((v, bid))
+        for row in nm.get("cards", []):
+            for v, bid in names.get(row[0], []):
+                if v is not None and (row[6] is None or v < row[6] or row[7] == bid):
+                    row[6], row[7] = v, bid
+        with open(np_, "w", encoding="utf-8") as f:
+            json.dump(nm, f, separators=(",", ":"), ensure_ascii=False)
+    mp = os.path.join(out, "meta.json")
+    if os.path.exists(mp):
+        with open(mp, encoding="utf-8") as f:
+            meta = json.load(f)
+        meta["ctAt"] = now_iso
+        with open(mp, "w", encoding="utf-8") as f:
+            json.dump(meta, f)
+    stats[g] = st
+    print(f"{g}: " + ", ".join(f"{k} {v}" for k, v in st.items()))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", required=True, help="cartella data/ copiata dal sito")
+    ap.add_argument("--games", default=",".join(GAMES_ORDER))
+    ap.add_argument("--budget", type=int, default=15 * 60, help="secondi massimi in tutto")
+    a = ap.parse_args()
+    token = os.environ.get("CARDTRADER_TOKEN", "").strip()
+    if not token:
+        sys.exit("Manca il token CARDTRADER_TOKEN")
+    deadline, stats = time.time() + a.budget, {}
+    for g in [x for x in a.games.split(",") if x]:
+        try:
+            refresh_game(g, a.data, token, deadline, stats)
+        except Exception as e:   # un gioco che non va non ferma gli altri: restano i suoi dati della sera
+            print(f"::warning::{g}: ricontrollo non riuscito ({type(e).__name__}: {e})")
+    summ = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summ:
+        with open(summ, "a", encoding="utf-8") as f:
+            f.write("## Ricontrollo offerte CardTrader\n\n| Gioco | Controllate | Affari prima | Sparite | Nuove | Affari dopo | Errori |\n|---|---|---|---|---|---|---|\n")
+            for g, s in stats.items():
+                f.write(f"| {build.GAMES[g]['name']} | {s['controllate']} | {s['affari prima']} | {s['sparite']} | {s['nuove']} | {s['affari dopo']} | {s['errori']} |\n")
+    if not stats:
+        sys.exit("Nessun gioco ricontrollato: non pubblico.")
+
+
+if __name__ == "__main__":
+    main()
