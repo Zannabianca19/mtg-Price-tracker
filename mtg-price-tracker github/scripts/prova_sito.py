@@ -57,6 +57,7 @@ with sync_playwright() as p:
         elif scroll == "brief":
             pg.evaluate("[...document.querySelectorAll('#mkList [data-follow]')].slice(0,5).forEach(b=>b.click())")
             pg.wait_for_timeout(4500)
+            print("BRIEF", pg.evaluate("JSON.stringify({hid:document.querySelector('#brief').hidden,count:document.querySelector('#count').textContent,fol:document.querySelectorAll('#mkList [data-follow]').length,txt:document.querySelector('#brief').innerText.slice(0,300),ls:(localStorage.getItem('pc-brief')||'').slice(0,200)})"))
             pg.evaluate("(document.querySelector('#brief:not([hidden])')||document.querySelector('#mine')).scrollIntoView({block:'start'});scrollBy(0,-70)")
             pg.wait_for_timeout(800)
         elif scroll == "list":
