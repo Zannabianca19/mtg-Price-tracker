@@ -34,7 +34,7 @@ with sync_playwright() as p:
     shots = []
     import os
     SHOTS = [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None), ("carta-computer", {"width": 1280, "height": 900}, "card"), ("carta-telefono", {"width": 390, "height": 844}, "card"), ("carta-vendi", {"width": 390, "height": 844}, "sell"), ("mercato", {"width": 1280, "height": 900}, "#mercato"), ("mercato-telefono", {"width": 390, "height": 844}, "#mercato"),
-             ("notizie", {"width": 1280, "height": 900}, "#news"), ("notizie-telefono", {"width": 390, "height": 844}, "#news"), ("mazzo", {"width": 1280, "height": 900}, "deck"), ("mazzo-telefono", {"width": 390, "height": 844}, "deck"), ("lista", {"width": 1280, "height": 900}, "list"), ("lista-telefono", {"width": 390, "height": 844}, "list")]
+             ("notizie", {"width": 1280, "height": 900}, "#news"), ("notizie-telefono", {"width": 390, "height": 844}, "#news"), ("mazzo", {"width": 1280, "height": 900}, "deck"), ("mazzo-telefono", {"width": 390, "height": 844}, "deck"), ("lista", {"width": 1280, "height": 900}, "list"), ("novita-telefono", {"width": 390, "height": 844}, "brief"), ("lista-telefono", {"width": 390, "height": 844}, "list")]
     only = os.environ.get("FOTO", "")
     if only:
         SHOTS = [x for x in SHOTS if x[0] in only.split(",")]
@@ -53,6 +53,12 @@ with sync_playwright() as p:
             pg.wait_for_timeout(4000)
             pg.wait_for_timeout(1500)
             pg.evaluate("document.querySelector('#dkOut').scrollIntoView({block:'start'});scrollBy(0,-120)")
+            pg.wait_for_timeout(800)
+        elif scroll == "brief":
+            pg.evaluate("[...document.querySelectorAll('#mkList [data-follow]')].slice(0,5).forEach(b=>b.click())")
+            pg.wait_for_timeout(4500)
+            print("BRIEF", pg.evaluate("JSON.stringify({hid:document.querySelector('#brief').hidden,count:document.querySelector('#count').textContent,fol:document.querySelectorAll('#mkList [data-follow]').length,txt:document.querySelector('#brief').innerText.slice(0,300),ls:(localStorage.getItem('pc-brief')||'').slice(0,200)})"))
+            pg.evaluate("(document.querySelector('#brief:not([hidden])')||document.querySelector('#mine')).scrollIntoView({block:'start'});scrollBy(0,-70)")
             pg.wait_for_timeout(800)
         elif scroll == "list":
             pg.evaluate("[...document.querySelectorAll('#mkList [data-follow]')].slice(0,4).forEach(b=>b.click())")
