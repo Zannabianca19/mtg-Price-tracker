@@ -37,8 +37,9 @@
   --gold:var(--blue);--band:var(--mat);--bandInk:var(--matInk)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* le voci dei menu a tendina (gioco, lingua, ordina...) leggibili anche in tema scuro */
-select option,select optgroup{background:#ffffff !important;color:#1a1c20 !important}
-select option:checked{background:#dde3ec !important}
+select option,select optgroup{background:#ffffff !important;color:#1a1c20 !important}select option:checked{background:#dde3ec !important}
+:root[data-theme=dark] select option,:root[data-theme=dark] select optgroup{background:#1b1f25 !important;color:#e8eaee !important}:root[data-theme=dark] select option:checked{background:#2f3743 !important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) select option,:root:not([data-theme=light]) select optgroup{background:#1b1f25 !important;color:#e8eaee !important}:root:not([data-theme=light]) select option:checked{background:#2f3743 !important}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
