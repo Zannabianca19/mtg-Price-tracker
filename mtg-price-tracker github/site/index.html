@@ -1560,7 +1560,7 @@ async function openCmp(id,f){const r=MK&&MK.byId&&MK.byId.get(id);if(!r)return f
   /* giudizio: risparmio e stabilità del riferimento negli ultimi 30 giorni */
   let stab=null;
   try{if(SRV){const sh=shKey(r[0]);const d=sh?await shard(sh):{};const v=d[r[0]];if(v){const arr=decS(v[f?'f':'e'],SRV.days.length),ser=SRV.days.map((day,i)=>[day,arr[i]==null?null:arr[i]/100]).filter(e=>e[1]!=null).slice(-30);
-    $('#cmpG').innerHTML=ser.length>1?bigChart(ser):'';const ys=ser.map(e=>e[1]);if(ys.length>=5)stab=Math.max(...ys)/Math.min(...ys)}else $('#cmpG').innerHTML=''}else $('#cmpG').innerHTML=''}catch{$('#cmpG').innerHTML=''}
+    $('#cmpG').innerHTML=ser.length>1?bigChart(ser):'';const ys=ser.map(e=>e[1]);if(ys.length>=25)stab=Math.max(...ys)/Math.min(...ys);if(tr_&&med&&Math.max(tr_,med)/Math.min(tr_,med)>1.15)stab=9}else $('#cmpG').innerHTML=''}else $('#cmpG').innerHTML=''}catch{$('#cmpG').innerHTML=''}
   const V=$('#cmpV');let cls='',msg='';
   const typ=Math.max(tr_||0,med||0);
   if(ct&&typ&&ct>=typ*1.15&&ct-typ>=200&&ct<=typ*2&&nx>=3&&lo0&&lo0>=typ*.75){cls='cm';msg=tr('Qui conviene Cardmarket')+': '+tr('le vendite stanno intorno a')+' '+eur(typ/100)+', '+tr('su CardTrader la copia EX+ più economica è')+' '+eur(ct/100)+'.'}
