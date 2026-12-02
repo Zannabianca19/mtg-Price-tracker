@@ -8,7 +8,7 @@ on:
         description: "mtg, pk, yg, op, lo oppure rb"
         default: "yg"
       script:
-        description: "prova_sito oppure velocita"
+        description: "prova_sito, velocita oppure prova_lingua"
         default: "prova_sito"
       foto:
         description: "solo queste foto (nomi separati da virgola), vuoto = tutte"
