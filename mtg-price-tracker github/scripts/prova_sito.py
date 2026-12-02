@@ -32,7 +32,7 @@ with sync_playwright() as p:
     # foto: telefono (in alto e all'elenco) e computer, stampate nel registro per poterle guardare senza scaricare nulla
     import base64
     shots = []
-    for name, vp, scroll in [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None), ("carta-computer", {"width": 1280, "height": 900}, "card"), ("carta-telefono", {"width": 390, "height": 844}, "card")]:
+    for name, vp, scroll in [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None), ("carta-computer", {"width": 1280, "height": 900}, "card"), ("carta-telefono", {"width": 390, "height": 844}, "card"), ("mercato", {"width": 1280, "height": 900}, "#mercato"), ("mercato-telefono", {"width": 390, "height": 844}, "#mercato")]:
         ctx = b.new_context(viewport=vp, device_scale_factor=1, color_scheme="dark" if "scuro" in name else "light")
         ctx.add_init_script("try{localStorage.setItem('pc-masc-off','1')}catch(e){}")
         pg = ctx.new_page()
