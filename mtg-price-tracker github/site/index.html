@@ -631,6 +631,7 @@ tr.det td{background:var(--soft);text-align:left;white-space:normal;padding:12px
 @font-face{font-family:"TCGFork Brand";src:url(fonts/brand-bold.woff2) format("woff2");font-weight:700;font-display:swap}
 .brand,.fbrand,#appIntro .word{font-family:"TCGFork Brand","Segoe UI",system-ui,sans-serif!important;font-weight:700!important;font-stretch:normal!important;letter-spacing:0!important}
 .brand .bf,#appIntro .word b{color:#f8cf45}
+@media(min-width:601px){#mine .sheet table tr>*:last-child{position:sticky;right:0;width:58px;min-width:58px;background:var(--card);z-index:1}#mine .sheet table tr>*:nth-last-child(2){position:sticky;right:58px;background:var(--card);z-index:1;box-shadow:-10px 0 12px -10px #0006}}
 </style>
 <script>{let q=0;const lab=()=>{q=0;for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table').rows[0].cells[i]?.textContent||'';if(c.dataset.l!==t)c.dataset.l=t}};
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>setTimeout(lab,0))}).observe(document,{childList:true,subtree:true,characterData:true})}</script>
