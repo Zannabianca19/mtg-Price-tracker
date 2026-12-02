@@ -15,7 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f3046'/%3E%3Crect x='16' y='9' width='32' height='46' rx='4' fill='none' stroke='%23f7d046' stroke-width='4'/%3E%3Cpath d='M23.2 39.8L28.8 31.4L33 34.8L39.4 24.2M40.8 29.6L39.4 24.2L34 25.6' fill='none' stroke='%23f7d046' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "TCG Trend", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "description": "Free price tracker for Magic: The Gathering, Pokémon, Yu-Gi-Oh!, One Piece, Lorcana, Riftbound, Flesh and Blood and Digimon cards, with Cardmarket and CardTrader prices: daily changes in euros, foil and full art versions, deals in Excellent condition, deck costs, alerts. 5 languages.", "inLanguage": ["en", "it", "fr", "es", "de"]}</script>
 <script>try{var t=localStorage.getItem("pc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="manifest" href="manifest.webmanifest?v=6">
+<link rel="manifest" href="manifest.webmanifest?v=7">
 <meta name="theme-color" content="#0f3046">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -36,6 +36,8 @@
   --up:light-dark(#00733e,#3cc47c);--down:light-dark(#c8202a,#ff6b6b);--mat:#0f3046;--matInk:#e6eef4;--matMute:#9fb6c7;--tag:#f7d046;
   --gold:var(--blue);--band:var(--mat);--bandInk:var(--matInk)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* le voci dei menu a tendina (gioco, lingua, ordina...) leggibili anche in tema scuro */
+select option{background:var(--card);color:var(--ink)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
@@ -632,7 +634,7 @@ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>setTimeout(lab,0))})
   #appIntro.skip{animation-delay:0s;animation-duration:.25s}
 }
 #appIntro::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 50%,#1a4b70 0%,transparent 70%);opacity:0;animation:fadeIn .8s ease .1s forwards}
-#appIntro svg{position:absolute;left:50%;top:50%;width:220px;height:220px;translate:-50% -50%;overflow:visible}
+#appIntro svg{position:absolute;left:50%;top:50%;width:282px;height:282px;translate:-50% -50%;overflow:visible}
 #appIntro .halo{fill:#ffe9a0;opacity:.034}
 #appIntro .halos{opacity:0;animation:fadeIn .6s ease .2s forwards}
 #appIntro .card{fill:#123a57;stroke:#f8cf45;stroke-width:15;stroke-linejoin:round}
@@ -642,7 +644,7 @@ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>setTimeout(lab,0))})
 #appIntro .line,#appIntro .head{fill:none;stroke:#f8cf45;stroke-width:22;stroke-linecap:round;stroke-linejoin:round}
 #appIntro .sp{fill:#fff1b8;transform-box:fill-box;transform-origin:center;animation:twinkle .6s ease .45s}
 #appIntro .sp2{fill:#7fe6ff;animation-delay:.6s}
-#appIntro .word{position:absolute;left:0;right:0;top:calc(50% + 92px);text-align:center;font:800 30px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;color:#fff;opacity:0;translate:0 10px;animation:up .45s ease .5s forwards}
+#appIntro .word{position:absolute;left:0;right:0;top:calc(50% + 116px);text-align:center;font:800 30px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;color:#fff;opacity:0;translate:0 10px;animation:up .45s ease .5s forwards}
 #appIntro .word b{color:#f8cf45;font-weight:800}
 @keyframes fadeIn{to{opacity:1}}
 @keyframes flash{0%{opacity:0;transform:translateX(-170px)}35%{opacity:.35}100%{opacity:0;transform:translateX(170px)}}
