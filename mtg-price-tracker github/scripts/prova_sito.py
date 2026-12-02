@@ -33,14 +33,14 @@ with sync_playwright() as p:
     import base64
     shots = []
     import os
-    SHOTS = [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None), ("carta-computer", {"width": 1280, "height": 900}, "card"), ("carta-telefono", {"width": 390, "height": 844}, "card"), ("carta-vendi", {"width": 390, "height": 844}, "sell"), ("mercato", {"width": 1280, "height": 900}, "#mercato"), ("mercato-telefono", {"width": 390, "height": 844}, "#mercato"),
+    SHOTS = [("telefono-alto", {"width": 390, "height": 844}, None), ("holo-telefono", {"width": 390, "height": 844}, None), ("holo-computer", {"width": 1280, "height": 860}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None), ("carta-computer", {"width": 1280, "height": 900}, "card"), ("carta-telefono", {"width": 390, "height": 844}, "card"), ("carta-vendi", {"width": 390, "height": 844}, "sell"), ("mercato", {"width": 1280, "height": 900}, "#mercato"), ("mercato-telefono", {"width": 390, "height": 844}, "#mercato"),
              ("notizie", {"width": 1280, "height": 900}, "#news"), ("notizie-telefono", {"width": 390, "height": 844}, "#news"), ("mazzo", {"width": 1280, "height": 900}, "deck"), ("mazzo-telefono", {"width": 390, "height": 844}, "deck"), ("lista", {"width": 1280, "height": 900}, "list"), ("novita-telefono", {"width": 390, "height": 844}, "brief"), ("lista-telefono", {"width": 390, "height": 844}, "list")]
     only = os.environ.get("FOTO", "")
     if only:
         SHOTS = [x for x in SHOTS if x[0] in only.split(",")]
     for name, vp, scroll in SHOTS:
         ctx = b.new_context(viewport=vp, device_scale_factor=1, color_scheme="dark" if "scuro" in name else "light")
-        ctx.add_init_script("try{localStorage.setItem('pc-masc-off','1')}catch(e){}")
+        ctx.add_init_script("try{if(!%s)localStorage.setItem('pc-masc-off','1')}catch(e){}" % ("true" if "holo" in name else "false"))
         pg = ctx.new_page()
         pg.goto(f"http://localhost:8765/index.html?g={games[0]}")
         try:
