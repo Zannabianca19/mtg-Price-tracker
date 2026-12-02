@@ -1830,7 +1830,7 @@ for(const r of MK.cards){MK.byId.set(r[0],r);const u=imgOf(r);if(u)MKIMG.set(r[0
 // le copie EX+ su CardTrader (o, senza queste, della media vendite a 7 giorni / mediana della media giornaliera).
 // Succede quando una sola vendita fuori scala trascina la tendenza (es. Jace WWK foil a 569 € con copie EX da 100 €).
 function inflated(r,foil){
-  if(!r||(GAME!=='mtg'&&foil))return false;   // dove la versione è la lingua, Cardmarket le mescola: non si confronta
+  if(!r||(!FOILG(GAME)&&foil))return false;   /* dove la versione è la lingua, Cardmarket le mescola: non si confronta */
   const tr=r[foil?10:6],lo=r[foil?35:34],ex=r[foil?26:22],nx=r[foil?31:30],a7=r[foil?18:14],m1=r[foil?37:36];
   if(tr>=10000&&!lo&&!ex&&!m1)return true;   /* da 100 € in su, senza nessuna copia in vendita né storico: una vendita sola (es. Traveling Chocobo foil a 50.000 €) */
   if(!(tr>=200&&lo&&tr>=lo*1.6))return false;
