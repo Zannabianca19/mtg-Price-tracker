@@ -32,7 +32,7 @@ with sync_playwright() as p:
     # foto: telefono (in alto e all'elenco) e computer, stampate nel registro per poterle guardare senza scaricare nulla
     import base64
     shots = []
-    for name, vp, scroll in [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None)]:
+    for name, vp, scroll in [("telefono-alto", {"width": 390, "height": 844}, None), ("telefono-scuro", {"width": 390, "height": 844}, "#mk"), ("grafico", {"width": 1100, "height": 760}, "chart"), ("computer", {"width": 1280, "height": 860}, None), ("carta-computer", {"width": 1280, "height": 900}, "card"), ("carta-telefono", {"width": 390, "height": 844}, "card")]:
         ctx = b.new_context(viewport=vp, device_scale_factor=1, color_scheme="dark" if "scuro" in name else "light")
         ctx.add_init_script("try{localStorage.setItem('pc-masc-off','1')}catch(e){}")
         pg = ctx.new_page()
@@ -42,7 +42,10 @@ with sync_playwright() as p:
         except Exception:
             pass
         pg.wait_for_timeout(2500)
-        if scroll == "chart":
+        if scroll == "card":
+            pg.evaluate("document.querySelector('#mkList td.name a[data-pv]').click()")
+            pg.wait_for_timeout(3000)
+        elif scroll == "chart":
             pg.evaluate("document.querySelector('#mkList .spb').click()")
             pg.wait_for_timeout(2500)
             pg.evaluate("document.querySelector('#mkList svg.big').scrollIntoView({block:'center'})")
