@@ -35,6 +35,8 @@ jobs:
   # e il sito avvisa che il listino è quello di ieri). Così niente «giorni finti» con i prezzi di ieri.
   decidi:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     outputs:
       go: ${{ steps.d.outputs.go }}
     steps:
@@ -42,7 +44,19 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           today=$(TZ=Europe/Rome date +%F); hour=$(TZ=Europe/Rome date +%H)
-          upd=$(curl -sf "https://zannabianca19.github.io/mtg-Price-tracker/data/mtg/meta.json?x=$RANDOM" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated',''))" || echo "")
+          # 1) c'è già stato oggi un aggiornamento dei prezzi riuscito o ancora in corso? (non dipende dal sito pubblicato)
+          oggi_utc=$(date -u +%F)
+          fatti=$(gh api "repos/${{ github.repository }}/actions/workflows/archivio.yml/runs?created=%3E%3D${oggi_utc}&per_page=50" \
+                    -q "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.event != \"push\") | select(.display_title == \"Aggiornamento prezzi\") | select(.conclusion == \"success\" or .status == \"in_progress\" or .status == \"queued\")] | length" 2>/dev/null || echo "")
+          echo "Aggiornamenti dei prezzi di oggi riusciti o in corso: ${fatti:-?}"
+          if [ -n "$fatti" ] && [ "$fatti" -gt 0 ]; then echo "Prezzi di oggi già aggiornati (o in aggiornamento): niente da fare."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # 2) controllo sul sito pubblicato, con 3 tentativi (un intoppo di rete non deve far rifare tutto il giro)
+          upd=""
+          for t in 1 2 3; do
+            upd=$(curl -sf --max-time 30 "https://zannabianca19.github.io/mtg-Price-tracker/data/mtg/meta.json?x=$RANDOM" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated',''))" 2>/dev/null || echo "")
+            [ -n "$upd" ] && break; sleep 20
+          done
+          echo "Data dei prezzi sul sito: ${upd:-non letta}"
           if [ "$upd" = "$today" ]; then echo "Prezzi di oggi già aggiornati: niente da fare."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           pg=$(curl -sf "https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_1.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('createdAt','')[:10])" || echo "")
           echo "Listino Cardmarket del $pg, oggi è $today, ore $hour."
