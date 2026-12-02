@@ -94,7 +94,10 @@ jobs:
           # programmato, o avviando a mano il workflow (anche dopo una modifica al builder).
           A="mtg-price-tracker github/scripts/annunci.py"
           # annunci ufficiali di ban (Duel Commander, Wizards): se le fonti non rispondono si tiene il file di prima
-          annunci() { python "$A" --prev "$PREV" --out _site/data/mtg/official.json --check "$CHECK_FILE" || curl -sf "$PREV/mtg/official.json" -o _site/data/mtg/official.json || true; }
+          N="mtg-price-tracker github/scripts/notizie.py"
+          # gli altri giochi: ban e restrizioni dai siti ufficiali; se una fonte non risponde si tiene il file di prima
+          annunci() { python "$A" --prev "$PREV" --out _site/data/mtg/official.json --check "$CHECK_FILE" || curl -sf "$PREV/mtg/official.json" -o _site/data/mtg/official.json || true
+            for g in pk yg op dg lo rb; do mkdir -p _site/data/$g; python "$N" --game $g --prev "$PREV" --out _site/data/$g/official.json || curl -sf "$PREV/$g/official.json" -o _site/data/$g/official.json || true; done; }
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.solo_dati }}" = "true" ]; then
             # un gioco appena aggiunto non ha ancora dati da ripubblicare: la prima volta si costruiscono
             for g in mtg op pk yg lo rb fb dg; do python "$B" --game $g --copy --out _site/data --prev "$PREV" || python "$B" --game $g --out _site/data --prev "$PREV" || echo "$g: dati non ripubblicati" >> "$CHECK_FILE"; done

@@ -35,6 +35,10 @@ jobs:
           set +e
           python "mtg-price-tracker github/scripts/annunci.py" --prev "https://zannabianca19.github.io/mtg-Price-tracker/data" --changed
           r=$?
+          # anche gli altri giochi (Pokémon, Yu-Gi-Oh!, One Piece, Digimon, Lorcana, Riftbound)
+          python "mtg-price-tracker github/scripts/notizie.py" --prev "https://zannabianca19.github.io/mtg-Price-tracker/data" --changed
+          r2=$?
+          if [ $r2 -eq 10 ]; then r=10; fi
           set -e
           if [ $r -eq 10 ]; then
             echo "Annuncio nuovo: ripubblico il sito"
