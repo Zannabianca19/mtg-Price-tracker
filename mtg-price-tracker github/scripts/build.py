@@ -467,8 +467,12 @@ def read_generic(token, guide):
             fk = GAME.get("foilkey")
             if fk:     # normale e foil (Lorcana, Riftbound)
                 fv = GAME.get("foilvals")
-                x, xn, xm = ct_ex(lst, langkey, l1, foil=False, exclude=excl, foilkey=fk, foilvals=fv)
-                y, yn, ym = ct_ex(lst, langkey, l2, foil=True, exclude=excl, foilkey=fk, foilvals=fv)
+                if fv and "foil" in ver.lower():   # carta che esiste solo foil (Cold Foil...): una sola versione
+                    x, xn, xm = ct_ex(lst, langkey, l1, exclude=excl)
+                    y, yn, ym = None, 0, None
+                else:
+                    x, xn, xm = ct_ex(lst, langkey, l1, foil=False, exclude=excl, foilkey=fk, foilvals=fv)
+                    y, yn, ym = ct_ex(lst, langkey, l2, foil=True, exclude=excl, foilkey=fk, foilvals=fv)
             else:      # due lingue, stesso prezzo Cardmarket per entrambe
                 x, xn, xm = ct_ex(lst, langkey, l1, exclude=excl)
                 y, yn, ym = ct_ex(lst, langkey, l2, exclude=excl)

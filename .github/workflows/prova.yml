@@ -25,9 +25,9 @@ jobs:
         run: |
           mkdir -p _s && cp -r "mtg-price-tracker github/site/." _s/
           B=https://zannabianca19.github.io/mtg-Price-tracker/data
-          for g in mtg pk yg op lo rb; do mkdir -p _s/data/$g; for f in meta market names news official reprints legal; do curl -sf "$B/$g/$f.json" -o "_s/data/$g/$f.json" || true; done; done
+          for g in mtg pk yg op lo rb fb dg; do mkdir -p _s/data/$g; for f in meta market names news official reprints legal; do curl -sf "$B/$g/$f.json" -o "_s/data/$g/$f.json" || true; done; done
           # giochi non ancora pubblicati: si costruiscono i dati di oggi qui
-          case "${{ inputs.gioco }}" in lo|rb) [ -s _s/data/${{ inputs.gioco }}/market.json ] || CARDTRADER_TOKEN="${{ secrets.CARDTRADER_TOKEN }}" python "mtg-price-tracker github/scripts/build.py" --game ${{ inputs.gioco }} --out _s/data;; esac
+          case "${{ inputs.gioco }}" in fb|dg) [ -s _s/data/${{ inputs.gioco }}/market.json ] || CARDTRADER_TOKEN="${{ secrets.CARDTRADER_TOKEN }}" python "mtg-price-tracker github/scripts/build.py" --game ${{ inputs.gioco }} --out _s/data;; esac
           cd _s && (python3 "$GITHUB_WORKSPACE/mtg-price-tracker github/scripts/serve_prova.py" >/tmp/srv.txt 2>&1 &) && sleep 2
           pip install -q playwright
           FOTO="${{ inputs.foto }}" python "$GITHUB_WORKSPACE/mtg-price-tracker github/scripts/${{ inputs.script }}.py" ${{ inputs.gioco }}
