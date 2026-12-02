@@ -1475,7 +1475,7 @@ async function renderStatus(){const g=GAME,m=await srvMeta(g).catch(()=>null);if
   const b=m.built?new Date(m.built):null,st=$('#hStat');
   if(b&&!isNaN(b)){const h=(Date.now()-b)/36e5,hm=b.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}),
       day=b.toDateString()===new Date().toDateString()?tr('oggi'):b.toDateString()===new Date(Date.now()-864e5).toDateString()?tr('ieri'):fmtDate(b.toISOString().slice(0,10));
-    st.classList.toggle('old',h>30);$('#hStatT').textContent=tr('Dati aggiornati')+' '+day+' '+tr('alle')+' '+hm+(h>30?' · '+tr('il prossimo aggiornamento è in ritardo'):' · '+tr('si aggiornano ogni giorno'));st.hidden=false;
+    st.classList.toggle('old',h>30);$('#hStatT').textContent=tr('Dati aggiornati')+' '+day+' '+tr('alle')+' '+hm+(h>30?' · '+tr('il prossimo aggiornamento è in ritardo'):' · '+tr('si aggiornano ogni giorno'));st.hidden=false;if(!/listino/.test($('#heroDate').textContent)&&!/price guide/.test($('#heroDate').textContent))$('#heroDate').hidden=true;
     $('#fUpd').textContent=tr('Ultimo aggiornamento dei dati')+': '+day+' '+tr('alle')+' '+hm+'.'}
   const n=[[m.marketRows,'carte con il prezzo'],[m.ctCount,'prezzi EX+ da CardTrader'],[m.days&&m.days.length,'giorni di storico']].filter(x=>x[0]);
   const N=$('#hNums');N.innerHTML=n.map(([v,l])=>'<li><b data-n="'+(+v)+'">'+Number(v).toLocaleString(LOC())+'</b><span>'+esc(tr(l))+'</span></li>').join('');N.hidden=!n.length;
