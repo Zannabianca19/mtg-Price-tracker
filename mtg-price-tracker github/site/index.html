@@ -20,7 +20,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TCG Trend">
-<link rel="apple-touch-icon" href="apple-touch-icon-v5.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v6.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -623,6 +623,8 @@ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>setTimeout(lab,0))})
 }
 #appIntro::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 50%,#1a4b70 0%,transparent 70%);opacity:0;animation:fadeIn .8s ease .1s forwards}
 #appIntro svg{position:absolute;left:50%;top:50%;width:220px;height:220px;translate:-50% -50%;overflow:visible}
+#appIntro .halo{fill:#ffe9a0;opacity:.034}
+#appIntro .halos{opacity:0;animation:fadeIn .6s ease .2s forwards}
 #appIntro .card{fill:#123a57;stroke:#f8cf45;stroke-width:15;stroke-linejoin:round}
 #appIntro .sheen{fill:#7fd3ff;opacity:.16}
 #appIntro .flash{fill:#fff;opacity:0;animation:flash .75s ease .15s forwards}
@@ -644,7 +646,7 @@ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>setTimeout(lab,0))})
 <body>
 <div id="appIntro" aria-hidden="true">
 <svg viewBox="0 0 512 512"><clipPath id="inClip"><rect x="146" y="86" width="220" height="340" rx="30"/></clipPath>
-<rect class="card" x="146" y="86" width="220" height="340" rx="34"/>
+<g class="halos"><rect class="halo" x="144" y="84" width="224" height="344" rx="32"/><rect class="halo" x="142" y="82" width="228" height="348" rx="34"/><rect class="halo" x="140" y="80" width="232" height="352" rx="36"/><rect class="halo" x="138" y="78" width="236" height="356" rx="38"/><rect class="halo" x="136" y="76" width="240" height="360" rx="40"/><rect class="halo" x="134" y="74" width="244" height="364" rx="42"/><rect class="halo" x="132" y="72" width="248" height="368" rx="44"/><rect class="halo" x="130" y="70" width="252" height="372" rx="46"/><rect class="halo" x="128" y="68" width="256" height="376" rx="48"/><rect class="halo" x="126" y="66" width="260" height="380" rx="50"/><rect class="halo" x="124" y="64" width="264" height="384" rx="52"/><rect class="halo" x="122" y="62" width="268" height="388" rx="54"/><rect class="halo" x="120" y="60" width="272" height="392" rx="56"/><rect class="halo" x="118" y="58" width="276" height="396" rx="58"/><rect class="halo" x="116" y="56" width="280" height="400" rx="60"/><rect class="halo" x="114" y="54" width="284" height="404" rx="62"/><rect class="halo" x="112" y="52" width="288" height="408" rx="64"/><rect class="halo" x="110" y="50" width="292" height="412" rx="66"/><rect class="halo" x="108" y="48" width="296" height="416" rx="68"/><rect class="halo" x="106" y="46" width="300" height="420" rx="70"/><rect class="halo" x="104" y="44" width="304" height="424" rx="72"/><rect class="halo" x="102" y="42" width="308" height="428" rx="74"/><rect class="halo" x="100" y="40" width="312" height="432" rx="76"/><rect class="halo" x="98" y="38" width="316" height="436" rx="78"/><rect class="halo" x="96" y="36" width="320" height="440" rx="80"/><rect class="halo" x="94" y="34" width="324" height="444" rx="82"/><rect class="halo" x="92" y="32" width="328" height="448" rx="84"/><rect class="halo" x="90" y="30" width="332" height="452" rx="86"/><rect class="halo" x="88" y="28" width="336" height="456" rx="88"/><rect class="halo" x="86" y="26" width="340" height="460" rx="90"/></g><rect class="card" x="146" y="86" width="220" height="340" rx="34"/>
 <g clip-path="url(#inClip)"><path class="sheen" d="M130 300 L310 90 L345 90 L130 340Z"/><path class="sheen" d="M180 440 L370 230 L370 260 L205 440Z"/><path class="flash" d="M150 330 L330 80 L380 80 L180 380Z"/></g>
 <g class="arrow"><path class="line" d="M193 312 L233 252 L263 276 L309 200"/><path class="head" d="M319 239 L309 200 L270 210"/></g>
 <path class="sp" d="M398 84 l8 22 22 8 -22 8 -8 22 -8 -22 -22 -8 22 -8z"/>
