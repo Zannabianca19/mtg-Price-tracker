@@ -979,6 +979,11 @@ def build_archive(a, today, old_days, hist, old_weeks, wk, cur, info):
                     if b is None or b < MIN_CENTS or b == last:
                         continue
                     pct = (last - b) / b * 100
+                    # salto di almeno il 40% lontano dalle vendite vere degli ultimi 7 giorni (carta poco venduta, tendenza ferma
+                    # per giorni e poi aggiornata): non va in classifica (es. Dragon Whelp 30A da 280 € a 86 € con vendite a 300 €)
+                    med = median_last(ser["g" if fin == "f" else "d"])
+                    if abs(pct) >= 40 and med and not (med * .5 <= last <= med * 2 and med * .5 <= b <= med * 2):
+                        continue
                     movers[f"{w}_{fin}_{'up' if pct > 0 else 'down'}"].append((pct, cid, last, b))
 
     for cid in set(wk) - ids:   # carte sparite dai prezzi di oggi: lo storico settimanale resta
