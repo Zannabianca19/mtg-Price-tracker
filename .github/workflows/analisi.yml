@@ -13,4 +13,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - run: python "mtg-price-tracker github/scripts/${{ inputs.script }}.py"
+      - env:
+          CARDTRADER_TOKEN: ${{ secrets.CARDTRADER_TOKEN }}
+        run: python "mtg-price-tracker github/scripts/${{ inputs.script }}.py"
