@@ -1,4 +1,4 @@
-"""Bot Telegram di TCG Trend: avvisa quando una carta della lista scende sotto il prezzo obiettivo.
+"""Bot Telegram di TCGFork: avvisa quando una carta della lista scende sotto il prezzo obiettivo.
 
 Come funziona:
   1. sul sito, «Avvisi su Telegram» copia un messaggio «/lista ...» con le carte che hanno un prezzo obiettivo;
@@ -179,7 +179,7 @@ def eur(v):
 
 # ---------- messaggi ----------
 def welcome(site):
-    return ("Ciao! Sono il bot di <b>TCG Trend</b>. Ti scrivo quando una carta della tua lista scende sotto il "
+    return ("Ciao! Sono il bot di <b>TCGFork</b>. Ti scrivo quando una carta della tua lista scende sotto il "
             "prezzo obiettivo che hai scelto.\n\n"
             "<b>Come iniziare</b>\n"
             f"1. Apri {html.escape(site)} e vai in «La tua lista».\n"

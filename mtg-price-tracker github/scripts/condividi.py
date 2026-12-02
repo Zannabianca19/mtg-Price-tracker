@@ -19,7 +19,7 @@ def page(title, desc, image, target, canon):
 <title>{e(title)}</title><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{e(desc)}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="TCG Trend">
+<meta property="og:type" content="website"><meta property="og:site_name" content="TCGFork">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{e(image)}"><meta property="og:url" content="{e(canon)}">
 <meta name="twitter:card" content="summary_large_image">
@@ -40,7 +40,7 @@ def main():
     for g, name in GAMES.items():
         os.makedirs(os.path.join(root, "g"), exist_ok=True)
         with open(os.path.join(root, "g", g + ".html"), "w", encoding="utf-8") as f:
-            f.write(page(f"What every {name} card is worth today · TCG Trend",
+            f.write(page(f"What every {name} card is worth today · TCGFork",
                          f"Daily {name} card prices from Cardmarket and CardTrader: trends, deals in Excellent condition, "
                          "your collection's value and price alerts. Free, no account.",
                          f"{SITE}img/og/{g}.jpg", f"../?g={g}", f"{SITE}g/{g}.html"))
@@ -66,7 +66,7 @@ def main():
             ch = f" ({(price - b7) / b7 * 100:+.1f}% in 7 days)" if b7 else ""
             ex = r[26] if foil else r[22]
             desc = (f"{r[1]} ({r[2]}) · Cardmarket trend {eur(price)}{ch}"
-                    + (f" · EX+ on CardTrader from {eur(ex)}" if ex else "") + " · TCG Trend, daily card prices")
+                    + (f" · EX+ on CardTrader from {eur(ex)}" if ex else "") + " · TCGFork, daily card prices")
             target = f"../../?g={g}#carta={cid}" + ("|f" if foil else "")
             with open(os.path.join(root, "c", g, cid + ".html"), "w", encoding="utf-8") as f:
                 f.write(page(f"{r[1]} · {eur(price)} on Cardmarket", desc, img, target, f"{SITE}c/{g}/{cid}.html"))
