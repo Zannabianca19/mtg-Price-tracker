@@ -486,6 +486,26 @@ footer.site .legal+.legal{border:0;padding-top:0}
 /* costo del mazzo: un pannello unico con la lista e i comandi */
 #deck textarea{border-radius:14px;border:1px solid var(--line);background:var(--card);padding:14px 16px;font-size:15px;line-height:1.5;box-shadow:inset 0 1px 2px #0000000a;min-height:180px}
 #deck textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
+.coll{position:relative;overflow:hidden;isolation:isolate;margin:10px 0 18px;padding:22px 24px 18px;border-radius:22px;color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--tag,#f8cf45) 22%,transparent) 0%,transparent 55%),linear-gradient(135deg,var(--mat,#0f3046),color-mix(in srgb,var(--mat,#0f3046) 70%,#000));box-shadow:0 18px 40px -22px rgba(0,0,0,.55)}
+.coll::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--tex);opacity:.6;pointer-events:none}
+.coll .ct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px 28px;align-items:center}
+.coll .lab{margin:0;font-size:14px;color:rgba(255,255,255,.72)}
+.coll .big{margin:2px 0 8px;font-size:clamp(34px,6vw,52px);font-weight:800;font-stretch:85%;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.coll .chg{display:flex;flex-wrap:wrap;gap:6px}
+.coll .chg span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);font-size:13px;font-weight:700;white-space:nowrap}
+.coll .chg i{font-style:normal;font-weight:500;color:rgba(255,255,255,.7);margin-right:5px}
+.coll .chg .up{color:#7ef0a8}.coll .chg .down{color:#ff9a9a}
+.coll .gm{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.coll .gm span{font-size:12.5px;padding:3px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.85)}
+.coll .gm b{color:#fff}
+.coll svg.cs{width:100%;height:120px;display:block;overflow:visible}
+.coll .top{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:5px;font-size:13.5px}
+.coll .top li{display:flex;justify-content:space-between;gap:12px;color:rgba(255,255,255,.85)}
+.coll .top li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coll .top b{font-variant-numeric:tabular-nums;color:#fff}
+.coll .nt{margin:12px 0 0;font-size:12.5px;color:rgba(255,255,255,.6)}
+@media(max-width:700px){.coll{padding:18px 16px 14px}.coll .ct{grid-template-columns:1fr}}
 #deck .sum,#mine .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0 16px}
 #deck .sum>div,#mine .sum>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 #deck .sum dd,#mine .sum dd{font-size:26px;font-weight:800;margin:0;line-height:1.15}
@@ -706,6 +726,7 @@ i.addEventListener('click',function(){i.classList.add('skip')});setTimeout(funct
 </section>
 <section id="mine" class="block">
   <div class="head"><h2>Your list <span class="msg" id="count"></span></h2></div>
+  <div id="coll" class="coll" hidden></div>
   <dl class="sum">
     <div><dt id="lTot">Value of what you see</dt><dd id="sTot">—</dd></div>
     <div><dt>Since the previous update</dt><dd id="sDelta">—</dd></div>
@@ -867,6 +888,7 @@ RECS.push(...[["EX o meglio (CardTrader)", "EX or better (CardTrader)", "EX ou m
 RECS.push(...[["Gioco", "Game", "Jeu", "Juego", "Spiel"]]);
 // titolo della testata per ogni gioco
 for(const n of['Magic','Pokémon','Yu-Gi-Oh!','One Piece','Lorcana','Riftbound'])RECS.push(['Quanto vale oggi ogni carta '+n+' su Cardmarket','What every '+n+' card is worth on Cardmarket today','Ce que vaut chaque carte '+n+' sur Cardmarket aujourd\'hui','Lo que vale hoy cada carta de '+n+' en Cardmarket','Was jede '+n+'-Karte heute auf Cardmarket wert ist']);
+RECS.push(...[["La tua collezione vale","Your collection is worth","Votre collection vaut","Tu colección vale","Deine Sammlung ist wert"],["Oggi","Today","Aujourd'hui","Hoy","Heute"],["7 giorni","7 days","7 jours","7 días","7 Tage"],["30 giorni","30 days","30 jours","30 días","30 Tage"],["Il grafico del valore compare dal secondo giorno registrato.","The value chart appears from the second recorded day.","Le graphique de la valeur apparaît à partir du deuxième jour enregistré.","El gráfico del valor aparece a partir del segundo día registrado.","Das Wertdiagramm erscheint ab dem zweiten erfassten Tag."],["Copie contate:","Copies counted:","Exemplaires comptés :","Copias contadas:","Gezählte Exemplare:"],["carte solo da seguire (0 copie), non contate:","cards only followed (0 copies), not counted:","cartes seulement suivies (0 exemplaire), non comptées :","cartas solo seguidas (0 copias), no contadas:","nur beobachtete Karten (0 Exemplare), nicht gezählt:"],["1 copia","1 copy","1 exemplaire","1 copia","1 Exemplar"]]);
 RECS.push(...[["Inglese", "English", "Anglais", "Inglés", "Englisch"], ["Giapponese", "Japanese", "Japonais", "Japonés", "Japanisch"], ["Italiano", "Italian", "Italien", "Italiano", "Italienisch"]]);
 RECS.push(...[["Quanto vale oggi ogni carta One Piece su Cardmarket", "What every One Piece card is worth on Cardmarket today", "Ce que vaut chaque carte One Piece sur Cardmarket aujourd'hui", "Cuánto vale hoy cada carta de One Piece en Cardmarket", "Was jede One-Piece-Karte heute auf Cardmarket wert ist"], ["Per One Piece le carte si aggiungono con «Segui» in «Tutte le carte». La ricerca delle edizioni e l'importazione dei mazzi per ora funzionano solo con Magic.", "For One Piece, add cards with «Follow» in «All cards». Finding printings and importing decks work only with Magic for now.", "Pour One Piece, ajoutez les cartes avec «Suivre» dans «Toutes les cartes». La recherche d'éditions et l'import de decks ne marchent pour l'instant qu'avec Magic.", "Para One Piece, añade las cartas con «Seguir» en «Todas las cartas». La búsqueda de ediciones y la importación de mazos por ahora solo funcionan con Magic.", "Für One Piece fügst du Karten mit «Folgen» in «Alle Karten» hinzu. Drucke suchen und Decks importieren geht vorerst nur mit Magic."], ["Quanto vale oggi ogni carta Magic su Cardmarket", "What every Magic card is worth on Cardmarket today", "Ce que vaut chaque carte Magic sur Cardmarket aujourd'hui", "Cuánto vale hoy cada carta de Magic en Cardmarket", "Was jede Magic-Karte heute auf Cardmarket wert ist"]]);
 RECS.push(...[["Nome o codice della carta, es. Roronoa Zoro o OP01-001", "Card name or code, e.g. Roronoa Zoro or OP01-001", "Nom ou code de la carte, ex. Roronoa Zoro ou OP01-001", "Nombre o código de la carta, p. ej. Roronoa Zoro u OP01-001", "Kartenname oder Code, z. B. Roronoa Zoro oder OP01-001"], ["Versione", "Version", "Version", "Versión", "Version"], ["Stampa", "Printing", "Impression", "Impresión", "Druck"], ["La versione normale", "The normal version", "La version normale", "La versión normal", "Die normale Version"], ["La versione più cara (es. Alternate Art)", "The most expensive version (e.g. Alternate Art)", "La version la plus chère (ex. Alternate Art)", "La versión más cara (p. ej. Alternate Art)", "Die teuerste Version (z. B. Alternate Art)"], ["Nome del gruppo, es. mazzo Zoro (facoltativo)", "Group name, e.g. Zoro deck (optional)", "Nom du groupe, ex. deck Zoro (facultatif)", "Nombre del grupo, p. ej. mazo Zoro (opcional)", "Gruppenname, z. B. Zoro-Deck (optional)"], ["Una carta per riga: il codice (OP01-001), il nome o tutti e due, con o senza quantità (4x o 4). Le righe che iniziano con # aprono un nuovo mazzo, come per Magic.", "One card per line: the code (OP01-001), the name, or both, with or without quantity (4x or 4). Lines starting with # start a new deck, as for Magic.", "Une carte par ligne : le code (OP01-001), le nom ou les deux, avec ou sans quantité (4x ou 4). Les lignes qui commencent par # ouvrent un nouveau deck, comme pour Magic.", "Una carta por línea: el código (OP01-001), el nombre o ambos, con o sin cantidad (4x o 4). Las líneas que empiezan por # abren un mazo nuevo, como en Magic.", "Eine Karte pro Zeile: der Code (OP01-001), der Name oder beides, mit oder ohne Anzahl (4x oder 4). Zeilen mit # beginnen ein neues Deck, wie bei Magic."], ["Elenco delle carte non disponibile.", "Card list not available.", "Liste des cartes indisponible.", "Lista de cartas no disponible.", "Kartenliste nicht verfügbar."], ["Nessuna carta trovata.", "No card found.", "Aucune carte trouvée.", "No se ha encontrado ninguna carta.", "Keine Karte gefunden."], [" è già nella lista.", " is already in the list.", " est déjà dans la liste.", " ya está en la lista.", " ist schon in der Liste."], [" aggiunta.", " added.", " ajoutée.", " añadida.", " hinzugefügt."], ["Non ho trovato carte nel testo.", "I found no cards in the text.", "Je n'ai trouvé aucune carte dans le texte.", "No he encontrado cartas en el texto.", "Ich habe im Text keine Karten gefunden."]]);
@@ -2268,7 +2290,7 @@ function days(s){
 function valChart(rows){
   const box=$('#valBox');box.hidden=!rows.length;if(!box.open||!rows.length)return;
   const all=new Set();const ser=[];
-  for(const r of rows){const h=r.c.h||{},ks=Object.keys(h).filter(k=>h[k]!=null).sort();if(!ks.length)continue;ks.forEach(k=>all.add(k));ser.push({h,ks,q:r.c.qty||1})}
+  for(const r of rows){const h=r.c.h||{},ks=Object.keys(h).filter(k=>h[k]!=null).sort();if(!ks.length)continue;ks.forEach(k=>all.add(k));ser.push({h,ks,q:r.c.qty??1})}
   const ds=[...all].sort().slice(-90);
   const v=ds.map(d=>{let t=0;for(const x of ser){let p=x.h[d];if(p==null){let b=null;for(const k of x.ks){if(k<=d)b=k;else break}p=x.h[b??x.ks[0]]}t+=p*x.q}return[d,Math.round(t*100)/100]});
   const last=v.length?v[v.length-1][1]:0;
@@ -2278,14 +2300,43 @@ function valChart(rows){
     '<p class="note">Il valore di oggi delle carte che vedi, con le copie che hai adesso, calcolato ai prezzi di ogni giorno. Se cambi gruppo o filtri, cambia anche il grafico.</p>';
 }
 $('#valBox').addEventListener('toggle',()=>{if($('#valBox').open)render()});
+/* ---- la collezione: il valore di tutte le carte che hai (copie > 0), di tutti i giochi, senza filtri ---- */
+function valSeries(rows){
+  const all=new Set(),ser=[];
+  for(const r of rows){const h=r.c.h||{},ks=Object.keys(h).filter(k=>h[k]!=null).sort();if(!ks.length)continue;ks.forEach(k=>all.add(k));ser.push({h,ks,q:r.c.qty??1})}
+  return[...all].sort().slice(-90).map(d=>{let t=0;for(const x of ser){let p=x.h[d];if(p==null){let b=null;for(const k of x.ks){if(k<=d)b=k;else break}p=x.h[b??x.ks[0]]}t+=p*x.q}return[d,Math.round(t*100)/100]});
+}
+function renderColl(all){
+  const box=$('#coll');const own=all.filter(r=>(r.c.qty??1)>0&&r.last!=null);
+  if(!own.length){box.hidden=true;return}box.hidden=false;
+  let tot=0;const byG=new Map();for(const r of own){const v=r.last*(r.c.qty??1);tot+=v;const g=gameOf(r.c);byG.set(g,(byG.get(g)||0)+v)}
+  const v=valSeries(own),last=tot;
+  const at=n=>{if(v.length<2)return null;const lim=new Date(Date.parse(v[v.length-1][0])-n*864e5).toISOString().slice(0,10);let b=null;for(const e of v)if(e[0]<=lim)b=e;return b&&b[0]<v[v.length-1][0]?v[v.length-1][1]-b[1]:null};
+  let d1=0,h1=false;for(const r of own)if(r.e1!=null){d1+=r.e1*(r.c.qty??1);h1=true}
+  const chip=(l,d)=>{if(d==null)return'';const base=last-d,pc=base>0?d/base*100:null;return'<span><i>'+esc(tr(l))+'</i><b class="'+(d>0.004?'up':d<-0.004?'down':'')+'">'+esc(eurTxt(d))+(pc!=null&&Math.abs(pc)>=0.05?' · '+esc(pctTxt(pc)):'')+'</b></span>'};
+  const gn=g=>g==='mtg'?'Magic':(GAMES.find(x=>x.id===g)||{}).name||g;
+  const gm=byG.size>1?'<div class="gm">'+[...byG].sort((a,b)=>b[1]-a[1]).map(([g,x])=>'<span>'+esc(gn(g))+' <b>'+esc(eur(x))+'</b></span>').join('')+'</div>':'';
+  const top=own.slice().sort((a,b)=>b.last*(b.c.qty??1)-a.last*(a.c.qty??1)).slice(0,3);
+  let cs='';const pts=v.filter(e=>e[1]!=null);
+  if(pts.length>=2){const W=300,H=110,ys=pts.map(e=>e[1]);let mn=Math.min(...ys),mx=Math.max(...ys);if(mx===mn){mx+=1;mn-=1}
+    const X=i=>i/(pts.length-1)*W,Y=y=>6+(1-(y-mn)/(mx-mn))*(H-12),line=pts.map((e,i)=>X(i).toFixed(1)+','+Y(e[1]).toFixed(1)).join(' ');
+    const col=pts[pts.length-1][1]>=pts[0][1]?'#7ef0a8':'#ff9a9a';
+    cs='<svg class="cs" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="csG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".35"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs><polygon points="0,'+H+' '+line+' '+W+','+H+'" fill="url(#csG)"/><polyline points="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'}
+  else cs='<p class="nt">'+esc(tr('Il grafico del valore compare dal secondo giorno registrato.'))+'</p>';
+  const nCopie=own.reduce((a,r)=>a+(r.c.qty??1),0),nZero=all.length-all.filter(r=>(r.c.qty??1)>0).length;
+  box.innerHTML='<div class="ct"><div><p class="lab">'+esc(tr('La tua collezione vale'))+'</p><p class="big">'+esc(eur(tot))+'</p><div class="chg">'+(h1?chip('Oggi',d1):'')+chip('7 giorni',at(7))+chip('30 giorni',at(30))+'</div>'+gm+'</div>'+
+    '<div>'+cs+'<ul class="top">'+top.map(r=>'<li><span>'+esc(r.c.name)+((r.c.qty??1)>1?' ×'+(r.c.qty??1):'')+'</span><b>'+esc(eur(r.last*(r.c.qty??1)))+'</b></li>').join('')+'</ul></div></div>'+
+    '<p class="nt">'+esc(tr('Copie contate:'))+' '+nCopie+(nZero?' · '+esc(tr('carte solo da seguire (0 copie), non contate:'))+' '+nZero:'')+'</p>';
+}
 function render(){
   document.querySelector('.sum').hidden=!D.cards.length;
   const all=D.cards.map((c,i)=>({c,i,...stats(c)}));
+  try{renderColl(all)}catch(e){console.warn(e)}
   const f=$('#qFilter').value.trim().toLowerCase(),g=$('#selGrp').value;
   const lo=parseFloat($('#pLo').value),hi=parseFloat($('#pHi').value);
   const rows=all.filter(r=>(!g||(g==='-'?!gs(r.c).length:g.startsWith('S:')?(D.sets?.[g.slice(2)]||[]).some(x=>gs(r.c).includes(x)):gs(r.c).includes(g)))&&(!f||(r.c.name+' '+r.c.setName+' '+r.c.set).toLowerCase().includes(f))&&(isNaN(lo)||(r.last!=null&&r.last>=lo))&&(isNaN(hi)||(r.last!=null&&r.last<=hi)));
   let tot=0,prev=0,up=0,down=0;
-  for(const r of rows){if(r.last==null)continue;const q=r.c.qty||1;tot+=r.last*q;prev+=(r.e1!=null?r.last-r.e1:r.last)*q;if(r.d1>0.05)up++;else if(r.d1<-0.05)down++}
+  for(const r of rows){if(r.last==null)continue;const q=r.c.qty??1;tot+=r.last*q;prev+=(r.e1!=null?r.last-r.e1:r.last)*q;if(r.d1>0.05)up++;else if(r.d1<-0.05)down++}
   $('#lTot').textContent=g||f||!isNaN(lo)||!isNaN(hi)?'Valore di quello che vedi':'Valore totale della lista';
   $('#sTot').textContent=eur(tot);
   const dt=tot-prev;$('#sDelta').textContent=rows.length?(dt>=0?'+':'')+eur(dt):'—';$('#sDelta').className=dt>0.004?'up':dt<-0.004?'down':'';
@@ -2303,7 +2354,7 @@ function render(){
   $('#list').innerHTML='<div class="sheet scroll"><table class="stack"><thead><tr><th data-k="name">Carta'+arrow('name')+'</th><th>Copie</th><th data-k="price">Prezzo'+arrow('price')+'</th><th>Avvisami sotto €</th><th data-k="d1">1 giorno'+arrow('d1')+'</th><th data-k="d7">7 giorni'+arrow('d7')+'</th><th data-k="d30">30 giorni'+arrow('d30')+'</th><th>Andamento</th><th></th><th></th></tr></thead><tbody>'+
     page.map(r=>{const c=r.c;const link=/^https:\/\//.test(c.cm)?'<a href="'+esc(cleanCm(c.cm))+'" target="_blank" rel="noopener" data-pv="'+esc(c.id)+'"'+(c.foil&&gameOf(c)==='mtg'?' data-pvf="1"':'')+'>'+esc(c.name)+'</a>':esc(c.name);
       return'<tr><td class="name">'+link+(c.foil?(FOILG(gameOf(c))?' <span class="foil">foil</span>':' <span class="sample">'+(gameOf(c)==='op'?'JP':'IT')+'</span>'):'')+'<small><span class="set">'+esc(c.set)+'</span>'+esc(c.setName)+' #'+esc(c.cn)+(gs(c).length?', '+esc(gs(c).join(', ')):'')+(/^https:\/\//.test(c.cm)?exLink(cleanCm(c.cm)):'')+'</small></td>'+
-      '<td><input class="q" type="number" min="1" value="'+esc(c.qty||1)+'" data-i="'+r.i+'" aria-label="Copie di '+esc(c.name)+'"></td>'+
+      '<td><input class="q" type="number" min="0" title="0 = solo da seguire, non conta nel valore della collezione" value="'+esc(c.qty??1)+'" data-i="'+r.i+'" aria-label="Copie di '+esc(c.name)+'"></td>'+
       '<td>'+esc(eur(r.last))+(MK&&MK.byId&&gameOf(c)===GAME&&inflated(MK.byId.get(c.id),c.foil)?INFL:'')+(gameOf(c)==='mtg'?reprTag(c.name):'')+(c.target>0&&r.last!=null&&refPrice(c,r.last)<=c.target?' <span class="sample">sotto obiettivo</span>':'')+(c.low!=null?'<small class="lo" title="Prezzo più basso tra le offerte su Cardmarket, in qualsiasi condizione, dal listino di ieri mattina">in vendita da '+esc(eur(c.low))+'</small>':'')+(MK&&MK.byId&&gameOf(c)===GAME?sellTag(MK.byId.get(c.id),c.foil?1:0):'')+(c.ctx!=null?'<small class="lo"><a href="https://www.cardtrader.com/cards/'+(+c.ctid)+'" target="_blank" rel="noopener" title="Media delle 3 offerte più economiche in inglese, Mint, Near Mint o Slightly Played">EX+ su CardTrader: '+esc(eur(c.ctx))+'</a>'+(c.low&&r.last&&c.ctx<Math.min(c.low,r.last)&&(FOILG(gameOf(c))||!c.foil)?' <span class="up">('+esc(eurTxt(c.ctx-Math.min(c.low,r.last)))+' <span>rispetto a Cardmarket</span>)</span>':'')+'</small>':'')+'</td><td><input class="q t" type="number" min="0" step="0.01" value="'+esc(c.target||'')+'" data-i="'+r.i+'" aria-label="Prezzo obiettivo di '+esc(c.name)+'" style="width:90px"></td>'+'<td class="'+cls(r.d1)+'">'+vc(r.d1,r.e1)+'</td><td class="'+cls(r.d7)+'">'+vc(r.d7,r.e7)+'</td><td class="'+cls(r.d30)+'">'+vc(r.d30,r.e30)+'</td>'+
       '<td>'+spark(r.s)+'</td><td><button class="dd" data-day="'+esc(keyOf(c))+'" aria-expanded="'+open_.has(keyOf(c))+'">Giorno per giorno</button></td><td><button class="x" data-del="'+r.i+'" aria-label="Togli '+esc(c.name)+'">Togli</button></td></tr>'+(open_.has(keyOf(c))?'<tr class="det"><td colspan="10">'+days(r.s)+'</td></tr>':'')}).join('')+'</tbody></table></div>'+
     (list.length>shown?'<div class="more"><button data-more="50">Mostra altre 50 ('+(list.length-shown)+' rimaste)</button>'+(list.length-shown>50?'<button data-more="all">Mostra tutte</button>':'')+'</div>':'');
@@ -2314,7 +2365,7 @@ $('#list').addEventListener('click',async e=>{
   const dd=e.target.closest('[data-day]');if(dd){const k=dd.dataset.day;open_.has(k)?open_.delete(k):open_.add(k);render();return}
   const b=e.target.closest('[data-del]');if(b&&live){const i=+b.dataset.del;removed={c:D.cards[i],i};D.cards.splice(i,1);await save();render();renderGroups();toast(removed.c.name+' tolta dalla lista.')}
 });
-$('#list').addEventListener('change',async e=>{if(e.target.matches('input.t')&&live){const c=D.cards[+e.target.dataset.i];const v=parseFloat(e.target.value);if(v>0)c.target=v;else delete c.target;delete c.hitOn;await save();render();return}if(e.target.matches('input.q')&&live){D.cards[+e.target.dataset.i].qty=Math.max(1,parseInt(e.target.value)||1);await save();render()}});
+$('#list').addEventListener('change',async e=>{if(e.target.matches('input.t')&&live){const c=D.cards[+e.target.dataset.i];const v=parseFloat(e.target.value);if(v>0)c.target=v;else delete c.target;delete c.hitOn;await save();render();return}if(e.target.matches('input.q')&&live){{const v=parseInt(e.target.value);D.cards[+e.target.dataset.i].qty=isNaN(v)?1:Math.max(0,v)}await save();render()}});
 const reset=()=>{shown=50;render()};
 $('#qFilter').addEventListener('input',reset);$('#pLo').addEventListener('input',reset);$('#pHi').addEventListener('input',reset);
 $('#selSort').addEventListener('change',e=>{const[k,d]=e.target.value.split('|');sortKey=k;sortDir=+d;reset()});
@@ -2323,7 +2374,7 @@ let tT=0;function toast(m){$('#tMsg').textContent=m;$('#toast').classList.add('o
 $('#tUndo').onclick=async()=>{if(!removed)return;if(removed.snap){D.cards=removed.snap.cards;D.sets=removed.snap.sets;removed=null;$('#toast').classList.remove('on');await save();renderGroups(removed?.g);render();return}D.cards.splice(removed.i,0,removed.c);removed=null;$('#toast').classList.remove('on');await save();renderGroups();render()};
 function say(m){$('#msg').textContent=m}
 $('#bCopy').onclick=async()=>{
-  const lines=[['Carta','Edizione','Foil','Copie','Prezzo','1 giorno','7 giorni','30 giorni','€ 1 giorno','€ 7 giorni','€ 30 giorni'].map(tr).join('\t'),...D.cards.map(c=>{const s=stats(c);return[c.name,c.setName,c.foil?tr('sì'):'',c.qty||1,s.last??'',s.d1?.toFixed(1)??'',s.d7?.toFixed(1)??'',s.d30?.toFixed(1)??'',s.e1?.toFixed(2)??'',s.e7?.toFixed(2)??'',s.e30?.toFixed(2)??''].join('\t')})];
+  const lines=[['Carta','Edizione','Foil','Copie','Prezzo','1 giorno','7 giorni','30 giorni','€ 1 giorno','€ 7 giorni','€ 30 giorni'].map(tr).join('\t'),...D.cards.map(c=>{const s=stats(c);return[c.name,c.setName,c.foil?tr('sì'):'',c.qty??1,s.last??'',s.d1?.toFixed(1)??'',s.d7?.toFixed(1)??'',s.d30?.toFixed(1)??'',s.e1?.toFixed(2)??'',s.e7?.toFixed(2)??'',s.e30?.toFixed(2)??''].join('\t')})];
   try{await navigator.clipboard.writeText(lines.join('\n'));say('Tabella copiata: incollala in un foglio di calcolo.')}catch{say('Non riesco a copiare negli appunti.')}
 };
 /* ---------- passare la lista a un altro dispositivo con un link ----------
