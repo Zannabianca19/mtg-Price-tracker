@@ -2,12 +2,13 @@ name: Bot Telegram
 run-name: "Bot Telegram"
 
 # Ogni ora legge i messaggi arrivati al bot (Telegram li tiene 24 ore) e controlla i prezzi obiettivo.
-# Gira anche subito dopo l'aggiornamento dei prezzi della sera, così gli avvisi arrivano appena ci sono i prezzi nuovi.
+# Gira anche subito dopo l'aggiornamento dei prezzi della sera e dopo ogni ricontrollo delle offerte CardTrader,
+# così gli avvisi arrivano appena ci sono i prezzi nuovi.
 on:
   schedule:
     - cron: "41 * * * *"
   workflow_run:
-    workflows: ["Archivio prezzi e sito"]
+    workflows: ["Archivio prezzi e sito", "Offerte CardTrader"]
     types: [completed]
   workflow_dispatch:
 

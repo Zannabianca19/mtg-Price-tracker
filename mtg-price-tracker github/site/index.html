@@ -2428,7 +2428,7 @@ $('#bSend').onclick=async()=>{setTimeout(bkMark,0);
   catch(e){say('Non riesco a creare il link: '+e.message)}
 };
 /* avvisi su Telegram: copia il messaggio con le carte che hanno un prezzo obiettivo e apre la chat del bot */
-const TG_BOT='';
+const TG_BOT='TCGTrendBot';
 if(TG_BOT)$('#bTg').hidden=false;
 $('#bTg').onclick=async()=>{
   const cards=D.cards.filter(c=>c.target>0).map(c=>({id:c.id,game:gameOf(c),foil:!!c.foil,target:c.target,name:c.name}));

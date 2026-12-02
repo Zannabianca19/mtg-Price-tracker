@@ -116,7 +116,8 @@ class Prices:
 
     def _get(self, path):
         if self.base.startswith("http"):
-            with urllib.request.urlopen(self.base + "/" + path, timeout=60) as r:
+            # ?v=: niente copia vecchia dalla cache di GitHub Pages (il bot parte subito dopo una pubblicazione)
+            with urllib.request.urlopen(f"{self.base}/{path}?v={int(time.time())}", timeout=60) as r:
                 return json.loads(r.read())
         with open(os.path.join(self.base, path)) as f:
             return json.load(f)
@@ -186,7 +187,8 @@ def welcome(site):
             "3. Premi «Avvisi su Telegram»: il messaggio da mandarmi viene copiato.\n"
             "4. Incollalo qui e invialo.\n\n"
             "Comandi: /lista mostra cosa seguo · /stop smetto di scriverti.\n"
-            "Controllo i prezzi una volta al giorno, dopo l'aggiornamento della sera.")
+            "Ti avviso in due casi: quando il prezzo di Cardmarket scende sotto l'obiettivo (lo controllo la sera, dopo "
+            "l'aggiornamento dei prezzi) e quando su CardTrader compare una copia EX+ sotto l'obiettivo (lo controllo ogni 2-3 ore).")
 
 
 def card_link(site, c):
@@ -240,44 +242,72 @@ def handle_updates(st, site):
                 old = st["chats"].get(key) or {}
                 keep = {k: v for k, v in (old.get("sent") or {}).items()
                         if any(k == f"{c['g']}|{c['id']}|{c['f']}|{c['t']}" for c in cards)}
-                st["chats"][key] = {"cards": cards, "sent": keep, "since": time.strftime("%Y-%m-%d")}
+                ks = {f"{c['g']}|{c['id']}|{c['f']}|{c['t']}" for c in cards}
+                keep_ct = {k: v for k, v in (old.get("ct") or {}).items() if k in ks}
+                st["chats"][key] = {"cards": cards, "sent": keep, "ct": keep_ct, "since": time.strftime("%Y-%m-%d")}
                 send(chat, "Lista ricevuta. " + describe(cards) +
                      "\n\nTi scrivo quando una scende sotto l'obiettivo. Per cambiarla, rimandami il messaggio dal sito.")
 
 
+def ct_min(rec, foil):
+    """Copia EX+ più economica su CardTrader adesso (euro), dall'ultimo ricontrollo delle offerte."""
+    return last_of(rec.get("n" if foil else "m"))
+
+
 def check_prices(st, prices, site):
+    """Due avvisi con lo stesso prezzo obiettivo:
+    - Cardmarket: una volta per carta e per giorno di prezzi (cambiano solo la sera);
+    - CardTrader: quando compare una copia EX+ sotto l'obiettivo. Si ripete solo se ne compare una ancora più
+      economica, e si riparte da capo quando il prezzo torna sopra l'obiettivo (le offerte si ricontrollano ogni 2-3 ore)."""
     sent_n = 0
     for key, ch in list(st["chats"].items()):
-        hits = []
+        hits, ct_hits = [], []
+        sent, ct_sent = ch.setdefault("sent", {}), ch.setdefault("ct", {})
         for c in ch.get("cards", []):
             day = prices.updated(c["g"])
             if not day:
                 continue
             k = f"{c['g']}|{c['id']}|{c['f']}|{c['t']}"
-            if ch.get("sent", {}).get(k) == day:
-                continue
             rec = prices.card(c["g"], c["id"])
             if not rec:
                 continue
             ref, ex = price_of(rec, c["f"])
-            if ref is None or ref > c["t"]:
-                continue
-            hits.append((c, ref, ex, k, day))
-        if not hits:
+            if ref is not None and ref <= c["t"] and sent.get(k) != day:
+                hits.append((c, ref, ex, k, day))
+            m = ct_min(rec, c["f"])
+            if m is None or m > c["t"]:
+                ct_sent.pop(k, None)          # tornata sopra (o venduta): il prossimo calo si avvisa di nuovo
+            elif ct_sent.get(k) is None or m < ct_sent[k]:
+                ct_hits.append((c, m, ref, k))
+        if not hits and not ct_hits:
             continue
-        lines = []
-        for c, ref, ex, _, _ in hits[:25]:
-            extra = f" · EX+ su CardTrader {eur(ex)}" if ex is not None else ""
-            lines.append(f'• <a href="{html.escape(card_link(site, c))}">{card_label(c)}</a>: <b>{eur(ref)}</b> '
-                         f"(obiettivo {eur(c['t'])}){extra}")
-        more = f"\n… e altre {len(hits) - 25}" if len(hits) > 25 else ""
-        text = ("🔔 <b>Sotto il tuo prezzo obiettivo</b>\n" + "\n".join(lines) + more +
-                "\n\nPrezzo di tendenza Cardmarket di oggi. Te lo ridico solo se domani è ancora sotto.")
-        r = send(int(key), text)
+        parts = []
+        if hits:
+            lines = []
+            for c, ref, ex, _, _ in hits[:25]:
+                extra = f" · EX+ su CardTrader {eur(ex)}" if ex is not None else ""
+                lines.append(f'• <a href="{html.escape(card_link(site, c))}">{card_label(c)}</a>: <b>{eur(ref)}</b> '
+                             f"(obiettivo {eur(c['t'])}){extra}")
+            more = f"\n… e altre {len(hits) - 25}" if len(hits) > 25 else ""
+            parts.append("🔔 <b>Sotto il tuo prezzo obiettivo su Cardmarket</b>\n" + "\n".join(lines) + more +
+                         "\nPrezzo di Cardmarket di oggi. Te lo ridico solo se domani è ancora sotto.")
+        if ct_hits:
+            lines = []
+            for c, m, ref, _ in ct_hits[:25]:
+                cm = f" · Cardmarket {eur(ref)}" if ref is not None else ""
+                lines.append(f'• <a href="{html.escape(card_link(site, c))}">{card_label(c)}</a>: <b>{eur(m)}</b> '
+                             f"(obiettivo {eur(c['t'])}){cm}")
+            more = f"\n… e altre {len(ct_hits) - 25}" if len(ct_hits) > 25 else ""
+            parts.append("🟢 <b>Copia EX+ sotto il tuo obiettivo su CardTrader</b>\n" + "\n".join(lines) + more +
+                         "\nCopia più economica in condizione Excellent o migliore, con CardTrader Zero, all'ultimo controllo: "
+                         "può essere venduta in fretta. Te lo ridico solo se ne compare una ancora più economica.")
+        r = send(int(key), "\n\n".join(parts))
         if r.get("ok"):
             sent_n += 1
             for _, _, _, k, day in hits:
-                ch.setdefault("sent", {})[k] = day
+                sent[k] = day
+            for _, m, _, k in ct_hits:
+                ct_sent[k] = m
         elif r.get("error_code") in (400, 403):         # bot bloccato o chat sparita: dimentico la lista
             st["chats"].pop(key, None)
     return sent_n
