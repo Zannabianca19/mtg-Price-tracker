@@ -403,6 +403,7 @@ footer.site .legal+.legal{border:0;padding-top:0}
 #cardPg{width:min(1060px,100vw);max-width:100vw;height:min(92vh,980px);max-height:100vh;margin:auto;padding:0;border:0;border-radius:18px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px #0008;overflow:hidden}
 #cardPg[open]{display:flex;flex-direction:column;animation:cpIn .32s cubic-bezier(.2,.9,.25,1)}
 #cardPg::backdrop{background:#0009;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#bkpNote{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--tag);border-radius:12px;background:color-mix(in srgb,var(--tag) 12%,transparent);font-size:.95rem}#bkpNote[hidden]{display:none}#bkpNote .bkb{display:flex;flex-wrap:wrap;gap:8px}
 @keyframes cpIn{0%{opacity:0;transform:scale(.92) translateY(14px)}}
 @media(prefers-reduced-motion:reduce){#cardPg[open]{animation:none}}
 .cpbar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--mat);color:var(--matInk);flex:none}
@@ -953,6 +954,7 @@ RECS.push(...[["Occasioni di oggi: copie EX+ appena messe in vendita su CardTrad
   ["Le occasioni di oggi compaiono dal prossimo aggiornamento dei prezzi.", "Today's finds appear from the next price update.", "Les trouvailles du jour apparaissent à la prochaine mise à jour des prix.", "Los hallazgos de hoy aparecen a partir de la próxima actualización de precios.", "Die Fundstücke des Tages erscheinen ab der nächsten Preisaktualisierung."]]);
 RECS.push(...[["Affari: EX+ su CardTrader sotto la copia più economica di Cardmarket", "Deals: EX+ on CardTrader below the cheapest copy on Cardmarket", "Bonnes affaires : EX+ sur CardTrader sous l'exemplaire le moins cher de Cardmarket", "Gangas: EX+ en CardTrader por debajo de la copia más barata de Cardmarket", "Schnäppchen: EX+ auf CardTrader unter dem günstigsten Exemplar auf Cardmarket"]]);
 RECS.push(...[["Cardmarket da ", "Cardmarket from ", "Cardmarket dès ", "Cardmarket desde ", "Cardmarket ab "], ["rispetto a Cardmarket", "compared with Cardmarket", "par rapport à Cardmarket", "respecto a Cardmarket", "gegenüber Cardmarket"]]);
+RECS.push(...[["La tua lista è salvata solo in questo browser: se cambi telefono o cancelli i dati, la perdi.", "Your list is saved only in this browser: if you change phone or clear your data, you lose it.", "Ta liste n'est enregistrée que dans ce navigateur : si tu changes de téléphone ou effaces tes données, tu la perds.", "Tu lista solo está guardada en este navegador: si cambias de móvil o borras los datos, la pierdes.", "Deine Liste ist nur in diesem Browser gespeichert: Wenn du das Handy wechselst oder die Daten löschst, ist sie weg."], ["È passato più di un mese dall'ultima copia della tua lista.", "It's been more than a month since you last backed up your list.", "Ta dernière sauvegarde de la liste date de plus d'un mois.", "Hace más de un mes de la última copia de tu lista.", "Deine letzte Sicherung der Liste ist über einen Monat her."], ["Salva una copia", "Save a backup", "Enregistrer une copie", "Guardar una copia", "Sicherung speichern"], ["Mandala al telefono", "Send it to your phone", "L'envoyer au téléphone", "Enviarla al móvil", "Ans Handy senden"], ["Più tardi", "Later", "Plus tard", "Más tarde", "Später"]]);
 const DICT={};for(const r of RECS){DICT[r[1]]=DICT[r[1]]||r;DICT[r[0]]=r}
 const ITK=RECS.map(r=>r[0]);
 let LANG='en';try{const l=localStorage.getItem('pc-lang');if(LANGS[l])LANG=l}catch{}
@@ -1040,8 +1042,22 @@ async function load(){
   catch(e){say('Non riesco a leggere i dati: '+e.message)}
 }
 async function save(){
-  try{await kv('put',JSON.stringify(D))}
+  try{await kv('put',JSON.stringify(D));if(live&&D.cards.length&&!save.p&&navigator.storage&&navigator.storage.persist){save.p=1;navigator.storage.persist().catch(()=>{})}}
   catch(e){say('Non riesco a salvare nel browser: '+e.message+'. Salva una copia dei dati.')}
+}
+/* promemoria copia: la lista vive solo in questo browser, quindi ogni tanto ricorda di salvarne una copia */
+function bkMark(){D.settings.lastBk=today();save();bkNote()}
+function bkNote(){
+  let el=$('#bkpNote');
+  if(!el){el=document.createElement('div');el.id='bkpNote';el.className='bkp';el.setAttribute('role','status');$('#bar').before(el)}
+  const st=D.settings||{},n=D.cards.length,old=!st.lastBk||st.lastBk<addDays(today(),-30),snz=st.bkSnooze&&st.bkSnooze>today();
+  if(!live||n<3||!old||snz){el.hidden=true;return}
+  el.hidden=false;
+  el.innerHTML='<span>'+esc(tr(st.lastBk?'È passato più di un mese dall\'ultima copia della tua lista.':'La tua lista è salvata solo in questo browser: se cambi telefono o cancelli i dati, la perdi.'))+'</span>'
+    +'<span class="bkb"><button class="main" type="button" id="bkGo">'+esc(tr('Salva una copia'))+'</button><button type="button" id="bkPh">'+esc(tr('Mandala al telefono'))+'</button><button type="button" id="bkLater">'+esc(tr('Più tardi'))+'</button></span>';
+  $('#bkGo').onclick=()=>$('#bExport').click();
+  $('#bkPh').onclick=()=>$('#bSend').click();
+  $('#bkLater').onclick=()=>{D.settings.bkSnooze=addDays(today(),7);save();el.hidden=true};
 }
 
 /* ---------- Scryfall direttamente dal browser ---------- */
@@ -2255,7 +2271,7 @@ const b64u=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=0x80
 const unb64u=t=>{const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 const zip=async str=>b64u(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
 const unzip=async t=>await new Response(new Blob([unb64u(t)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
-$('#bSend').onclick=async()=>{
+$('#bSend').onclick=async()=>{setTimeout(bkMark,0);
   if(!D.cards.length)return say('La lista è vuota: non c\'è niente da mandare.');
   try{const cards=D.cards.map(c=>{const o={...c};for(const k of['h','low','ctx','ctn','ctid','hitOn'])delete o[k];return o});
     const url=location.origin+location.pathname+'#lista='+await zip(JSON.stringify({v:1,settings:D.settings,cards}));
@@ -2275,7 +2291,7 @@ async function receiveList(){
     const vuota=!D.cards.length;for(const c of nuove){c.h={};D.cards.push(c)}if(vuota&&j.settings)D.settings={...D.settings,...j.settings};
     await save();renderGroups();render();say(nuove.length+' carte aggiunte. Carico i prezzi…');await srvSync(nuove);await save();render();renderMk();say(nuove.length+' carte aggiunte.')};
 }
-$('#bExport').onclick=()=>{const b=new Blob([JSON.stringify(D)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='prezzi-cardmarket-'+today()+'.json';document.body.append(a);a.click();a.remove();say('Copia salvata nella cartella dei download.')};
+$('#bExport').onclick=()=>{const b=new Blob([JSON.stringify(D)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='prezzi-cardmarket-'+today()+'.json';document.body.append(a);a.click();a.remove();say('Copia salvata nella cartella dei download.');bkMark()};
 $('#fImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.cards))throw new Error('non è una copia di questa app');D={settings:{threshold:10},...j};await save();$('#nThr').value=D.settings.threshold||10;$('#nEur').value=D.settings.eThr||'';renderGroups();shown=50;render();say('Dati caricati: '+D.cards.length+' carte.')}catch(err){say('Non riesco a caricare il file: '+err.message)}e.target.value=''};
 $('#bNotif').onclick=async()=>{try{if(!('Notification' in window))return say('Questo browser non ha le notifiche.');const p=await Notification.requestPermission();say(p==='granted'?'Notifiche attive.':'Notifiche non permesse dal browser.')}catch{say('Questo browser non permette le notifiche da un file aperto sul computer.')}};
 
@@ -2292,7 +2308,7 @@ function sample(){
 async function start(){
   live=true;await load();await srvInit();receiveList();
   if(SRV){$('#faqNew').hidden=true;mkInit()}
-  $('#nThr').value=D.settings.threshold||10;$('#nEur').value=D.settings.eThr||'';renderGroups();render();
+  $('#nThr').value=D.settings.threshold||10;$('#nEur').value=D.settings.eThr||'';renderGroups();render();bkNote();
   $('#bUpd').onclick=()=>update(true);
   const due=()=>SRV?D.lastUpdate!==SRV.updated:D.lastUpdate!==today();
   if(!D.cards.length)say('La lista è vuota: aggiungi le prime carte qui sotto.');
