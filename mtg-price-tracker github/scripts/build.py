@@ -57,6 +57,20 @@ GAMES = {
     # Digimon: come One Piece, la seconda versione è il giapponese
     "dg": {"name": "Digimon", "cm": 17, "ct": 8, "variants": ["Inglese", "Giapponese"], "formats": [],
            "cmPath": "Digimon", "langs": ["en", "jp"], "ctSingles": [130], "langkey": "digimon_language"},
+    # Giochi in raccolta (dic 2026): i dati si accumulano ogni giorno ma il sito non li mostra ancora nel menu.
+    "sw": {"name": "Star Wars: Unlimited", "cm": 21, "ct": 20, "variants": ["Normale", "Foil"], "formats": [],
+           "cmPath": "StarWarsUnlimited", "langs": ["en", "en"], "ctSingles": [232], "langkey": "starwars_language",
+           "foilkey": "starwars_foil"},
+    "db": {"name": "Dragon Ball Super", "cm": 13, "ct": 9, "variants": ["Normale", "Foil"], "formats": [],
+           "cmPath": "DragonBallSuper", "langs": ["en", "en"], "ctSingles": [138], "langkey": "dragonball_language",
+           "foilkey": "dragonball_foil"},
+    "vg": {"name": "Cardfight!! Vanguard", "cm": 8, "ct": 10, "variants": ["Inglese", "Giapponese"], "formats": [],
+           "cmPath": "CardfightVanguard", "langs": ["en", "jp"], "ctSingles": [139], "langkey": "vanguard_language"},
+    "so": {"name": "Sorcery: Contested Realm", "cm": 25, "ct": 24, "variants": ["Normale", "Foil"], "formats": [],
+           "cmPath": "Sorcery", "langs": ["en", "en"], "ctSingles": [288], "langkey": "sorcery_language",
+           "foilkey": "sorcery_foil"},
+    "gd": {"name": "Gundam", "cm": 24, "ct": 23, "variants": ["Inglese", "Giapponese"], "formats": [],
+           "cmPath": "Gundam", "langs": ["en", "jp"], "ctSingles": [272], "langkey": "gundam_language"},
 }
 GAME = dict(GAMES["mtg"], id="mtg")   # il gioco in lavorazione (lo sceglie --game)
 # Serie salvate per ogni edizione: e/f = prezzo di tendenza normale/foil (Scryfall),
