@@ -689,6 +689,8 @@ small.lo.sell{white-space:normal;overflow-wrap:anywhere}
 #bCopy,#dSets{display:none!important}
 #mine #movers{display:none!important}
 .mkfollow{margin-top:18px}
+
+#ticker{display:none!important}
 </style>
 <script>{let q=0;const lab=()=>{q=0;for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table').rows[0].cells[i]?.textContent||'';if(c.dataset.l!==t)c.dataset.l=t}};
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>setTimeout(lab,0))}).observe(document,{childList:true,subtree:true,characterData:true})}</script>
@@ -1638,7 +1640,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-cmp]');if(
 $('#cmpX').onclick=()=>$('#cmp').close();
 $('#cmp').addEventListener('click',e=>{if(e.target.id==='cmp')$('#cmp').close()});
 /* ---- restyling: nastro dei prezzi, navigazione in basso, filtri rapidi ---- */
-function renderTicker(){const T=$('#ticker');if(!MK||!MK.cards){T.hidden=true;return}
+function renderTicker(){const T=$('#ticker');T.hidden=true;return; /* nastro tolto (dic 2026): ripeteva «Più mosse» e distraeva */
   const l=MK.cards.filter(r=>r[6]>=500&&r[7]&&!String(r[0]).startsWith('cm-')&&!inflated(r,false)&&!inflated({...r,6:r[7]},false)).map(r=>({r,p:(r[6]-r[7])/r[7]*100})).filter(x=>Math.abs(x.p)>=1&&Math.abs(x.p)<=60&&!weak(x.r,false,'t',6,1)).sort((a,b)=>Math.abs(b.p)*Math.log(b.r[6])-Math.abs(a.p)*Math.log(a.r[6])).slice(0,14);
   if(l.length<4){T.hidden=true;return}
   const th=r=>UUID.test(r[0])?'https://cards.scryfall.io/small/front/'+r[0][0]+'/'+r[0][1]+'/'+r[0]+'.jpg':imgOf(r);
