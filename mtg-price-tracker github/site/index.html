@@ -2557,7 +2557,7 @@ function renderCmp(rows){const box=$('#lcmp');
    '<div class="row"><button type="button" class="main" id="cpCT"'+(nPick?'':' disabled')+'><span>Copia per CardTrader</span> ('+nPick+')</button><button type="button" id="cpCM"'+(nCm?'':' disabled')+'><span>Copia per Cardmarket</span> ('+nCm+')</button></div>'+
    '<p class="note">Spunta o togli la spunta nella colonna «Dove conviene» per scegliere dove comprare ogni carta. Le liste copiate si incollano nella Wishlist di CardTrader (poi «Shop Optimizer») o nella lista Wants di Cardmarket. Le spedizioni sono stime: il costo vero lo vedi nel carrello.</p>';
   box.hidden=false;
-  const cp=async(items,dest)=>{const txt=items.map(x=>x.q+' '+x.r.c.name.replace(/ \/\/ .*/,m=>gameOf(x.r.c)==='mtg'?m:m)).join('\n');
+  const cp=async(items,dest)=>{const txt=items.map(x=>x.q+' '+x.r.c.name.replace(/^(.+) \/\/ \1$/,'$1')).join('\n');
     try{await navigator.clipboard.writeText(txt);toast(tr('Lista copiata')+': '+items.length+tr(' carte')+'. '+(dest==='ct'?tr('Incollala nella Wishlist di CardTrader.'):tr('Incollala nella lista Wants di Cardmarket.')))}catch{toast(txt.slice(0,300))}};
   $('#cpCT').onclick=()=>cp(P.pick.ct,'ct');$('#cpCM').onclick=()=>cp(P.pick.cm,'cm')}
 function render(){
