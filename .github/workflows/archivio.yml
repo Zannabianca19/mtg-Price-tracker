@@ -7,6 +7,7 @@ on:
     # giri di riserva: partono davvero solo se oggi non c'è ancora stato un aggiornamento (vedi il job «decidi»)
     - cron: "23 19 * * *"   # 20:23 in Italia
     - cron: "53 20 * * *"   # 21:53 in Italia: ultima possibilità della giornata (lascia margine ai ritardi di GitHub prima di mezzanotte)
+    - cron: "23 22 * * *"   # 23:23 in Italia: riserva se GitHub ha saltato i giri prima (succede)
   workflow_dispatch:
     inputs:
       solo_dati:
@@ -60,7 +61,9 @@ jobs:
           if [ "$upd" = "$today" ]; then echo "Prezzi di oggi già aggiornati: niente da fare."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           pg=$(curl -sf "https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_1.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('createdAt','')[:10])" || echo "")
           echo "Listino Cardmarket del $pg, oggi è $today, ore $hour."
-          if [ -n "$pg" ] && [ "$pg" \< "$today" ] && [ "$hour" -lt 21 ]; then echo "Listino di oggi non ancora pubblicato: riprovo al giro successivo."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # si aspetta solo se il listino di Cardmarket è lo stesso già usato sul sito: così un giro partito in ritardo
+          # (anche dopo mezzanotte) usa comunque il listino nuovo, e dopo le 21 si aggiorna lo stesso CardTrader
+          if [ -n "$pg" ] && [ -n "$upd" ] && ! [ "$pg" \> "$upd" ] && [ "$hour" -lt 21 ] && [ "$hour" -ge 6 ]; then echo "Listino nuovo non ancora pubblicato: riprovo al giro successivo."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "go=true" >> "$GITHUB_OUTPUT"
 
   build:

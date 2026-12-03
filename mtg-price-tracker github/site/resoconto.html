@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Resoconto dei dati · TCGFork</title>
+<style>
+:root{--bg:#eef0f4;--card:#fff;--ink:#16202c;--mute:#5b6675;--line:#dde2ea;--ok:#1d7a46;--warn:#a86200;--bad:#b3261e;--blue:#1662a8}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1720;--card:#17212d;--ink:#e6ebf1;--mute:#97a3b3;--line:#2a3646;--ok:#5fd08f;--warn:#f0b35a;--bad:#ff8a80;--blue:#7fb6f0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.g h2{font-size:17px;margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.g h2 small{font-size:12px;font-weight:600;color:var(--mute)}
+.v{display:inline-block;margin:6px 0 8px;font-weight:700;font-size:13.5px}.v.ok{color:var(--ok)}.v.warn{color:var(--warn)}.v.bad{color:var(--bad)}
+dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0;font-size:13.5px}dt{color:var(--mute)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.days{display:grid;grid-template-columns:repeat(30,1fr);gap:2px;margin-top:10px}.days i{height:14px;border-radius:2px;background:var(--line)}.days i.y{background:var(--ok)}
+.cap{font-size:12px;color:var(--mute);margin-top:4px}
+.why{font-size:12.5px;color:var(--warn);margin:6px 0 0}
+section.help{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:14px}
+section.help h3{margin:0 0 8px;font-size:16px}section.help li{margin:4px 0}
+.tag{font-size:11px;font-weight:700;color:var(--blue);border:1px solid var(--blue);border-radius:6px;padding:0 5px;margin-left:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Resoconto dei dati</h1>
+<p class="sub" id="sub">Carico…</p>
+<div class="grid" id="grid"></div>
+<section class="help">
+<h3>Come si legge</h3>
+<ul>
+<li><b>Con prezzo CardTrader</b>: quante carte (tra quelle con prezzo Cardmarket) hanno anche il prezzo medio delle 3 copie EX+ più economiche su CardTrader.</li>
+<li><b>Prezzi vicini</b>: tra le carte da almeno 2 € con entrambi i prezzi, quante hanno CardTrader tra il 60% e il 160% di Cardmarket. È normale che CardTrader stia un po' sopra: lì contano solo copie EX+, la tendenza di Cardmarket mescola tutte le condizioni.</li>
+<li><b>Prezzi strani</b>: CardTrader sotto il 40% o sopra il 250% di Cardmarket. Pochi sono normali (carte rare con poche vendite); tanti vogliono dire che alcune carte sono abbinate male.</li>
+<li><b>Rapporto mediano</b>: CardTrader diviso Cardmarket, per la carta "a metà". Intorno a 1,1–1,4 è il valore tipico.</li>
+<li><b>Storico</b>: quante carte hanno già il prezzo di 7 e di 30 giorni prima. Per i giochi nuovi cresce da solo, giorno dopo giorno.</li>
+<li><b>Ultimi 30 giorni</b>: un quadratino verde per ogni giorno con l'aggiornamento dei prezzi, grigio se quel giorno è mancato.</li>
+</ul>
+</section>
+</main>
+<script>
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—', n=x=>x==null?'—':x.toLocaleString('it-IT');
+function verdict(s,miss){const why=[];let lv='ok';
+  if(s.coppie>=20){const v=s.vicine/s.coppie,st=s.strane/s.coppie;
+    if(v<.55){lv='bad';why.push('pochi prezzi vicini tra i due siti')}else if(v<.7){lv='warn';why.push('prezzi vicini sotto il 70%')}
+    if(st>.12){lv='bad';why.push('molti prezzi strani')}else if(st>.06){if(lv==='ok')lv='warn';why.push('prezzi strani sopra il 6%')}}
+  else{if(lv==='ok')lv='warn';why.push('troppe poche carte con entrambi i prezzi per giudicare')}
+  if(s.cm&&s.ct/s.cm<.3){if(lv==='ok')lv='warn';why.push('poche carte con prezzo CardTrader')}
+  if(miss>1){if(lv==='ok')lv='warn';why.push(miss+' giorni senza aggiornamento negli ultimi 14')}
+  return{lv,why,txt:{ok:'Affidabile',warn:'Da tenere d\'occhio',bad:'Da controllare'}[lv]}}
+fetch('data/resoconto.json?x='+Date.now()).then(r=>r.json()).then(R=>{
+  const days=Object.keys(R.days).sort(),last=days[days.length-1];
+  const today=new Date(),dd=[];for(let i=29;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);dd.push(d.toISOString().slice(0,10))}
+  document.getElementById('sub').textContent='Dati raccolti dal '+new Date(days[0]).toLocaleDateString('it-IT',{day:'numeric',month:'long'})+' · ultimo aggiornamento '+new Date(last).toLocaleDateString('it-IT',{day:'numeric',month:'long'})+'. Si aggiorna da solo ogni sera.';
+  const out=[];
+  for(const[g,name]of Object.entries(R.games)){
+    const ld=[...days].reverse().find(d=>R.days[d][g]);if(!ld)continue;const s=R.days[ld][g];
+    const miss=dd.slice(-14).filter(d=>!(R.days[d]&&R.days[d][g])&&d>=days[0]&&d<last).length;
+    const V=verdict(s,miss);
+    out.push('<div class="g"><h2><span>'+name+(R.hidden.includes(g)?'<span class="tag">in raccolta</span>':'')+'</span><small>'+new Date(ld).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+'</small></h2>'+
+      '<span class="v '+V.lv+'">'+V.txt+'</span>'+(V.why.length?'<p class="why">'+V.why.join(' · ')+'</p>':'')+
+      '<dl><dt>Carte nell\'elenco</dt><dd>'+n(s.carte)+'</dd><dt>Con prezzo CardTrader</dt><dd>'+pct(s.ct,s.cm)+'</dd>'+
+      '<dt>Prezzi vicini (da 2 €)</dt><dd>'+pct(s.vicine,s.coppie)+' <small>di '+n(s.coppie)+'</small></dd><dt>Prezzi strani</dt><dd>'+n(s.strane)+' · '+pct(s.strane,s.coppie)+'</dd>'+
+      '<dt>Rapporto mediano CT / CM</dt><dd>'+(s.rapporto==null?'—':s.rapporto.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</dd>'+
+      '<dt>Storico 7 giorni</dt><dd>'+pct(s.storico7,s.cm)+'</dd><dt>Storico 30 giorni</dt><dd>'+pct(s.storico30,s.cm)+'</dd></dl>'+
+      '<div class="days">'+dd.map(d=>'<i class="'+(R.days[d]&&R.days[d][g]?'y':'')+'" title="'+d+'"></i>').join('')+'</div><div class="cap">Ultimi 30 giorni</div></div>')}
+  document.getElementById('grid').innerHTML=out.join('');
+}).catch(()=>{document.getElementById('sub').textContent='Il resoconto non è ancora pronto: si crea con il prossimo aggiornamento dei prezzi.'});
+</script>
+</body>
+</html>
