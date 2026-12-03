@@ -46,9 +46,11 @@ jobs:
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           today=$(TZ=Europe/Rome date +%F); hour=$(TZ=Europe/Rome date +%H)
           # 1) c'è già stato oggi un aggiornamento dei prezzi riuscito o ancora in corso? (non dipende dal sito pubblicato)
+          #    Un giro «riuscito» conta solo se è durato più di 15 minuti: quelli che hanno solo deciso di aspettare durano 1 minuto
+          #    e risultano comunque «success» (il 3 dic 2026 uno di questi ha fatto saltare tutti i giri della sera).
           oggi_utc=$(date -u +%F)
           fatti=$(gh api "repos/${{ github.repository }}/actions/workflows/archivio.yml/runs?created=%3E%3D${oggi_utc}&per_page=50" \
-                    -q "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.event != \"push\") | select(.display_title == \"Aggiornamento prezzi\") | select(.conclusion == \"success\" or .status == \"in_progress\" or .status == \"queued\")] | length" 2>/dev/null || echo "")
+                    -q "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.event != \"push\") | select(.display_title == \"Aggiornamento prezzi\") | select((.conclusion == \"success\" and ((.updated_at|fromdate) - (.run_started_at|fromdate)) > 900) or .status == \"in_progress\" or .status == \"queued\")] | length" 2>/dev/null || echo "")
           echo "Aggiornamenti dei prezzi di oggi riusciti o in corso: ${fatti:-?}"
           if [ -n "$fatti" ] && [ "$fatti" -gt 0 ]; then echo "Prezzi di oggi già aggiornati (o in aggiornamento): niente da fare."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           # 2) controllo sul sito pubblicato, con 3 tentativi (un intoppo di rete non deve far rifare tutto il giro)
