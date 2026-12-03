@@ -640,14 +640,14 @@ tr.det td{background:var(--soft);text-align:left;white-space:normal;padding:12px
 .ltabs button b{font-weight:500;color:var(--mute);margin-left:4px}
 .ltabs button[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .ltabs button[aria-selected=true] b{color:inherit;opacity:.7}
-#cmp.cmp{grid-column:1/-1;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:12px 0 14px;background:var(--card);box-shadow:none}
-#cmp[hidden]{display:none}
+#lcmp.cmp{grid-column:1/-1;box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:12px 0 14px;background:var(--card);box-shadow:none}
+#lcmp[hidden]{display:none}
 .cmp h3{margin:0 0 4px;font-size:18px}.cmp .note{margin:2px 0 10px}
 .cmp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .cmp th,.cmp td{padding:7px 8px;text-align:right;border-top:1px solid var(--line)}.cmp th:first-child,.cmp td:first-child{text-align:left}
 .cmp thead th{border-top:0;font-size:13px;color:var(--mute);font-weight:600}
 .cmp td:first-child{white-space:normal}.cmp td:not(:first-child),.cmp th{white-space:nowrap}
-@media(max-width:600px){#cmp.cmp{padding:14px}.cmp th:nth-child(2),.cmp td:nth-child(2){display:none}.cmp th,.cmp td{padding:7px 4px;font-size:14px}}
+@media(max-width:600px){#lcmp.cmp{padding:14px}.cmp th:nth-child(2),.cmp td:nth-child(2){display:none}.cmp th,.cmp td{padding:7px 4px;font-size:14px}}
 .cmp tr.best td{font-weight:700}.cmp tr.best td:first-child::after{content:" ✓";color:var(--up)}
 .cmp .verd{margin:12px 0 10px;font-weight:600}
 .cmp .row{gap:8px;flex-wrap:wrap}
@@ -900,7 +900,7 @@ i.addEventListener('click',function(){i.classList.add('skip')});setTimeout(funct
     <label>to €<input id="pHi" type="number" min="0" step="1" inputmode="decimal"></label>
     <label>Search<input id="qFilter" type="search" placeholder="Name or set"></label>
   </div>
-  <div id="cmp" class="cmp" hidden></div>
+  <div id="lcmp" class="cmp" hidden></div>
   <div id="list"></div>
   <p class="note">Source: Cardmarket trend price for the chosen printing, via Scryfall, updated once a day. History starts on the day you add the card and is stored in this browser: clearing browsing data deletes it, so press «Save a backup» now and then. To move to another computer or browser, use «Load a backup».</p>
   </section>
@@ -2515,7 +2515,7 @@ function dvCell(r){const a=cmpCM(r),b=cmpCT(r.c);
   if(b==null)return'<td class="dv"><span class="cmw">Cardmarket</span><small>niente EX+ su CardTrader</small></td>';
   const on=pickCT(r),d=a!=null?b-a:null;
   return'<td class="dv"><label><input type="checkbox" data-pk="'+esc(keyOf(r.c))+'"'+(on?' checked':'')+'> CardTrader</label><small>'+(d==null?'':(d<0?'<span class="up">'+esc(eurTxt(d))+'</span>':'<span class="down">+'+esc(eurTxt(d).replace(/^\+/,''))+'</span>')+' <span>rispetto a Cardmarket</span>')+'</small></td>'}
-function renderCmp(rows){const box=$('#cmp');
+function renderCmp(rows){const box=$('#lcmp');
   if(LT==='own'||!rows.length){box.hidden=true;return}
   const P={cm:cmpPlan(rows,'cm'),ct:cmpPlan(rows,'ct'),pick:cmpPlan(rows,'pick')};
   if(!P.pick.cm.length&&!P.pick.ct.length){box.hidden=true;return}
@@ -2576,7 +2576,7 @@ $('#list').addEventListener('click',async e=>{
 });
 
 // note lunghe nella lista: si vede una riga, il resto toccandola
-function clampNotes(){document.querySelectorAll('#mine .note, #cmp .note').forEach(n=>{if(n.dataset.cl)return;n.dataset.cl=1;if((n.textContent||'').trim().length>110){n.classList.add('cl');n.title=tr('Tocca per leggere tutto')}})}
+function clampNotes(){document.querySelectorAll('#mine .note, #lcmp .note').forEach(n=>{if(n.dataset.cl)return;n.dataset.cl=1;if((n.textContent||'').trim().length>110){n.classList.add('cl');n.title=tr('Tocca per leggere tutto')}})}
 document.addEventListener('click',e=>{const n=e.target.closest('.note.cl');if(n)n.classList.remove('cl')});
 $('#ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(!b)return;LT=b.dataset.lt;try{localStorage.setItem('pc-ltab',LT)}catch{}shown=50;render()});
 $('#list').addEventListener('change',async e=>{if(e.target.matches('input[data-pk]')){PICK.set(e.target.dataset.pk,e.target.checked);render();return}if(e.target.matches('input.t')&&live){const c=D.cards[+e.target.dataset.i];const v=parseFloat(e.target.value);if(v>0)c.target=v;else delete c.target;delete c.hitOn;await save();render();return}if(e.target.matches('input.q')&&live){{const v=parseInt(e.target.value);D.cards[+e.target.dataset.i].qty=isNaN(v)?1:Math.max(0,v)}await save();render()}});

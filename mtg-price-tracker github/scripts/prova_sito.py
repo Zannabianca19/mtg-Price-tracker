@@ -54,6 +54,8 @@ with sync_playwright() as p:
         pg.wait_for_timeout(2500)
         if "conviene" in name:
             print("FAN", pg.evaluate("JSON.stringify([...document.querySelectorAll('#fan .pc')].map(a=>a.getAttribute('aria-label')+' | '+a.textContent))"))
+            pg.evaluate("document.querySelector('#fan .pc[data-cmp]').click()");pg.wait_for_timeout(800)
+            print("DIALOGO APERTO", pg.evaluate("document.querySelector('dialog#cmp').open"), pg.evaluate("(document.querySelector('#cmpT')||{}).textContent"))
         if scroll == "fan":
             pg.evaluate("document.querySelector('#fan').scrollIntoView({block:'center'})")
         if scroll == "deck":
