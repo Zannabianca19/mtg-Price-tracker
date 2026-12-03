@@ -77,6 +77,9 @@ CT_API = "https://api.cardtrader.com/api/v2"
 CT_MIN = 500             # CardTrader solo per le espansioni con carte da almeno 5 € (tendenza)
 CT_GOOD = ("Mint", "Near Mint", "Slightly Played")
 CT_BUDGET = 40 * 60      # secondi massimi per CardTrader per Magic: oltre, si tiene quello che c'è
+CT_PARTIAL = False      # Magic: CardTrader non ha finito in tempo
+CT_READ = set()         # codici delle espansioni CardTrader lette oggi
+PREV_CTN = {}           # id CardTrader di ieri per ogni carta (dallo storico pubblicato)
 CT_BUDGET_OTHER = 35 * 60   # per gli altri giochi (di solito 1-15 minuti; Pokémon fino a ~25): resta margine nel tempo del lavoro
 HEAD = {"User-Agent": "CardmarketPriceArchive/1.0 (GitHub Actions; daily, once a day)", "Accept": "application/json"}
 SHARDS = [f"{i:02x}" for i in range(256)]
@@ -165,6 +168,8 @@ def read_prev(prev):
             data = load(f"h/{sh}.json")
         for cid, v in data.items():
             hist[cid] = {k: read_series(v, k, len(days)) for k in SERIES}
+            if v.get("ctn"):
+                PREV_CTN[cid] = v["ctn"]
     weeks, wk = meta.get("weeks") or [], {}
     if weeks:
         for sh in SHARDS:
@@ -335,8 +340,10 @@ def read_cardtrader(token, cards):
     out, skipped, done, via_cm = {}, 0, 0, 0
     for e in exps:
         if time.time() - t0 > CT_BUDGET:
+            global CT_PARTIAL
+            CT_PARTIAL = True
             print(f"CardTrader: tempo finito dopo {done} espansioni su {len(exps)}.")
-            problem(f"CardTrader troppo lento: letto solo {done} espansioni su {len(exps)}")
+            problem(f"CardTrader troppo lento: letto solo {done} espansioni su {len(exps)} (per le altre tengo le offerte di ieri)")
             break
         try:
             bps = ct_get(f"/blueprints/export?expansion_id={e['id']}", token)
@@ -345,6 +352,7 @@ def read_cardtrader(token, cards):
             print("CardTrader, espansione saltata:", e.get("code"), err)
             continue
         done += 1
+        CT_READ.add((e.get("code") or "").lower())
         bp = {b["id"]: b for b in bps}
         for bid, lst in prods.items():
             b = bp.get(int(bid))
@@ -684,8 +692,29 @@ def main():
             sys.exit("Troppo poche carte: qualcosa non va, non pubblico.")
     else:
         cur, info = read_mtg(a, cur_only=False)
+        if CT_PARTIAL:
+            fill_ct_from_prev(cur, info, hist)
     a.prev_game = prev_game
     build_archive(a, today, old_days, hist, old_weeks, wk, cur, info)
+
+
+def fill_ct_from_prev(cur, info, hist):
+    """CardTrader lento (Magic): per le carte delle espansioni non lette oggi tiene le offerte EX+ di ieri,
+    invece di lasciarle senza prezzo CardTrader fino al giorno dopo."""
+    n = 0
+    for cid, c in cur.items():
+        if cid.startswith("cm-") or c.get("ctn") or cid not in info or info[cid][1].lower() in CT_READ:
+            continue
+        h, ctn = hist.get(cid), PREV_CTN.get(cid)
+        if not h or not ctn:
+            continue
+        last = {k: (h.get(k) or [None])[-1] for k in ("x", "y", "m", "n", "o", "p")}
+        if last["x"] is None and last["y"] is None:
+            continue
+        c["x"], c["y"], c["m"], c["n"], c["o"], c["p"] = (last[k] for k in ("x", "y", "m", "n", "o", "p"))
+        c["ctn"] = ctn
+        n += 1
+    print(f"CardTrader: tenute le offerte di ieri per {n} edizioni delle espansioni non lette oggi.")
 
 
 PRODUCTS_NONSINGLES = "https://downloads.s3.cardmarket.com/productCatalog/productList/products_nonsingles_{cm}.json"
