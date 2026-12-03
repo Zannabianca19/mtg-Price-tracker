@@ -117,6 +117,9 @@ def http(url, dest=None, tries=4):
             if e.code == 404:
                 raise
             err = e
+            if e.code == 429:   # troppe richieste insieme: si aspetta di più
+                time.sleep(20 * (k + 1))
+                continue
         except Exception as e:  # rete instabile: riprova
             err = e
         time.sleep(5 * (k + 1))
@@ -633,7 +636,7 @@ def restore(prev_game, out):
     names = ["meta.json", "market.json", "market-top.json", "movers.json", "catalog.json", "names.json", "reprints.json", "ristampe.json", "news.json", "legal.json"] + [f"{d}/{sh}.json" for d in ("a", "h") for sh in SHARDS]
     if meta.get("weeks"):
         names += [f"w/{sh}.json" for sh in SHARDS]
-    # molti file alla volta (prima uno per volta: con 13 giochi la copia durava oltre 20 minuti).
+    # 4 file alla volta (prima uno per volta: con 13 giochi la copia durava oltre 20 minuti).
     # Un file che non c'è (404) si salta; qualsiasi altro errore ferma la copia di questo gioco, così uno storico
     # incompleto non viene mai pubblicato al posto di quello buono.
     import concurrent.futures
@@ -648,7 +651,7 @@ def restore(prev_game, out):
         os.makedirs(os.path.dirname(os.path.join(out, n)) or out, exist_ok=True)
         with open(os.path.join(out, n), "wb") as f:
             f.write(data)
-    with concurrent.futures.ThreadPoolExecutor(16) as ex:
+    with concurrent.futures.ThreadPoolExecutor(4) as ex:   # 16 alla volta: GitHub rispondeva «troppe richieste» (429)
         for _ in ex.map(one, names):
             pass
     if os.path.exists(os.path.join(out, "market.json")) and not os.path.exists(os.path.join(out, "market-top.json")):

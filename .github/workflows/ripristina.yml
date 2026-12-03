@@ -1,0 +1,52 @@
+name: Ripristina i dati da una copia di sicurezza
+# Ripubblica il sito con la cartella data/ presa dalla copia di sicurezza (archivio-N) di un giro precedente.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Numero (id) del giro di GitHub che ha la copia buona"
+        required: true
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: archivio-*
+          merge-multiple: true
+          path: _site/data
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Controlla e copia il sito
+        run: |
+          for g in mtg op pk yg lo rb fb dg sw db vg so gd; do
+            n=$(ls _site/data/$g/h 2>/dev/null | wc -l); echo "$g: $n file"
+            [ "$n" -ge 200 ] || { echo "::error::$g: copia incompleta, non pubblico"; exit 1; }
+          done
+          cp -r "mtg-price-tracker github/site/." _site/
+          python "mtg-price-tracker github/scripts/condividi.py" _site || echo "::warning::pagine da condividere non create"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
