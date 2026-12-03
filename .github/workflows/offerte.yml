@@ -62,6 +62,7 @@ jobs:
           for g in mtg op pk yg lo rb fb dg; do python "$B" --game $g --copy --out _site/data --prev "$PREV"; done
           # giochi in raccolta (non ancora nel menu): si ripubblicano così lo storico non si perde
           for g in sw db vg so gd; do python "$B" --game $g --copy --out _site/data --prev "$PREV" || true; done
+          python "mtg-price-tracker github/scripts/resoconto.py" --data _site/data --prev "$PREV" || true
           for g in mtg pk yg op dg lo rb fb; do curl -sf "$PREV/$g/official.json" -o _site/data/$g/official.json || rm -f _site/data/$g/official.json; done
           python "mtg-price-tracker github/scripts/offerte.py" --data _site/data
 

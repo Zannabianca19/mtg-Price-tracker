@@ -134,6 +134,12 @@ jobs:
           echo "problemi=$n" >> "$GITHUB_OUTPUT"
           { echo "testo<<FINE"; [ -f "$CHECK_FILE" ] && cat "$CHECK_FILE"; echo "FINE"; } >> "$GITHUB_OUTPUT"
 
+      # resoconto dell'affidabilità dei dati (pagina resoconto.html): non blocca mai la pubblicazione
+      - name: Resoconto dei dati
+        env:
+          PREV: ${{ steps.pages.outputs.base_url }}/data
+        run: python "mtg-price-tracker github/scripts/resoconto.py" --data _site/data --prev "$PREV" || echo "::warning::resoconto non aggiornato"
+
       - name: Copia il sito
         run: |
           cp -r "mtg-price-tracker github/site/." _site/
