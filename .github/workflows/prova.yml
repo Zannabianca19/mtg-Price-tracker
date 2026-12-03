@@ -30,4 +30,4 @@ jobs:
           case "${{ inputs.gioco }}" in fb|dg) [ -s _s/data/${{ inputs.gioco }}/market.json ] || CARDTRADER_TOKEN="${{ secrets.CARDTRADER_TOKEN }}" python "mtg-price-tracker github/scripts/build.py" --game ${{ inputs.gioco }} --out _s/data;; esac
           cd _s && (python3 "$GITHUB_WORKSPACE/mtg-price-tracker github/scripts/serve_prova.py" >/tmp/srv.txt 2>&1 &) && sleep 2
           pip install -q playwright
-          FOTO="${{ inputs.foto }}" python "$GITHUB_WORKSPACE/mtg-price-tracker github/scripts/${{ inputs.script }}.py" ${{ inputs.gioco }}
+          LINGUA=it FOTO="${{ inputs.foto }}" python "$GITHUB_WORKSPACE/mtg-price-tracker github/scripts/${{ inputs.script }}.py" ${{ inputs.gioco }}
