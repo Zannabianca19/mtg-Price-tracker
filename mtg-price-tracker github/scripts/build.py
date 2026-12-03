@@ -633,14 +633,24 @@ def restore(prev_game, out):
     names = ["meta.json", "market.json", "market-top.json", "movers.json", "catalog.json", "names.json", "reprints.json", "ristampe.json", "news.json", "legal.json"] + [f"{d}/{sh}.json" for d in ("a", "h") for sh in SHARDS]
     if meta.get("weeks"):
         names += [f"w/{sh}.json" for sh in SHARDS]
-    for n in names:
+    # molti file alla volta (prima uno per volta: con 13 giochi la copia durava oltre 20 minuti).
+    # Un file che non c'è (404) si salta; qualsiasi altro errore ferma la copia di questo gioco, così uno storico
+    # incompleto non viene mai pubblicato al posto di quello buono.
+    import concurrent.futures
+
+    def one(n):
         try:
             data = http(prev_game + "/" + n)
-        except urllib.error.HTTPError:
-            continue
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return
+            raise
         os.makedirs(os.path.dirname(os.path.join(out, n)) or out, exist_ok=True)
         with open(os.path.join(out, n), "wb") as f:
             f.write(data)
+    with concurrent.futures.ThreadPoolExecutor(16) as ex:
+        for _ in ex.map(one, names):
+            pass
     if os.path.exists(os.path.join(out, "market.json")) and not os.path.exists(os.path.join(out, "market-top.json")):
         write_market_top(out)   # la prima volta (o se manca) si ricava dall'elenco completo
     print(f"Ripubblicati i dati di ieri ({meta.get('updated')}) da {prev_game}.")
