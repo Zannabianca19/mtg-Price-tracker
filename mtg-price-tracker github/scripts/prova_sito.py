@@ -41,6 +41,8 @@ with sync_playwright() as p:
     for name, vp, scroll in SHOTS:
         ctx = b.new_context(viewport=vp, device_scale_factor=1, color_scheme="dark" if "scuro" in name else "light")
         ctx.add_init_script("try{if(!%s)localStorage.setItem('pc-masc-off','1')}catch(e){}" % ("true" if "holo" in name else "false"))
+        if os.environ.get("LINGUA"):
+            ctx.add_init_script("try{localStorage.setItem('pc-lang','%s')}catch(e){}" % os.environ["LINGUA"])
         pg = ctx.new_page()
         pg.goto(f"http://localhost:8765/index.html?g={games[0]}")
         try:
