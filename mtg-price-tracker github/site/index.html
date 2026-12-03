@@ -655,6 +655,7 @@ td.dv{white-space:nowrap}td.dv label{display:inline-flex;gap:6px;align-items:cen
 td.dv small{display:block;color:var(--mute)}td.dv .cmw{color:var(--mute)}
 
 .hcta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}.hcta .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:700;text-decoration:none}.hcta .btn:not(.main){background:color-mix(in srgb,var(--matInk,#fff) 10%,transparent);color:var(--matInk,#fff);border:1.5px solid color-mix(in srgb,var(--matInk,#fff) 35%,transparent)}
+small.lo.sell{white-space:normal;overflow-wrap:anywhere}
 </style>
 <script>{let q=0;const lab=()=>{q=0;for(const c of document.querySelectorAll('.stack td')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table').rows[0].cells[i]?.textContent||'';if(c.dataset.l!==t)c.dataset.l=t}};
 new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>setTimeout(lab,0))}).observe(document,{childList:true,subtree:true,characterData:true})}</script>
@@ -2333,7 +2334,7 @@ function days(s){
 function valChart(rows){
   const box=$('#valBox');box.hidden=!rows.length;if(!box.open||!rows.length)return;
   const all=new Set();const ser=[];
-  for(const r of rows){const h=r.c.h||{},ks=Object.keys(h).filter(k=>h[k]!=null).sort();if(!ks.length)continue;ks.forEach(k=>all.add(k));ser.push({h,ks,q:r.c.qty??1})}
+  for(const r of rows){const h=r.s&&r.s.length?Object.fromEntries(r.s):(r.c.h||{}),ks=Object.keys(h).filter(k=>h[k]!=null).sort();if(!ks.length)continue;ks.forEach(k=>all.add(k));ser.push({h,ks,q:r.c.qty??1})}
   const ds=[...all].sort().slice(-90);
   const v=ds.map(d=>{let t=0;for(const x of ser){let p=x.h[d];if(p==null){let b=null;for(const k of x.ks){if(k<=d)b=k;else break}p=x.h[b??x.ks[0]]}t+=p*x.q}return[d,Math.round(t*100)/100]});
   const last=v.length?v[v.length-1][1]:0;
@@ -2346,7 +2347,7 @@ $('#valBox').addEventListener('toggle',()=>{if($('#valBox').open)render()});
 /* ---- la collezione: il valore di tutte le carte che hai (copie > 0), di tutti i giochi, senza filtri ---- */
 function valSeries(rows){
   const all=new Set(),ser=[];
-  for(const r of rows){const h=r.c.h||{},ks=Object.keys(h).filter(k=>h[k]!=null).sort();if(!ks.length)continue;ks.forEach(k=>all.add(k));ser.push({h,ks,q:r.c.qty??1})}
+  for(const r of rows){const h=r.s&&r.s.length?Object.fromEntries(r.s):(r.c.h||{}),ks=Object.keys(h).filter(k=>h[k]!=null).sort();if(!ks.length)continue;ks.forEach(k=>all.add(k));ser.push({h,ks,q:r.c.qty??1})}
   return[...all].sort().slice(-90).map(d=>{let t=0;for(const x of ser){let p=x.h[d];if(p==null){let b=null;for(const k of x.ks){if(k<=d)b=k;else break}p=x.h[b??x.ks[0]]}t+=p*x.q}return[d,Math.round(t*100)/100]});
 }
 let COLL=null;
@@ -2357,9 +2358,8 @@ async function collImage(){const c=COLL;if(!c)return null;const W=1080,H=1350,cv
   const rg=x.createRadialGradient(W*.85,H*.1,0,W*.85,H*.1,W*.8);rg.addColorStop(0,tag+'44');rg.addColorStop(1,'transparent');x.fillStyle=rg;x.fillRect(0,0,W,H);
   const F=(w,s)=>w+' '+s+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   /* logo */
-  x.save();x.translate(90,96);x.strokeStyle=tag;x.lineWidth=7;x.lineJoin='round';x.lineCap='round';x.beginPath();x.roundRect(0,0,52,74,10);x.stroke();
-  x.beginPath();x.moveTo(11,52);x.lineTo(23,39);x.lineTo(31,45);x.lineTo(43,29);x.stroke();x.beginPath();x.moveTo(33,28);x.lineTo(44,27);x.lineTo(45,38);x.stroke();x.restore();
-  x.fillStyle='#fff';x.font=F(800,46);x.fillText('TCG',168,150);const w1=x.measureText('TCG ').width;x.fillStyle=tag;x.fillText('Trend',168+w1,150);
+  x.save();x.translate(90,96);x.scale(74/504,74/504);x.translate(-60,-4);x.strokeStyle=tag;x.fillStyle=tag;x.lineJoin='round';x.lineCap='round';x.lineWidth=18;x.beginPath();x.roundRect(77,21,358,470,40);x.stroke();x.lineWidth=36.0;x.stroke(new Path2D('M184 428 L234.0 311.0 L174.66 179.42000000000002'));x.lineWidth=36.0;x.stroke(new Path2D('M234.0 311.0 Q275.9 211.4 336.8 122.9'));x.lineWidth=4;{const p=new Path2D('M379.8 60.3 Q353.2 124.8 352.4 192.0 L339.1 119.6 L266.7 133.0 Q329.2 108.3 379.8 60.3 Z');x.fill(p);x.stroke(p)}x.restore();
+  x.fillStyle='#fff';x.font=F(700,46);x.fillText('TCG',168,150);const w1=x.measureText('TCG').width;x.fillStyle=tag;x.fillText('Fork',168+w1,150);
   x.fillStyle='rgba(255,255,255,.75)';x.font=F(500,44);x.fillText(tr('La mia collezione vale'),90,330);
   x.fillStyle='#fff';let fs=150;x.font=F(800,fs);const big=eur(c.tot);while(x.measureText(big).width>W-180&&fs>60){fs-=6;x.font=F(800,fs)}x.fillText(big,86,330+fs*.95);
   let y=330+fs*.95+100,px=90,rowUsed=false;const pill=(lab,d)=>{if(d==null)return;const base=c.tot-d,pc=base>0?d/base*100:null,t=eurTxt(d)+(pc!=null?'  '+pctTxt(pc):'');
