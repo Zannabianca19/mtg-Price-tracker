@@ -13,7 +13,9 @@ pubblico non mostra chi usa il bot né cosa segue.
 Uso: python telegram_bot.py --state stato.bin --data https://.../data --site https://.../
 Variabili: TELEGRAM_TOKEN (obbligatoria), TG_API (solo per le prove, sostituisce https://api.telegram.org).
 """
-import argparse, base64, hashlib, html, json, os, sys, time, urllib.error, urllib.parse, urllib.request, zlib
+import argparse, base64, datetime, hashlib, html, json, os, sys, time, urllib.error, urllib.parse, urllib.request, zlib
+
+from zoneinfo import ZoneInfo
 
 from cryptography.fernet import Fernet, InvalidToken
 
@@ -222,7 +224,12 @@ def handle_updates(st, site):
             continue
         key = str(chat)
         cmd = text.split()[0].split("@")[0].lower() if text.startswith("/") else ""
-        if cmd == "/stop":
+        arg = text.split()[1].lower() if len(text.split()) > 1 else ""
+        if cmd == "/start" and arg == "occasioni":     # link «Attiva su Telegram» della pagina personale
+            cmd, arg = "/occasioni", ""
+        if cmd == "/occasioni":
+            occasioni_cmd(st, key, chat, arg, site)
+        elif cmd == "/stop":
             st["chats"].pop(key, None)
             send(chat, "Fatto: non ti scrivo più e ho dimenticato la tua lista. Per ricominciare, rimandami il messaggio dal sito.")
         elif cmd in ("/start", "/aiuto", "/help"):
@@ -247,6 +254,81 @@ def handle_updates(st, site):
                 st["chats"][key] = {"cards": cards, "sent": keep, "ct": keep_ct, "since": time.strftime("%Y-%m-%d")}
                 send(chat, "Lista ricevuta. " + describe(cards) +
                      "\n\nTi scrivo quando una scende sotto l'obiettivo. Per cambiarla, rimandami il messaggio dal sito.")
+
+
+# ---------- occasioni CardTrader (pagina personale mie-occasioni.html, solo per il proprietario) ----------
+OCC_PAGE = "mie-occasioni.html"
+
+
+def occasioni_cmd(st, key, chat, arg, site):
+    """/occasioni attiva gli avvisi per la prima chat che lo chiede (il proprietario); /occasioni stop li spegne."""
+    occ = st.get("occ") or {}
+    owner = occ.get("chat")
+    if owner and owner != key:
+        send(chat, "Questa funzione è privata.")
+        return
+    if arg in ("stop", "off", "basta"):
+        occ["on"] = False
+        st["occ"] = occ
+        send(chat, "Fatto: niente più avvisi sulle occasioni CardTrader. Per riattivarli scrivi /occasioni.")
+        return
+    first = not owner
+    occ.update({"chat": key, "on": True})
+    st["occ"] = occ
+    send(chat, ("Attivato. " if first else "Già attivo. ") +
+         "Ti scrivo a ogni aggiornamento di CardTrader con le carte EX+ che lì costano meno che su Cardmarket "
+         f"(prima quelle nuove o scese di prezzo).\nPagina: {html.escape(site + OCC_PAGE)}\nPer spegnere: /occasioni stop")
+
+
+def notify_occasioni(st, base, site):
+    """Un messaggio al proprietario per ogni nuovo aggiornamento di data/ct-occasioni.json."""
+    occ = st.get("occ") or {}
+    if not occ.get("chat") or not occ.get("on"):
+        return 0
+    try:
+        if base.startswith("http"):
+            with urllib.request.urlopen(f"{base.rstrip('/')}/ct-occasioni.json?v={int(time.time())}", timeout=60) as r:
+                j = json.loads(r.read())
+        else:
+            with open(os.path.join(base, "ct-occasioni.json")) as f:
+                j = json.load(f)
+    except Exception as e:
+        print(f"Occasioni non lette ({type(e).__name__})")
+        return 0
+    at = j.get("at")
+    if not at or occ.get("at") == at:
+        return 0
+    fx = {k: i for i, k in enumerate(j.get("fields") or [])}
+    cards = j.get("cards") or []
+    if not fx:
+        occ["at"] = at
+        return 0
+    v = lambda x, k: x[fx[k]] if fx.get(k) is not None and fx[k] < len(x) else None
+    new = [x for x in cards if v(x, "new")]
+    new.sort(key=lambda x: -(v(x, "save") or 0))
+    best = new or sorted(cards, key=lambda x: -(v(x, "save") or 0))
+    try:
+        t = datetime.datetime.strptime(j.get("ctAt") or at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+        ora = t.astimezone(ZoneInfo("Europe/Rome")).strftime("%d/%m alle %H:%M")
+    except Exception:
+        ora = ""
+    lines = []
+    for x in best[:12]:
+        g, foil = v(x, "g"), v(x, "foil")
+        lab = html.escape(str(v(x, "name"))) + (" (foil)" if foil else "") + ("" if g == "mtg" else f" · {GAMES.get(g, g)}")
+        lines.append(f'• <a href="https://www.cardtrader.com/cards/{int(v(x, "bp"))}">{lab}</a>: <b>{eur(v(x, "ct") / 100)}</b> '
+                     f'(Cardmarket {eur(v(x, "cm") / 100)}, −{eur(v(x, "save") / 100)})')
+    head = (f"🟢 <b>Occasioni CardTrader</b>{' · ' + ora if ora else ''}\n"
+            f"{len(cards)} carte EX+ più convenienti che su Cardmarket" +
+            (f", <b>{len(new)} nuove o scese</b>." if new else ", nessuna nuova rispetto al giro prima.") +
+            ("\n\n" + ("Le migliori nuove:" if new else "Le migliori:") + "\n" + "\n".join(lines) if lines else ""))
+    r = send(int(occ["chat"]), head + f'\n\n<a href="{html.escape(site + OCC_PAGE)}">Apri la pagina</a> · /occasioni stop per spegnere')
+    if r.get("ok"):
+        occ["at"] = at
+        return 1
+    if r.get("error_code") in (400, 403):
+        occ["on"] = False
+    return 0
 
 
 def ct_min(rec, foil):
@@ -327,6 +409,8 @@ def main():
     st = load_state(a.state)
     handle_updates(st, site)
     n = 0 if a.no_check else check_prices(st, Prices(a.data), site)
+    if not a.no_check:
+        n += notify_occasioni(st, a.data, site)
     save_state(a.state, st)
     print(f"Chat con una lista: {len(st['chats'])} · avvisi mandati: {n}")
 

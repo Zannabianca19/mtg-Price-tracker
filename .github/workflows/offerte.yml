@@ -65,6 +65,8 @@ jobs:
           python "mtg-price-tracker github/scripts/resoconto.py" --data _site/data --prev "$PREV" || true
           for g in mtg pk yg op dg lo rb fb; do curl -sf "$PREV/$g/official.json" -o _site/data/$g/official.json || rm -f _site/data/$g/official.json; done
           python "mtg-price-tracker github/scripts/offerte.py" --data _site/data
+          # pagina personale mie-occasioni.html: le carte EX+ che su CardTrader costano meno che su Cardmarket
+          python "mtg-price-tracker github/scripts/occasioni_ct.py" --data _site/data --prev "$PREV" || echo "::warning::occasioni CardTrader non aggiornate"
 
       - name: Copia il sito
         if: steps.busy.outputs.skip == '0'

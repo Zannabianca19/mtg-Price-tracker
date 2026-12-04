@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3046">
+<title>Le mie occasioni CardTrader · TCGFork</title>
+<!-- Pagina personale di Stefano: non è nel menu del sito, né nelle pagine da condividere, né su Google.
+     Legge data/ct-occasioni.json (scripts/occasioni_ct.py), rifatto a ogni aggiornamento delle offerte CardTrader. -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#13161a);--card:light-dark(#fff,#1b1f25);--ink:light-dark(#1a1c20,#e8eaee);
+  --mute:light-dark(#5d6470,#9aa2ae);--line:light-dark(#d9dde3,#2c323b);--soft:light-dark(#f4f5f7,#22272e);--blue:light-dark(#0e68ab,#62aee8);
+  --up:light-dark(#00733e,#3cc47c);--mat:#0f3046;--matInk:#e6eef4;--matMute:#9fb6c7;--tag:#f7d046}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--blue)}
+header{background:var(--mat);color:var(--matInk);padding:18px 16px 16px}
+header .in,main{max-width:1100px;margin:0 auto}
+h1{margin:0;font-size:22px;line-height:1.2}
+.sub{margin:4px 0 0;color:var(--matMute);font-size:13.5px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat{background:#ffffff12;border:1px solid #ffffff1f;border-radius:10px;padding:6px 10px;font-size:13px;color:var(--matMute)}
+.stat b{display:block;font-size:18px;color:var(--matInk)}.stat.new b{color:var(--tag)}
+main{padding:14px 12px 60px}
+.bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.bar label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+.bar input[type=search],.bar input[type=number],.bar select{font:inherit;font-size:15px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);width:100%}
+.bar .chk{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);padding-top:16px}
+.bar .chk input{width:18px;height:18px;flex:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.tabs button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;white-space:nowrap;cursor:pointer}
+.tabs button.on{background:var(--mat);border-color:var(--mat);color:var(--matInk)}
+.tabs button small{color:var(--mute);margin-left:3px}.tabs button.on small{color:var(--matMute)}
+.note{color:var(--mute);font-size:13px;margin:8px 2px}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.it{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.it.nw{border-color:var(--tag);box-shadow:0 0 0 1px var(--tag) inset}
+.it img,.it .ph{width:52px;height:72px;border-radius:4px;object-fit:cover;background:var(--soft)}
+.nm{font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.nm a{color:var(--ink);text-decoration:none}
+.meta{font-size:12.5px;color:var(--mute);margin-top:2px}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 5px;margin-right:4px;vertical-align:1px}
+.pill.g{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.pill.f{background:linear-gradient(90deg,#f6d36588,#a6c1ee88,#fbc2eb88);color:var(--ink)}
+.pill.n{background:var(--tag);color:#1a1c20}
+.pr{font-size:13px;margin-top:4px;display:flex;gap:4px 12px;flex-wrap:wrap}
+.pr a{text-decoration:none;font-weight:700}.pr .cm{color:var(--mute)}
+.sv{text-align:right;white-space:nowrap}
+.sv b{display:block;color:var(--up);font-size:17px}.sv small{color:var(--mute);font-size:12px}
+.more{display:block;margin:14px auto;font:inherit;padding:9px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tg{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.tg h2{font-size:16px;margin:0 0 6px}.tg p{margin:6px 0}
+.tg a.btn{display:inline-block;background:var(--mat);color:var(--matInk);text-decoration:none;border-radius:9px;padding:8px 14px;font-weight:700}
+code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+@media(min-width:760px){.it{grid-template-columns:52px 1fr 150px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Le mie occasioni CardTrader</h1>
+  <p class="sub" id="sub">Carico…</p>
+  <div class="stats" id="stats"></div>
+</div></header>
+<main>
+  <div class="bar">
+    <label>Cerca carta<input type="search" id="q" placeholder="Nome o set" autocomplete="off"></label>
+    <label>Ordina per<select id="ord"><option value="save">Risparmio in euro</option><option value="pct">Risparmio in %</option><option value="ct">Prezzo CardTrader</option><option value="new">Prima le nuove</option></select></label>
+    <label>Risparmio minimo (€)<input type="number" id="minS" min="0" step="0.5" value="1" inputmode="decimal"></label>
+    <label>Risparmio minimo (%)<input type="number" id="minP" min="0" max="90" step="5" value="10" inputmode="numeric"></label>
+    <label>Prezzo massimo (€)<input type="number" id="maxP" min="0" step="5" placeholder="nessuno" inputmode="decimal"></label>
+    <label class="chk"><input type="checkbox" id="onlyNew"> Solo nuove o scese</label>
+    <label class="chk"><input type="checkbox" id="multi"> Solo con almeno 3 offerte EX+</label>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <p class="note" id="cnt"></p>
+  <div class="list" id="list"></div>
+  <button class="more" id="more" hidden>Mostra altre</button>
+
+  <section class="tg">
+    <h2>Avvisi su Telegram</h2>
+    <p>A ogni aggiornamento di CardTrader il bot ti scrive quante occasioni ci sono e quali sono nuove, con il link a questa pagina.</p>
+    <p><a class="btn" href="https://t.me/TCGTrendBot?start=occasioni" target="_blank" rel="noopener">Attiva su Telegram</a></p>
+    <p class="note">Se l'app non parte da sola, scrivi al bot <code>/occasioni</code>. Si attiva solo per la prima chat che lo chiede (la tua); per spegnerlo <code>/occasioni stop</code>.</p>
+  </section>
+  <p class="note">Confronto: copia EX+ più economica su CardTrader (con CardTrader Zero) contro il più basso tra tendenza e prezzo minimo di Cardmarket. Le copie migliori vanno via in fretta: controlla sempre l'offerta prima di comprare.</p>
+</main>
+<script>
+const NAMES={mtg:'Magic',op:'One Piece',pk:'Pokémon',yg:'Yu-Gi-Oh!',lo:'Lorcana',rb:'Riftbound',fb:'Flesh and Blood',dg:'Digimon'};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=c=>c==null?'—':(c/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const when=s=>{if(!s)return'—';const d=new Date(s);return isNaN(d)?s:d.toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+let D=null,F={},GAME='all',SHOW=60;
+const S={get(k,d){try{const v=localStorage.getItem('occ-'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('occ-'+k,JSON.stringify(v))}catch{}}};
+const img=r=>{if(r.g==='mtg'&&UUID.test(r.id))return'https://cards.scryfall.io/small/front/'+r.id[0]+'/'+r.id[1]+'/'+r.id+'.jpg';
+  const p=r.img;if(!p||/\/fallbacks\//.test(p))return'';return /^https?:/.test(p)?p:((D.games[r.g]||{}).img||'')+p};
+
+function filtered(){
+  const q=$('#q').value.trim().toLowerCase(),minS=(+$('#minS').value||0)*100,minP=(+$('#minP').value||0)/100,maxP=$('#maxP').value?+$('#maxP').value*100:Infinity,
+    onlyNew=$('#onlyNew').checked,multi=$('#multi').checked;
+  return D.rows.filter(r=>r.save>=minS&&r.save>=r.cm*minP&&r.ct<=maxP&&(!onlyNew||r.new)&&(!multi||r.offers>=3)&&(!q||(r.name+' '+r.set).toLowerCase().includes(q)));
+}
+function render(){
+  const base=filtered(),per={};for(const r of base)per[r.g]=(per[r.g]||0)+1;
+  $('#tabs').innerHTML=['all',...Object.keys(NAMES).filter(g=>D.games[g])].map(g=>'<button data-g="'+g+'"'+(g===GAME?' class="on"':'')+'>'+esc(g==='all'?'Tutti':NAMES[g])+'<small>'+(g==='all'?base.length:(per[g]||0))+'</small></button>').join('');
+  let l=GAME==='all'?base:base.filter(r=>r.g===GAME);const o=$('#ord').value;
+  l=[...l].sort(o==='pct'?(a,b)=>b.save/b.cm-a.save/a.cm:o==='ct'?(a,b)=>a.ct-b.ct:o==='new'?(a,b)=>b.new-a.new||b.save-a.save:(a,b)=>b.save-a.save);
+  $('#cnt').textContent=l.length?l.length+' carte'+(l.length>SHOW?', ne mostro '+SHOW:''):'';
+  $('#list').innerHTML=l.length?l.slice(0,SHOW).map(r=>{const im=img(r),pc=Math.round(r.save/r.cm*100);
+    return'<div class="it'+(r.new?' nw':'')+'">'+(im?'<img loading="lazy" src="'+esc(im)+'" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'ph\'}))">':'<div class="ph"></div>')+
+    '<div><div class="nm"><a href="https://www.cardtrader.com/cards/'+r.bp+'" target="_blank" rel="noopener">'+esc(r.name)+'</a></div>'+
+    '<div class="meta">'+(r.new?'<span class="pill n">nuova</span>':'')+'<span class="pill g">'+esc(NAMES[r.g])+'</span>'+(r.foil?'<span class="pill f">foil</span>':'')+esc(r.set)+(r.cn?' #'+esc(r.cn):'')+'</div>'+
+    '<div class="pr"><a href="https://www.cardtrader.com/cards/'+r.bp+'" target="_blank" rel="noopener">CardTrader EX+ '+esc(eur(r.ct))+'</a>'+
+    (r.offers?'<span class="cm">'+r.offers+' offert'+(r.offers==1?'a':'e')+(r.ct3&&r.offers>=3?' · media 3: '+esc(eur(r.ct3)):'')+'</span>':'')+
+    (r.cmUrl?'<a class="cm" href="'+esc(r.cmUrl)+'" target="_blank" rel="noopener">Cardmarket '+esc(eur(r.cm))+'</a>':'<span class="cm">Cardmarket '+esc(eur(r.cm))+'</span>')+'</div></div>'+
+    '<div class="sv"><b>−'+esc(eur(r.save))+'</b><small>−'+pc+'%</small></div></div>'}).join(''):'<p class="note">Nessuna carta con questi filtri.</p>';
+  $('#more').hidden=l.length<=SHOW;
+}
+function save(){for(const k of['minS','minP','maxP'])S.set(k,$('#'+k).value);for(const k of['onlyNew','multi'])S.set(k,$('#'+k).checked);S.set('ord',$('#ord').value);S.set('g',GAME)}
+async function init(){
+  for(const k of['minS','minP','maxP']){const v=S.get(k,null);if(v!=null)$('#'+k).value=v}
+  for(const k of['onlyNew','multi'])$('#'+k).checked=S.get(k,false);$('#ord').value=S.get('ord','save');GAME=S.get('g','all');
+  try{const r=await fetch('data/ct-occasioni.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;D=await r.json()}
+  catch{$('#sub').textContent='Le occasioni arrivano con il prossimo aggiornamento di CardTrader.';return}
+  const f=D.fields;D.rows=D.cards.map(a=>Object.fromEntries(f.map((k,i)=>[k,a[i]])));
+  if(GAME!=='all'&&!D.games[GAME])GAME='all';
+  $('#sub').textContent='Ultimo aggiornamento CardTrader: '+when(D.ctAt)+' · tutti i giochi';
+  $('#stats').innerHTML='<div class="stat"><b>'+D.rows.length+'</b>carte più convenienti</div><div class="stat new"><b>'+(D.first?'—':D.new)+'</b>nuove o scese</div><div class="stat"><b>'+esc(eur(D.rows[0]?D.rows[0].save:null))+'</b>risparmio più alto</div>';
+  render();
+}
+for(const id of['q','minS','minP','maxP','onlyNew','multi','ord'])$('#'+id).addEventListener('input',()=>{SHOW=60;save();render()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;GAME=b.dataset.g;SHOW=60;save();render()});
+$('#more').addEventListener('click',()=>{SHOW+=60;render()});
+init();
+</script>
+</body>
+</html>
