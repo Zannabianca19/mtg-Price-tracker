@@ -5,12 +5,11 @@ run-name: "Ricontrollo offerte"
 # I prezzi Cardmarket e lo storico restano quelli dell'aggiornamento della sera (archivio.yml).
 on:
   schedule:
-    # una volta all'ora dalle 6:37 alle 0:37 ora italiana, con o senza ora legale: il cron (in UTC) copre le due stagioni
-    # e il primo passo salta i giri fuori orario. CardTrader: ogni giro sono circa 2.000-2.300 richieste, 6 al secondo
-    # (il suo limite è 10), in 6-7 minuti.
-    - cron: "37 4-23 * * *"
-    # riserva: GitHub a volte salta o ritarda molto i giri programmati; 30 minuti dopo si riparte, ma solo se il giro
-    # di quell'ora non c'è stato
+    # Il giro di ogni ora (minuto 37, dalle 6:37 alle 0:37 ora italiana) lo avvia cron-job.org con una chiamata
+    # workflow_dispatch: i giri programmati di GitHub vengono spesso saltati o partono in grande ritardo.
+    # CardTrader: ogni giro sono circa 2.000-2.300 richieste, 6 al secondo (il suo limite è 10), in 6-7 minuti.
+    # Riserva: se il giro di quell'ora non c'è stato, GitHub ne fa partire uno al minuto 7 dell'ora dopo
+    # (con o senza ora legale: il cron in UTC copre le due stagioni, il primo passo salta quelli fuori orario).
     - cron: "7 4-23 * * *"
   workflow_dispatch:
     inputs:
