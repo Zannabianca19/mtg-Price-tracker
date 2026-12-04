@@ -302,7 +302,9 @@ def notify_occasioni(st, base, site):
     except Exception as e:
         print(f"Occasioni non lette ({type(e).__name__})")
         return 0
-    at = j.get("at")
+    # un messaggio per ogni lettura nuova di CardTrader (ctAt), non per ogni ripubblicazione del sito: le ripubblicazioni
+    # dopo una modifica rifanno il file con gli stessi dati. L'aggiornamento della sera conta come lettura a sé.
+    at = (j.get("ctAt") or j.get("at") or "") + ("|sera" if j.get("sera") else "")
     if not at or occ.get("at") == at:
         return 0
     fx = {k: i for i, k in enumerate(j.get("fields") or [])}
@@ -315,7 +317,7 @@ def notify_occasioni(st, base, site):
     try:
         t = datetime.datetime.strptime(j.get("ctAt") or at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
         ora = t.astimezone(ZoneInfo("Europe/Rome")).strftime("%d/%m alle %H:%M")
-        ora_sola = datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(
+        ora_sola = datetime.datetime.strptime(j.get("at"), "%Y-%m-%dT%H:%M:%SZ").replace(
             tzinfo=datetime.timezone.utc).astimezone(ZoneInfo("Europe/Rome")).strftime("%H:%M")
     except Exception:
         ora, ora_sola = "", ""
