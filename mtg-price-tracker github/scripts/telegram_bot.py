@@ -258,6 +258,12 @@ def handle_updates(st, site):
 
 # ---------- occasioni CardTrader (pagina personale mie-occasioni.html, solo per il proprietario) ----------
 OCC_PAGE = "mie-occasioni.html"
+QUIET = (23, 8)   # ore italiane senza messaggi (dalle 23 alle 8): le novità della notte arrivano insieme al mattino
+
+
+def quiet_now():
+    h = datetime.datetime.now(ZoneInfo("Europe/Rome")).hour
+    return h >= QUIET[0] or h < QUIET[1]
 
 
 def occasioni_cmd(st, key, chat, arg, site):
@@ -304,7 +310,16 @@ def notify_occasioni(st, base, site):
         occ["at"] = at
         return 0
     v = lambda x, k: x[fx[k]] if fx.get(k) is not None and fx[k] < len(x) else None
-    new = [x for x in cards if v(x, "new")]
+    kof = lambda x: f'{v(x, "g")}|{v(x, "id")}|{v(x, "foil")}'
+    if quiet_now():
+        # di notte niente messaggi: mi segno le novità e le mando con il primo aggiornamento del mattino
+        pend = set(occ.get("pend") or [])
+        pend.update(kof(x) for x in cards if v(x, "new"))
+        occ["pend"] = sorted(pend)[:3000]
+        occ["at"] = at
+        return 0
+    pend = set(occ.get("pend") or [])
+    new = [x for x in cards if v(x, "new") or kof(x) in pend]
     new.sort(key=lambda x: -(v(x, "save") or 0))
     best = new or sorted(cards, key=lambda x: -(v(x, "save") or 0))
     try:
@@ -321,10 +336,12 @@ def notify_occasioni(st, base, site):
     head = (f"🟢 <b>Occasioni CardTrader</b>{' · ' + ora if ora else ''}\n"
             f"{len(cards)} carte EX+ più convenienti che su Cardmarket" +
             (f", <b>{len(new)} nuove o scese</b>." if new else ", nessuna nuova rispetto al giro prima.") +
+            ("\n(comprese quelle uscite stanotte)" if pend else "") +
             ("\n\n" + ("Le migliori nuove:" if new else "Le migliori:") + "\n" + "\n".join(lines) if lines else ""))
     r = send(int(occ["chat"]), head + f'\n\n<a href="{html.escape(site + OCC_PAGE)}">Apri la pagina</a> · /occasioni stop per spegnere')
     if r.get("ok"):
         occ["at"] = at
+        occ.pop("pend", None)
         return 1
     if r.get("error_code") in (400, 403):
         occ["on"] = False
