@@ -5,8 +5,9 @@ run-name: "Ricontrollo offerte"
 # I prezzi Cardmarket e lo storico restano quelli dell'aggiornamento della sera (archivio.yml).
 on:
   schedule:
-    # ore italiane d'inverno (con l'ora legale un'ora dopo): 8:37, 11:37, 13:37, 15:37, 19:37, 22:37
-    - cron: "37 7,10,12,14,18,21 * * *"
+    # una volta all'ora, ore italiane d'inverno dalle 6:37 alle 0:37 (con l'ora legale un'ora dopo).
+    # CardTrader: ogni giro sono al massimo ~2.200 richieste in 4-5 minuti, ben sotto i suoi limiti (10 al secondo).
+    - cron: "37 5-23 * * *"
   workflow_dispatch:
     inputs:
       prova:

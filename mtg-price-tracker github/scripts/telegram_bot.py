@@ -190,7 +190,7 @@ def welcome(site):
             "4. Incollalo qui e invialo.\n\n"
             "Comandi: /lista mostra cosa seguo · /stop smetto di scriverti.\n"
             "Ti avviso in due casi: quando il prezzo di Cardmarket scende sotto l'obiettivo (lo controllo la sera, dopo "
-            "l'aggiornamento dei prezzi) e quando su CardTrader compare una copia EX+ sotto l'obiettivo (lo controllo ogni 2-3 ore).")
+            "l'aggiornamento dei prezzi) e quando su CardTrader compare una copia EX+ sotto l'obiettivo (lo controllo ogni ora, dalle 6 a mezzanotte).")
 
 
 def card_link(site, c):
@@ -258,12 +258,13 @@ def handle_updates(st, site):
 
 # ---------- occasioni CardTrader (pagina personale mie-occasioni.html, solo per il proprietario) ----------
 OCC_PAGE = "mie-occasioni.html"
-QUIET = (23, 8)   # ore italiane senza messaggi (dalle 23 alle 8): le novità della notte arrivano insieme al mattino
+QUIET = (1, 6)    # ore italiane senza messaggi (dall'1 alle 6): le novità della notte arrivano insieme al mattino
 
 
 def quiet_now():
     h = datetime.datetime.now(ZoneInfo("Europe/Rome")).hour
-    return h >= QUIET[0] or h < QUIET[1]
+    a, b = QUIET
+    return a <= h < b if a < b else (h >= a or h < b)
 
 
 def occasioni_cmd(st, key, chat, arg, site):
@@ -357,7 +358,7 @@ def check_prices(st, prices, site):
     """Due avvisi con lo stesso prezzo obiettivo:
     - Cardmarket: una volta per carta e per giorno di prezzi (cambiano solo la sera);
     - CardTrader: quando compare una copia EX+ sotto l'obiettivo. Si ripete solo se ne compare una ancora più
-      economica, e si riparte da capo quando il prezzo torna sopra l'obiettivo (le offerte si ricontrollano ogni 2-3 ore)."""
+      economica, e si riparte da capo quando il prezzo torna sopra l'obiettivo (le offerte si ricontrollano ogni ora)."""
     sent_n = 0
     for key, ch in list(st["chats"].items()):
         hits, ct_hits = [], []

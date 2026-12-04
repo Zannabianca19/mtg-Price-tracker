@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ricontrollo delle offerte CardTrader durante il giorno (ogni 2-3 ore), senza rifare tutto l'archivio.
+"""Ricontrollo delle offerte CardTrader durante il giorno (ogni ora), senza rifare tutto l'archivio.
 
 L'aggiornamento della sera legge tutto CardTrader (lungo). Qui si richiedono a CardTrader, carta per carta, solo:
   - le carte che oggi il sito mostra come «Affare» o «Occasione di oggi»;
