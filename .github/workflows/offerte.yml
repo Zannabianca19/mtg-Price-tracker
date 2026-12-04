@@ -22,7 +22,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
-  actions: read     # per vedere se c'è un aggiornamento dei prezzi in corso
+  actions: write    # per vedere se c'è un aggiornamento dei prezzi in corso, e farlo partire appena esce il listino
 
 # stessa fila delle ripubblicazioni del sito (archivio.yml): mai due pubblicazioni insieme
 concurrency:
@@ -65,7 +65,22 @@ jobs:
             fi
           fi
           n=$(gh run list -R "${{ github.repository }}" -w archivio.yml -L 20 --json displayTitle,status --jq '[.[]|select(.displayTitle=="Aggiornamento prezzi" and .status!="completed")]|length' || echo 0)
-          if [ "$n" != "0" ]; then echo "Aggiornamento dei prezzi in corso: salto questo giro."; echo "skip=1" >> "$GITHUB_OUTPUT"; else echo "skip=0" >> "$GITHUB_OUTPUT"; fi
+          if [ "$n" != "0" ]; then echo "Aggiornamento dei prezzi in corso: salto questo giro."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # dal primo pomeriggio, a ogni giro: è uscito il listino Cardmarket di oggi e il sito non lo usa ancora?
+          # Allora fa partire subito l'aggiornamento completo (al posto di questo giro), senza aspettare i giri della
+          # sera di archivio.yml: i prezzi nuovi arrivano entro un'ora dall'uscita del listino.
+          today=$(TZ=Europe/Rome date +%F); hour=$(TZ=Europe/Rome date +%-H)
+          if [ "$hour" -ge 13 ]; then
+            used=$(curl -sf --max-time 30 "https://zannabianca19.github.io/mtg-Price-tracker/data/mtg/meta.json?x=$RANDOM" | python3 -c "import sys,json;print((json.load(sys.stdin).get('pgCreated') or '')[:10])" 2>/dev/null || echo "")
+            pg=$(curl -sf --max-time 60 "https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_1.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('createdAt','')[:10])" 2>/dev/null || echo "")
+            echo "Listino Cardmarket sul sito: ${used:-non letto}; ultimo uscito: ${pg:-non letto}."
+            if [ -n "$used" ] && [ "$pg" = "$today" ] && [ "$pg" \> "$used" ]; then
+              gh workflow run archivio.yml -R "${{ github.repository }}" --ref main && {
+                echo "Listino di oggi uscito: faccio partire subito l'aggiornamento dei prezzi al posto di questo giro."
+                echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; }
+            fi
+          fi
+          echo "skip=0" >> "$GITHUB_OUTPUT"
 
       - id: pages
         if: steps.busy.outputs.skip == '0'
