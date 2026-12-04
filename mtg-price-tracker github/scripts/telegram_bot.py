@@ -312,29 +312,41 @@ def notify_occasioni(st, base, site):
         return 0
     v = lambda x, k: x[fx[k]] if fx.get(k) is not None and fx[k] < len(x) else None
     kof = lambda x: f'{v(x, "g")}|{v(x, "id")}|{v(x, "foil")}'
+    try:
+        t = datetime.datetime.strptime(j.get("ctAt") or at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+        ora = t.astimezone(ZoneInfo("Europe/Rome")).strftime("%d/%m alle %H:%M")
+        ora_sola = datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ").replace(
+            tzinfo=datetime.timezone.utc).astimezone(ZoneInfo("Europe/Rome")).strftime("%H:%M")
+    except Exception:
+        ora, ora_sola = "", ""
+    sera = j.get("sera")
+    if sera:   # aggiornamento completo della sera finito: prezzi Cardmarket nuovi e tutto CardTrader riletto
+        try:
+            giorno = datetime.date.fromisoformat(sera).strftime("%d/%m")
+        except Exception:
+            giorno = sera
+        occ["sera_txt"] = (f"🌙 <b>Aggiornamento della sera finito</b>{' alle ' + ora_sola if ora_sola else ''}: "
+                           f"prezzi Cardmarket del {giorno} e tutto CardTrader riletto.")
     if quiet_now():
         # di notte niente messaggi: mi segno le novità e le mando con il primo aggiornamento del mattino
         pend = set(occ.get("pend") or [])
         pend.update(kof(x) for x in cards if v(x, "new"))
         occ["pend"] = sorted(pend)[:3000]
+        if sera:
+            occ["sera_txt"] = occ["sera_txt"].replace("finito</b> alle", "finito</b> stanotte alle")
         occ["at"] = at
         return 0
     pend = set(occ.get("pend") or [])
     new = [x for x in cards if v(x, "new") or kof(x) in pend]
     new.sort(key=lambda x: -(v(x, "save") or 0))
     best = new or sorted(cards, key=lambda x: -(v(x, "save") or 0))
-    try:
-        t = datetime.datetime.strptime(j.get("ctAt") or at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
-        ora = t.astimezone(ZoneInfo("Europe/Rome")).strftime("%d/%m alle %H:%M")
-    except Exception:
-        ora = ""
     lines = []
     for x in best[:12]:
         g, foil = v(x, "g"), v(x, "foil")
         lab = html.escape(str(v(x, "name"))) + (" (foil)" if foil else "") + ("" if g == "mtg" else f" · {GAMES.get(g, g)}")
         lines.append(f'• <a href="https://www.cardtrader.com/cards/{int(v(x, "bp"))}">{lab}</a>: <b>{eur(v(x, "ct") / 100)}</b> '
                      f'(Cardmarket {eur(v(x, "cm") / 100)}, −{eur(v(x, "save") / 100)})')
-    head = (f"🟢 <b>Occasioni CardTrader</b>{' · ' + ora if ora else ''}\n"
+    head = ((occ["sera_txt"] + "\n\n") if occ.get("sera_txt") else "") + (f"🟢 <b>Occasioni CardTrader</b>{' · ' + ora if ora else ''}\n"
             f"{len(cards)} carte EX+ più convenienti che su Cardmarket" +
             (f", <b>{len(new)} nuove o scese</b>." if new else ", nessuna nuova rispetto al giro prima.") +
             ("\n(comprese quelle uscite stanotte)" if pend else "") +
@@ -343,6 +355,7 @@ def notify_occasioni(st, base, site):
     if r.get("ok"):
         occ["at"] = at
         occ.pop("pend", None)
+        occ.pop("sera_txt", None)
         return 1
     if r.get("error_code") in (400, 403):
         occ["on"] = False

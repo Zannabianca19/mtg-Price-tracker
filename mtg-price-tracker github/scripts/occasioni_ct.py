@@ -91,6 +91,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--prev", default="")
+    ap.add_argument("--sera", action="store_true", help="dopo l'aggiornamento completo della sera (Telegram lo annuncia)")
     a = ap.parse_args()
     cards, at, per = [], [], {}
     for g in GAMES:
@@ -116,6 +117,8 @@ def main():
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     out = {"at": now, "ctAt": max(at) if at else now, "first": prev is None or not prev, "new": nnew, "games": per,
            "fields": FIELDS, "cards": cards}
+    if a.sera:
+        out["sera"] = max((v.get("updated") or "" for v in per.values()), default="") or now[:10]
     with open(os.path.join(a.data, "ct-occasioni.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, separators=(",", ":"), ensure_ascii=False)
     print(f"Occasioni CardTrader: {len(cards)} ({nnew} nuove o scese) · " + ", ".join(f"{g} {v['n']}" for g, v in per.items()))
