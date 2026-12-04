@@ -24,6 +24,20 @@ MAX_PER_GAME = 1500
 FIELDS = ["g", "id", "name", "set", "cn", "foil", "ct", "ct3", "offers", "cm", "trend", "cmLow", "save", "bp", "cmUrl", "img", "new"]
 
 
+def occ_save(trend, low, mn, avg):
+    """Risparmio dell'occasione (centesimi) con le regole della pagina, o None. Riferimento Cardmarket = il più basso
+    tra tendenza e prezzo minimo; CardTrader = copia EX+ più economica, o media delle 3 se manca."""
+    vals = [v for v in (trend, low) if v]
+    ct = mn or avg
+    if not vals or not ct:
+        return None
+    ref = min(vals)
+    if ref < MIN_REF or ct < ref * MIN_RATIO:
+        return None
+    save = ref - ct
+    return save if save >= MIN_SAVE and save >= ref * MIN_PCT else None
+
+
 def col(r, i):
     return r[i] if i is not None and i < len(r) else None
 
@@ -40,18 +54,12 @@ def rows_of(g, mk):
             p = "foil" if foil else ""
             trend = col(r, ix.get("foil" if foil else "price"))
             low = col(r, ix.get("foilCmLow" if foil else "cmLow"))
-            vals = [v for v in (trend, low) if v]
-            if not vals:
-                continue
-            ref = min(vals)
             mn = col(r, ix.get(p + ("ExCTMin" if foil else "exCTMin")))
             avg = col(r, ix.get(p + ("ExCT" if foil else "exCT")))
-            ct = mn or avg
-            if not ct or ref < MIN_REF or ct < ref * MIN_RATIO:
+            save = occ_save(trend, low, mn, avg)
+            if not save:
                 continue
-            save = ref - ct
-            if save < MIN_SAVE or save < ref * MIN_PCT:
-                continue
+            ref, ct = min(v for v in (trend, low) if v), mn or avg
             cm = col(r, ix.get("cm")) or ""
             url = cm if str(cm).startswith("https://") else (prefix + cm if cm else "")
             st = col(r, ix.get("set")) or ""

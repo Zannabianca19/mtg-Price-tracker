@@ -2,9 +2,12 @@
 """Ricontrollo delle offerte CardTrader durante il giorno (ogni ora), senza rifare tutto l'archivio.
 
 L'aggiornamento della sera legge tutto CardTrader (lungo). Qui si richiedono a CardTrader, carta per carta, solo:
-  - le carte che oggi il sito mostra come «Affare» o «Occasione di oggi»;
+  - le carte che oggi il sito mostra come «Affare» o «Occasione di oggi», e tutte quelle della pagina personale
+    mie-occasioni.html (EX+ di CardTrader sotto Cardmarket, regole in occasioni_ct.py);
   - una riserva di carte «quasi in offerta» (EX+ di CardTrader vicino al prezzo di Cardmarket), così quando
     un'offerta viene venduta spesso ne entra un'altra al suo posto.
+In tutto circa 2.000 carte, chieste a CardTrader con qualche richiesta in parallelo ma al massimo RITMO al secondo
+(il limite di CardTrader è 10): un giro dura 5-6 minuti.
 Per ognuna si ricalcolano, con le stesse regole di build.py, il prezzo EX+ (media delle 3 offerte più economiche),
 l'offerta EX+ più economica e quante offerte ci sono. Le offerte vendute spariscono, i prezzi si correggono.
 
@@ -14,18 +17,35 @@ L'archivio completo (a/, w/) resta quello della sera: lo storico tiene un valore
 
 Uso:  python offerte.py --data _site/data [--games mtg,op,...] [--budget 900]
 """
-import argparse, datetime, json, os, re, sys, time
+import argparse, datetime, json, os, re, sys, threading, time
+from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
+from occasioni_ct import occ_save  # noqa: E402
 
-# quante carte «quasi in offerta» ricontrollare per gioco, oltre agli affari e alle occasioni di oggi
-RISERVA = {"mtg": 200}
+# quante carte «quasi in offerta» ricontrollare per gioco, oltre agli affari e alle occasioni
+RISERVA = {"mtg": 250}
 RISERVA_ALTRI = 60
-MAX_OFFERTE = {"mtg": 500}   # tetto agli affari/occasioni ricontrollati (i più convenienti prima)
-MAX_OFFERTE_ALTRI = 150
+MAX_OFFERTE = {"mtg": 800}   # tetto ad affari e occasioni ricontrollati (i più convenienti prima)
+MAX_OFFERTE_ALTRI = 200
 QUASI = 1.25                 # «quasi in offerta»: EX+ di CardTrader fino al 25% sopra il prezzo di Cardmarket
-PAUSA = 0.12                 # secondi tra due richieste a CardTrader (sotto il limite di 10 al secondo)
+RITMO = 6                    # richieste al secondo a CardTrader al massimo (il suo limite è 10)
+IN_PARALLELO = 6             # richieste in volo insieme
+
+
+class Ritmo:
+    """Fa partire al massimo n richieste al secondo, anche da più thread."""
+    def __init__(self, n):
+        self.gap, self.next, self.lock = 1.0 / n, time.monotonic(), threading.Lock()
+
+    def wait(self):
+        with self.lock:
+            now = time.monotonic()
+            t = max(now, self.next)
+            self.next = t + self.gap
+        if t > now:
+            time.sleep(t - now)
 GAMES_ORDER = ["mtg", "op", "pk", "yg", "lo", "rb", "fb", "dg"]
 FOIL_GAMES = ("mtg", "lo", "rb", "fb")   # la seconda versione è la foil (negli altri è la seconda lingua)
 
@@ -74,13 +94,17 @@ def near_ratio(r, foil, ix):
 
 
 def choose(mk, g, ix):
-    """Righe da ricontrollare: prima gli affari e le occasioni di oggi, poi la riserva dei «quasi»."""
+    """Righe da ricontrollare: prima affari e occasioni (le più convenienti prima), poi la riserva dei «quasi»."""
     versions = (0, 1) if g in FOIL_GAMES else (0,)   # negli altri giochi il sito confronta solo la prima lingua
     deals, near = [], []
     for r in mk["cards"]:
         if str(r[0]).startswith("cm-") or not get(r, ix["ctBlueprint"]):
             continue
         sv = max((s for s in (deal_save(r, f, ix) for f in versions) if s), default=None)
+        if not sv:   # occasione della pagina personale (EX+ di CardTrader sotto Cardmarket)
+            sv = max((s for s in (occ_save(get(r, ix["foil" if f else "price"]), get(r, ix["foilCmLow" if f else "cmLow"]),
+                                          get(r, ix["foilExCTMin" if f else "exCTMin"]), get(r, ix["foilExCT" if f else "exCT"]))
+                                  for f in versions) if s), default=None)
         if sv:
             deals.append((-sv, r))
             continue
@@ -177,18 +201,31 @@ def refresh_game(g, base, token, deadline, stats, fetch=None):
     by_bp = {}
     for r in deals + near:
         by_bp.setdefault(int(r[ix["ctBlueprint"]]), []).append(r)
-    for bid, rows in by_bp.items():
+    ritmo = Ritmo(RITMO)
+
+    def one(bid):
         if time.time() > deadline:
-            print(f"{g}: tempo finito, ricontrollate {st['controllate']} carte su {len(deals) + len(near)}.")
-            break
+            return bid, "tempo"
+        if real:
+            ritmo.wait()
         try:
-            lst = fetch(bid)
+            return bid, fetch(bid)
         except Exception as e:
-            st["errori"] += 1
-            print(f"{g}: blueprint {bid} non letto ({type(e).__name__}), resta il dato di prima.")
+            return bid, e
+
+    with ThreadPoolExecutor(IN_PARALLELO if real else 1) as pool:
+        results = list(pool.map(one, list(by_bp)))   # in ordine: le offerte più convenienti prima
+    late = sum(1 for _, x in results if isinstance(x, str))
+    if late:
+        print(f"{g}: tempo finito, {late} carte non ricontrollate su {len(by_bp)}.")
+    for bid, lst in results:
+        rows = by_bp[bid]
+        if isinstance(lst, str):
             continue
-        finally:
-            time.sleep(PAUSA if real else 0)
+        if isinstance(lst, Exception):
+            st["errori"] += 1
+            print(f"{g}: blueprint {bid} non letto ({type(lst).__name__}), resta il dato di prima.")
+            continue
         for r in rows:
             st["controllate"] += 1
             new = recompute(g, r, ix, lst)
