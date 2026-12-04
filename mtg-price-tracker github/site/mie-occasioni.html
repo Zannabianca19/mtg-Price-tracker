@@ -91,9 +91,9 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const eur=c=>c==null?'—':(c/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
 const when=s=>{if(!s)return'—';const d=new Date(s);return isNaN(d)?s:d.toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 const FOILG=new Set(['mtg','lo','rb','fb']);
-// link a Cardmarket filtrato come sul sito: solo copie Excellent o migliori, prima lingua, normale o foil come l'offerta
+// link a Cardmarket filtrato: solo copie Excellent o migliori, inglese (Magic: inglese e italiano), normale o foil come l'offerta
 const cmEx=r=>{try{const x=new URL(r.cmUrl);if(!/(^|\.)cardmarket\.com$/.test(x.hostname)||x.searchParams.has('searchString'))return r.cmUrl;
-  x.searchParams.set('minCondition','3');x.searchParams.set('language','1');if(FOILG.has(r.g))x.searchParams.set('isFoil',r.foil?'Y':'N');return x.toString()}catch{return r.cmUrl}};
+  x.searchParams.set('minCondition','3');x.searchParams.set('language',r.g==='mtg'?'1,5':'1');if(FOILG.has(r.g))x.searchParams.set('isFoil',r.foil?'Y':'N');return x.toString()}catch{return r.cmUrl}};
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 let D=null,F={},GAME='all',SHOW=60;
 const S={get(k,d){try{const v=localStorage.getItem('occ-'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('occ-'+k,JSON.stringify(v))}catch{}}};
