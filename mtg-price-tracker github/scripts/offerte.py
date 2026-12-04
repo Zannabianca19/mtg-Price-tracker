@@ -118,6 +118,15 @@ def choose(mk, g, ix):
     return d, n
 
 
+def is_offer(r, g, ix):
+    """La riga è un affare del sito o un'occasione della pagina personale (stessa scelta di choose)."""
+    for f in ((0, 1) if g in FOIL_GAMES else (0,)):
+        if deal_save(r, f, ix) or occ_save(get(r, ix["foil" if f else "price"]), get(r, ix["foilCmLow" if f else "cmLow"]),
+                                           get(r, ix["foilExCTMin" if f else "exCTMin"]), get(r, ix["foilExCT" if f else "exCT"])):
+            return True
+    return False
+
+
 def version_of(name):
     m = re.search(r"\(([^()]*)\)\s*$", name or "")
     return m.group(1) if m else ""
@@ -244,14 +253,12 @@ def refresh_game(g, base, token, deadline, stats, fetch=None):
             if now != old:
                 st["cambiate"] += 1
                 changed[str(r[0])] = (new, bid)
-            versions = (0, 1) if g in FOIL_GAMES else (0,)
-            is_deal = any(deal_save(r, f, ix) for f in versions)
+            is_deal = is_offer(r, g, ix)
             if id(r) in was_deal and not is_deal:
                 st["sparite"] += 1
             if id(r) not in was_deal and is_deal:
                 st["nuove"] += 1
-    st["affari dopo"] = sum(1 for r in mk["cards"] if not str(r[0]).startswith("cm-")
-                           and any(deal_save(r, f, ix) for f in ((0, 1) if g in FOIL_GAMES else (0,))))
+    st["affari dopo"] = sum(1 for r in mk["cards"] if not str(r[0]).startswith("cm-") and is_offer(r, g, ix))
     now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     mk["ctAt"] = now_iso
     with open(path, "w", encoding="utf-8") as f:
