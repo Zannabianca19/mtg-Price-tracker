@@ -5,7 +5,9 @@ L'aggiornamento della sera legge tutto CardTrader (lungo). Qui si richiedono a C
   - le carte che oggi il sito mostra come «Affare» o «Occasione di oggi», e tutte quelle della pagina personale
     mie-occasioni.html (EX+ di CardTrader sotto Cardmarket, regole in occasioni_ct.py);
   - una riserva di carte «quasi in offerta» (EX+ di CardTrader vicino al prezzo di Cardmarket), così quando
-    un'offerta viene venduta spesso ne entra un'altra al suo posto.
+    un'offerta viene venduta spesso ne entra un'altra al suo posto;
+  - a rotazione, un gruppo delle carte che valgono almeno 20 € su Cardmarket (vedi SOGLIA e GRUPPI), per vedere
+    in poche ore anche i crolli improvvisi su CardTrader. Le carte sotto i 20 € fuori dalle offerte aspettano la sera.
 In tutto circa 2.000 carte, chieste a CardTrader con qualche richiesta in parallelo ma al massimo RITMO al secondo
 (il limite di CardTrader è 10): un giro dura 5-6 minuti.
 Per ognuna si ricalcolano, con le stesse regole di build.py, il prezzo EX+ (media delle 3 offerte più economiche),
@@ -24,12 +26,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 from occasioni_ct import occ_save  # noqa: E402
 
-# quante carte «quasi in offerta» ricontrollare per gioco, oltre agli affari e alle occasioni
-RISERVA = {"mtg": 250}
-RISERVA_ALTRI = 60
 MAX_OFFERTE = {"mtg": 800}   # tetto ad affari e occasioni ricontrollati (i più convenienti prima)
 MAX_OFFERTE_ALTRI = 200
+# riserva «quasi in offerta», solo tra le carte che valgono almeno SOGLIA su Cardmarket: sotto, il guadagno è troppo basso
+RISERVA = {"mtg": 150}
+RISERVA_ALTRI = 40
 QUASI = 1.25                 # «quasi in offerta»: EX+ di CardTrader fino al 25% sopra il prezzo di Cardmarket
+# rotazione: tutte le carte da almeno SOGLIA su Cardmarket, divise in GRUPPI; ogni giro ne ricontrolla uno, così un
+# crollo improvviso su CardTrader si vede in poche ore anche per le carte lontane dalla soglia (12.000 carte sopra i
+# 20 € a dicembre 2026: ~1.400 a giro, ognuna ricontrollata circa ogni 9 ore, più la lettura completa della notte)
+SOGLIA = 2000                # centesimi: 20 €
+GRUPPI = 9
 RITMO = 6                    # richieste al secondo a CardTrader al massimo (il suo limite è 10)
 IN_PARALLELO = 6             # richieste in volo insieme
 
@@ -80,11 +87,17 @@ def deal_save(r, foil, ix):
     return d[0] if d and d[0] >= 100 and d[0] >= d[1] * .1 else None
 
 
+def cm_ref(r, foil, ix):
+    """Prezzo di riferimento di Cardmarket (il più basso tra tendenza e prezzo minimo), o 0."""
+    vals = [v for v in (get(r, ix["foil" if foil else "price"]), get(r, ix["foilCmLow" if foil else "cmLow"])) if v]
+    return min(vals) if vals else 0
+
+
 def near_ratio(r, foil, ix):
     """Quanto è vicina a diventare un affare: prezzo EX+ di CardTrader diviso il riferimento di Cardmarket."""
     lo0, tr_ = get(r, ix["foilCmLow" if foil else "cmLow"]), get(r, ix["foil" if foil else "price"])
     lo = min(lo0, tr_) if lo0 and tr_ else None
-    if not lo or lo < 200:
+    if not lo or lo < SOGLIA:
         return None
     vals = [v for v in (get(r, ix["foilExCT" if foil else "exCT"]), get(r, ix["foilExCTMin" if foil else "exCTMin"])) if v]
     if not vals:
@@ -93,10 +106,17 @@ def near_ratio(r, foil, ix):
     return q if q < QUASI else None
 
 
-def choose(mk, g, ix):
-    """Righe da ricontrollare: prima affari e occasioni (le più convenienti prima), poi la riserva dei «quasi»."""
+def gruppo_del_giro(now=None):
+    """Gruppo della rotazione per questo giro: cambia ogni ora."""
+    return int((now or time.time()) // 3600) % GRUPPI
+
+
+def choose(mk, g, ix, gruppo=None):
+    """Righe da ricontrollare: prima affari e occasioni (le più convenienti prima), poi la riserva dei «quasi»
+    (solo carte da almeno SOGLIA), poi il gruppo di turno della rotazione delle carte da almeno SOGLIA."""
     versions = (0, 1) if g in FOIL_GAMES else (0,)   # negli altri giochi il sito confronta solo la prima lingua
-    deals, near = [], []
+    gruppo = gruppo_del_giro() if gruppo is None else gruppo
+    deals, near, rot = [], [], []
     for r in mk["cards"]:
         if str(r[0]).startswith("cm-") or not get(r, ix["ctBlueprint"]):
             continue
@@ -111,11 +131,14 @@ def choose(mk, g, ix):
         q = min((x for x in (near_ratio(r, f, ix) for f in versions) if x), default=None)
         if q:
             near.append((q, r))
+        elif int(get(r, ix["ctBlueprint"])) % GRUPPI == gruppo and max(cm_ref(r, f, ix) for f in versions) >= SOGLIA:
+            rot.append(r)
     deals.sort(key=lambda x: x[0])
     near.sort(key=lambda x: x[0])
     d = [r for _, r in deals[:MAX_OFFERTE.get(g, MAX_OFFERTE_ALTRI)]]
-    n = [r for _, r in near[:RISERVA.get(g, RISERVA_ALTRI)]]
-    return d, n
+    keep = RISERVA.get(g, RISERVA_ALTRI)
+    n = [r for _, r in near[:keep]] + [r for _, r in near[keep:] if int(get(r, ix["ctBlueprint"])) % GRUPPI == gruppo]
+    return d, n + rot
 
 
 def is_offer(r, g, ix):
@@ -211,7 +234,7 @@ def refresh_game(g, base, token, deadline, stats, fetch=None):
             q = f"/marketplace/products?blueprint_id={int(bid)}" + ("&language=en" if g == "mtg" else "")
             data = build.ct_get(q, token)
             return (data.get(str(bid)) or []) if isinstance(data, dict) else []
-    st = {"controllate": 0, "affari prima": len(deals), "riserva": len(near), "sparite": 0, "cambiate": 0,
+    st = {"controllate": 0, "affari prima": len(deals), "riserva e rotazione": len(near), "sparite": 0, "cambiate": 0,
           "nuove": 0, "errori": 0, "affari dopo": 0}
     was_deal = {id(r) for r in deals}
     changed = {}   # id carta -> nuovi valori

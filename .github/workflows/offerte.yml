@@ -1,14 +1,17 @@
 name: Offerte CardTrader
 run-name: "Ricontrollo offerte"
-# Durante il giorno ricontrolla su CardTrader, carta per carta, gli affari e le occasioni mostrati dal sito più una
-# riserva di carte «quasi in offerta», e ripubblica il sito: le offerte vendute spariscono, ne entrano di nuove.
+# Durante il giorno ricontrolla su CardTrader, carta per carta, gli affari e le occasioni mostrati dal sito, una
+# riserva di carte «quasi in offerta» e, a rotazione, le carte da almeno 20 €; poi ripubblica il sito.
 # I prezzi Cardmarket e lo storico restano quelli dell'aggiornamento della sera (archivio.yml).
 on:
   schedule:
     # una volta all'ora dalle 6:37 alle 0:37 ora italiana, con o senza ora legale: il cron (in UTC) copre le due stagioni
-    # e il primo passo salta i giri fuori orario. CardTrader: ogni giro sono al massimo ~2.200 richieste in 4-5 minuti,
-    # ben sotto i suoi limiti (10 al secondo).
+    # e il primo passo salta i giri fuori orario. CardTrader: ogni giro sono circa 2.000-2.300 richieste, 6 al secondo
+    # (il suo limite è 10), in 6-7 minuti.
     - cron: "37 4-23 * * *"
+    # riserva: GitHub a volte salta o ritarda molto i giri programmati; 30 minuti dopo si riparte, ma solo se il giro
+    # di quell'ora non c'è stato
+    - cron: "7 4-23 * * *"
   workflow_dispatch:
     inputs:
       prova:
@@ -46,10 +49,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # ora italiana del giro programmato (se GitHub parte in ritardo, prima del minuto 37 è il giro dell'ora prima)
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            h=$(TZ=Europe/Rome date +%-H); m=$(TZ=Europe/Rome date +%-M); [ "$m" -lt 37 ] && h=$(( (h + 23) % 24 ))
+            # ora italiana del giro a cui appartiene questo avvio (vale anche se GitHub parte fino a un'ora in ritardo):
+            # il giro principale parte al minuto 37, la riserva al minuto 7 dell'ora dopo
+            riserva=0; off=37
+            [ "${{ github.event.schedule }}" = "7 4-23 * * *" ] && { riserva=1; off=67; }
+            h=$(TZ=Europe/Rome date -d "-$off minutes" +%-H)
             if [ "$h" -ge 1 ] && [ "$h" -lt 6 ]; then echo "Fuori orario (dalle 1 alle 6 ora italiana): salto questo giro."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            if [ "$riserva" = "1" ]; then
+              # la riserva parte solo se negli ultimi 55 minuti non c'è stato (o non c'è in corso) un altro giro
+              since=$(date -u -d "-55 minutes" +%Y-%m-%dT%H:%M:%SZ)
+              k=$(gh run list -R "${{ github.repository }}" -w offerte.yml -L 10 --json databaseId,createdAt,status,conclusion \
+                  --jq "[.[]|select(.databaseId != ${{ github.run_id }} and .createdAt >= \"$since\" and (.status != \"completed\" or .conclusion == \"success\"))]|length" || echo 0)
+              if [ "$k" != "0" ]; then echo "Il giro di quest'ora c'è già stato: la riserva non serve."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+              echo "Il giro di quest'ora non è partito: lo faccio adesso."
+            fi
           fi
           n=$(gh run list -R "${{ github.repository }}" -w archivio.yml -L 20 --json displayTitle,status --jq '[.[]|select(.displayTitle=="Aggiornamento prezzi" and .status!="completed")]|length' || echo 0)
           if [ "$n" != "0" ]; then echo "Aggiornamento dei prezzi in corso: salto questo giro."; echo "skip=1" >> "$GITHUB_OUTPUT"; else echo "skip=0" >> "$GITHUB_OUTPUT"; fi
