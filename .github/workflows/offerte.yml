@@ -5,9 +5,10 @@ run-name: "Ricontrollo offerte"
 # I prezzi Cardmarket e lo storico restano quelli dell'aggiornamento della sera (archivio.yml).
 on:
   schedule:
-    # una volta all'ora, ore italiane d'inverno dalle 6:37 alle 0:37 (con l'ora legale un'ora dopo).
-    # CardTrader: ogni giro sono al massimo ~2.200 richieste in 4-5 minuti, ben sotto i suoi limiti (10 al secondo).
-    - cron: "37 5-23 * * *"
+    # una volta all'ora dalle 6:37 alle 0:37 ora italiana, con o senza ora legale: il cron (in UTC) copre le due stagioni
+    # e il primo passo salta i giri fuori orario. CardTrader: ogni giro sono al massimo ~2.200 richieste in 4-5 minuti,
+    # ben sotto i suoi limiti (10 al secondo).
+    - cron: "37 4-23 * * *"
   workflow_dispatch:
     inputs:
       prova:
@@ -45,6 +46,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # ora italiana del giro programmato (se GitHub parte in ritardo, prima del minuto 37 è il giro dell'ora prima)
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            h=$(TZ=Europe/Rome date +%-H); m=$(TZ=Europe/Rome date +%-M); [ "$m" -lt 37 ] && h=$(( (h + 23) % 24 ))
+            if [ "$h" -ge 1 ] && [ "$h" -lt 6 ]; then echo "Fuori orario (dalle 1 alle 6 ora italiana): salto questo giro."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          fi
           n=$(gh run list -R "${{ github.repository }}" -w archivio.yml -L 20 --json displayTitle,status --jq '[.[]|select(.displayTitle=="Aggiornamento prezzi" and .status!="completed")]|length' || echo 0)
           if [ "$n" != "0" ]; then echo "Aggiornamento dei prezzi in corso: salto questo giro."; echo "skip=1" >> "$GITHUB_OUTPUT"; else echo "skip=0" >> "$GITHUB_OUTPUT"; fi
 
