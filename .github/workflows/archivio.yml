@@ -44,28 +44,31 @@ jobs:
       - id: d
         run: |
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          today=$(TZ=Europe/Rome date +%F); hour=$(TZ=Europe/Rome date +%H)
-          # 1) c'è già stato oggi un aggiornamento dei prezzi riuscito o ancora in corso? (non dipende dal sito pubblicato)
-          #    Un giro «riuscito» conta solo se è durato più di 15 minuti: quelli che hanno solo deciso di aspettare durano 1 minuto
-          #    e risultano comunque «success» (il 3 dic 2026 uno di questi ha fatto saltare tutti i giri della sera).
-          oggi_utc=$(date -u +%F)
-          fatti=$(gh api "repos/${{ github.repository }}/actions/workflows/archivio.yml/runs?created=%3E%3D${oggi_utc}&per_page=50" \
+          today=$(TZ=Europe/Rome date +%F); hour=$(TZ=Europe/Rome date +%-H)
+          # 1) c'è già stato oggi, dopo l'uscita del listino Cardmarket (dalle 15 italiane), un aggiornamento riuscito,
+          #    o ce n'è uno in corso? Un giro «riuscito» conta solo se è durato più di 15 minuti: quelli che hanno solo deciso
+          #    di aspettare durano 1 minuto e risultano comunque «success» (il 3 dic 2026 uno di questi ha fatto saltare la sera).
+          #    I giri prima delle 15 non contano: sono quelli della sera prima finiti dopo mezzanotte (il 4 dic 2026 uno
+          #    finito all'1:30 faceva credere che i prezzi del giorno fossero già aggiornati).
+          da=$(date -u -d "TZ=\"Europe/Rome\" $today 15:00" +%Y-%m-%dT%H:%M:%SZ)
+          fatti=$(gh api "repos/${{ github.repository }}/actions/workflows/archivio.yml/runs?created=%3E%3D${da}&per_page=50" \
                     -q "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.event != \"push\") | select(.display_title == \"Aggiornamento prezzi\") | select((.conclusion == \"success\" and ((.updated_at|fromdate) - (.run_started_at|fromdate)) > 900) or .status == \"in_progress\" or .status == \"queued\")] | length" 2>/dev/null || echo "")
-          echo "Aggiornamenti dei prezzi di oggi riusciti o in corso: ${fatti:-?}"
-          if [ -n "$fatti" ] && [ "$fatti" -gt 0 ]; then echo "Prezzi di oggi già aggiornati (o in aggiornamento): niente da fare."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          # 2) controllo sul sito pubblicato, con 3 tentativi (un intoppo di rete non deve far rifare tutto il giro)
-          upd=""
+          inc=$(gh api "repos/${{ github.repository }}/actions/workflows/archivio.yml/runs?status=in_progress&per_page=20" \
+                    -q "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.display_title == \"Aggiornamento prezzi\")] | length" 2>/dev/null || echo 0)
+          echo "Aggiornamenti dei prezzi riusciti dalle 15 di oggi o in corso: ${fatti:-?} (in corso: ${inc:-?})"
+          if [ -n "$fatti" ] && [ "$fatti" -gt 0 ] || [ "${inc:-0}" -gt 0 ]; then echo "Prezzi di oggi già aggiornati (o in aggiornamento): niente da fare."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # 2) quale listino Cardmarket usa il sito pubblicato, e qual è l'ultimo uscito (3 tentativi per la rete)
+          used=""
           for t in 1 2 3; do
-            upd=$(curl -sf --max-time 30 "https://zannabianca19.github.io/mtg-Price-tracker/data/mtg/meta.json?x=$RANDOM" | python3 -c "import sys,json;print(json.load(sys.stdin).get('updated',''))" 2>/dev/null || echo "")
-            [ -n "$upd" ] && break; sleep 20
+            used=$(curl -sf --max-time 30 "https://zannabianca19.github.io/mtg-Price-tracker/data/mtg/meta.json?x=$RANDOM" | python3 -c "import sys,json;print((json.load(sys.stdin).get('pgCreated') or '')[:10])" 2>/dev/null || echo "")
+            [ -n "$used" ] && break; sleep 20
           done
-          echo "Data dei prezzi sul sito: ${upd:-non letta}"
-          if [ "$upd" = "$today" ]; then echo "Prezzi di oggi già aggiornati: niente da fare."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           pg=$(curl -sf "https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_1.json" | python3 -c "import sys,json;print(json.load(sys.stdin).get('createdAt','')[:10])" || echo "")
-          echo "Listino Cardmarket del $pg, oggi è $today, ore $hour."
-          # si aspetta solo se il listino di Cardmarket è lo stesso già usato sul sito: così un giro partito in ritardo
+          echo "Listino Cardmarket sul sito: ${used:-non letto}; ultimo uscito: ${pg:-non letto}; oggi è $today, ore $hour."
+          if [ -n "$used" ] && [ "$used" = "$today" ]; then echo "Il sito usa già il listino di oggi: niente da fare."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # si aspetta solo se il listino uscito è lo stesso già usato sul sito: così un giro partito in ritardo
           # (anche dopo mezzanotte) usa comunque il listino nuovo, e dopo le 21 si aggiorna lo stesso CardTrader
-          if [ -n "$pg" ] && [ -n "$upd" ] && ! [ "$pg" \> "$upd" ] && [ "$hour" -lt 21 ] && [ "$hour" -ge 6 ]; then echo "Listino nuovo non ancora pubblicato: riprovo al giro successivo."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -n "$pg" ] && [ -n "$used" ] && ! [ "$pg" \> "$used" ] && [ "$hour" -lt 21 ] && [ "$hour" -ge 6 ]; then echo "Listino nuovo non ancora pubblicato: riprovo al giro successivo."; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "go=true" >> "$GITHUB_OUTPUT"
 
   build:
