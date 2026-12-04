@@ -188,12 +188,14 @@ def refresh_game(g, base, token, deadline, stats, fetch=None):
         mk = json.load(f)
     ix = F(mk)
     deals, near = choose(mk, g, ix)
-    # quante carte valgono almeno 20 € su Cardmarket (normale o foil): per decidere se ricontrollarle tutte ogni ora
+    # quante carte valgono almeno 15 o 20 € su Cardmarket (normale o foil): per decidere se ricontrollarle tutte ogni ora
     vers = (0, 1) if g in FOIL_GAMES else (0,)
-    caro = [r for r in mk["cards"] if not str(r[0]).startswith("cm-") and get(r, ix["ctBlueprint"]) and any(
-        min([v for v in (get(r, ix["foil" if f else "price"]), get(r, ix["foilCmLow" if f else "cmLow"])) if v] or [0]) >= 2000
-        for f in vers)]
-    print(f"{g}: carte da almeno 20 € su Cardmarket {len(caro)} ({len({int(r[ix['ctBlueprint']]) for r in caro})} richieste a CardTrader)")
+    for soglia in (1500, 2000):
+        caro = [r for r in mk["cards"] if not str(r[0]).startswith("cm-") and get(r, ix["ctBlueprint"]) and any(
+            min([v for v in (get(r, ix["foil" if f else "price"]), get(r, ix["foilCmLow" if f else "cmLow"])) if v] or [0]) >= soglia
+            for f in vers)]
+        print(f"{g}: carte da almeno {soglia // 100} € su Cardmarket {len(caro)} "
+              f"({len({int(r[ix['ctBlueprint']]) for r in caro})} richieste a CardTrader)")
     real = fetch is None
     if real:
         def fetch(bid):
