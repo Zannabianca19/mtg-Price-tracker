@@ -90,6 +90,10 @@ const NAMES={mtg:'Magic',op:'One Piece',pk:'Pokémon',yg:'Yu-Gi-Oh!',lo:'Lorcana
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=c=>c==null?'—':(c/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
 const when=s=>{if(!s)return'—';const d=new Date(s);return isNaN(d)?s:d.toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const FOILG=new Set(['mtg','lo','rb','fb']);
+// link a Cardmarket filtrato come sul sito: solo copie Excellent o migliori, prima lingua, normale o foil come l'offerta
+const cmEx=r=>{try{const x=new URL(r.cmUrl);if(!/(^|\.)cardmarket\.com$/.test(x.hostname)||x.searchParams.has('searchString'))return r.cmUrl;
+  x.searchParams.set('minCondition','3');x.searchParams.set('language','1');if(FOILG.has(r.g))x.searchParams.set('isFoil',r.foil?'Y':'N');return x.toString()}catch{return r.cmUrl}};
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 let D=null,F={},GAME='all',SHOW=60;
 const S={get(k,d){try{const v=localStorage.getItem('occ-'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('occ-'+k,JSON.stringify(v))}catch{}}};
@@ -113,7 +117,7 @@ function render(){
     '<div class="meta">'+(r.new?'<span class="pill n">nuova</span>':'')+'<span class="pill g">'+esc(NAMES[r.g])+'</span>'+(r.foil?'<span class="pill f">foil</span>':'')+esc(r.set)+(r.cn?' #'+esc(r.cn):'')+'</div>'+
     '<div class="pr"><a href="https://www.cardtrader.com/cards/'+r.bp+'" target="_blank" rel="noopener">CardTrader EX+ '+esc(eur(r.ct))+'</a>'+
     (r.offers?'<span class="cm">'+r.offers+' offert'+(r.offers==1?'a':'e')+(r.ct3&&r.offers>=3?' · media 3: '+esc(eur(r.ct3)):'')+'</span>':'')+
-    (r.cmUrl?'<a class="cm" href="'+esc(r.cmUrl)+'" target="_blank" rel="noopener">Cardmarket '+esc(eur(r.cm))+'</a>':'<span class="cm">Cardmarket '+esc(eur(r.cm))+'</span>')+'</div></div>'+
+    (r.cmUrl?'<a class="cm" href="'+esc(cmEx(r))+'" target="_blank" rel="noopener" title="Apre Cardmarket con le sole copie EX o migliori">Cardmarket '+esc(eur(r.cm))+' · vedi EX+ ›</a>':'<span class="cm">Cardmarket '+esc(eur(r.cm))+'</span>')+'</div></div>'+
     '<div class="sv"><b>−'+esc(eur(r.save))+'</b><small>−'+pc+'%</small></div></div>'}).join(''):'<p class="note">Nessuna carta con questi filtri.</p>';
   $('#more').hidden=l.length<=SHOW;
 }
