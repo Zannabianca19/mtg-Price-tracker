@@ -44,6 +44,8 @@ main{padding:14px 12px 60px}
 .pill.g{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
 .pill.f{background:linear-gradient(90deg,#f6d36588,#a6c1ee88,#fbc2eb88);color:var(--ink)}
 .pill.n{background:var(--tag);color:#1a1c20}
+.pill.d{background:#e8590c;color:#fff}
+.dub{font-size:12.5px;color:#e8590c;margin-top:3px}
 .pr{font-size:13px;margin-top:4px;display:flex;gap:4px 12px;flex-wrap:wrap}
 .pr a{text-decoration:none;font-weight:700}.pr .cm{color:var(--mute)}
 .sv{text-align:right;white-space:nowrap}
@@ -114,7 +116,8 @@ function render(){
   $('#list').innerHTML=l.length?l.slice(0,SHOW).map(r=>{const im=img(r),pc=Math.round(r.save/r.cm*100);
     return'<div class="it'+(r.new?' nw':'')+'">'+(im?'<img loading="lazy" src="'+esc(im)+'" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'ph\'}))">':'<div class="ph"></div>')+
     '<div><div class="nm"><a href="https://www.cardtrader.com/cards/'+r.bp+'" target="_blank" rel="noopener">'+esc(r.name)+'</a></div>'+
-    '<div class="meta">'+(r.new?'<span class="pill n">nuova</span>':'')+'<span class="pill g">'+esc(NAMES[r.g])+'</span>'+(r.foil?'<span class="pill f">foil</span>':'')+esc(r.set)+(r.cn?' #'+esc(r.cn):'')+'</div>'+
+    '<div class="meta">'+(r.new?'<span class="pill n">nuova</span>':'')+(r.dubbio?'<span class="pill d">da verificare</span>':'')+'<span class="pill g">'+esc(NAMES[r.g])+'</span>'+(r.foil?'<span class="pill f">foil</span>':'')+esc(r.set)+(r.cn?' #'+esc(r.cn):'')+'</div>'+
+    (r.dubbio?'<div class="dub">⚠ Su Cardmarket forse è la scheda di una foil speciale (Silver, Surge…): la foil di CardTrader costa quasi uguale. Controlla prima di comprare.</div>':'')+
     '<div class="pr"><a href="https://www.cardtrader.com/cards/'+r.bp+'" target="_blank" rel="noopener">CardTrader EX+ '+esc(eur(r.ct))+'</a>'+
     (r.offers?'<span class="cm">'+r.offers+' offert'+(r.offers==1?'a':'e')+(r.ct3&&r.offers>=3?' · media 3: '+esc(eur(r.ct3)):'')+'</span>':'')+
     (r.cmUrl?'<a class="cm" href="'+esc(cmEx(r))+'" target="_blank" rel="noopener" title="Apre Cardmarket con le sole copie EX o migliori">Cardmarket '+esc(eur(r.cm))+' · vedi EX+ ›</a>':'<span class="cm">Cardmarket '+esc(eur(r.cm))+'</span>')+'</div></div>'+

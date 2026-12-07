@@ -21,7 +21,8 @@ GAMES = ["mtg", "op", "pk", "yg", "lo", "rb", "fb", "dg"]
 FOIL_GAMES = ("mtg", "lo", "rb", "fb")
 MIN_REF, MIN_SAVE, MIN_PCT, MIN_RATIO = 100, 30, 0.05, 0.35
 MAX_PER_GAME = 1500
-FIELDS = ["g", "id", "name", "set", "cn", "foil", "ct", "ct3", "offers", "cm", "trend", "cmLow", "save", "bp", "cmUrl", "img", "new"]
+FIELDS = ["g", "id", "name", "set", "cn", "foil", "ct", "ct3", "offers", "cm", "trend", "cmLow", "save", "bp", "cmUrl", "img", "new",
+          "dubbio"]
 
 
 def occ_save(trend, low, mn, avg):
@@ -69,15 +70,15 @@ def rows_of(g, mk):
             save = occ_save(trend, low, mn, avg)
             if not save:
                 continue
-            if not foil and g in FOIL_GAMES and foil_product(r, ix, trend, low, mn or avg):
-                continue
+            # non si toglie niente: si segnala soltanto (può anche essere un affare vero)
+            dubbio = 1 if not foil and g in FOIL_GAMES and foil_product(r, ix, trend, low, mn or avg) else 0
             ref, ct = min(v for v in (trend, low) if v), mn or avg
             cm = col(r, ix.get("cm")) or ""
             url = cm if str(cm).startswith("https://") else (prefix + cm if cm else "")
             st = col(r, ix.get("set")) or ""
             out.append([g, str(r[0]), r[1], f"{st} · {sets[st]}" if st in sets and sets[st] else st, col(r, ix.get("cn")) or "",
                         foil, ct, avg, col(r, ix.get(p + ("ExCTOffers" if foil else "exCTOffers"))) or 0, ref, trend, low,
-                        save, int(col(r, ix.get("ctBlueprint"))), url, col(r, ix.get("image")) or "", 0])
+                        save, int(col(r, ix.get("ctBlueprint"))), url, col(r, ix.get("image")) or "", 0, dubbio])
     out.sort(key=lambda x: -x[12])
     return out[:MAX_PER_GAME]
 

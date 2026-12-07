@@ -339,9 +339,10 @@ def notify_occasioni(st, base, site):
         occ["at"] = at
         return 0
     pend = set(occ.get("pend") or [])
-    new = [x for x in cards if v(x, "new") or kof(x) in pend]
+    sicure = [x for x in cards if not v(x, "dubbio")]   # nei messaggi solo occasioni senza dubbi sull'abbinamento
+    new = [x for x in sicure if v(x, "new") or kof(x) in pend]
     new.sort(key=lambda x: -(v(x, "save") or 0))
-    best = new or sorted(cards, key=lambda x: -(v(x, "save") or 0))
+    best = new or sorted(sicure, key=lambda x: -(v(x, "save") or 0))
     lines = []
     for x in best[:12]:
         g, foil = v(x, "g"), v(x, "foil")
