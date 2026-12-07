@@ -38,6 +38,16 @@ def occ_save(trend, low, mn, avg):
     return save if save >= MIN_SAVE and save >= ref * MIN_PCT else None
 
 
+def foil_product(r, ix, trend, low, ct):
+    """La scheda Cardmarket abbinata è la versione foil speciale (Silver Foil, Surge, Galaxy...) e non la normale?
+    Succede quando Cardmarket ha una scheda a parte per la foil speciale: il suo prezzo finisce tra quelli «normali»
+    e la copia normale di CardTrader sembra un affare enorme (The One Ring LTR 697, dic 2026). Lo si riconosce perché
+    la foil di CardTrader costa quasi quanto quel prezzo, mentre la normale sta molto sotto."""
+    ref = min(v for v in (trend, low) if v)
+    cf = col(r, ix.get("foilExCTMin")) or col(r, ix.get("foilExCT"))
+    return bool(cf) and 0.7 <= cf / ref <= 1.4 and ct < ref * 0.6
+
+
 def col(r, i):
     return r[i] if i is not None and i < len(r) else None
 
@@ -58,6 +68,8 @@ def rows_of(g, mk):
             avg = col(r, ix.get(p + ("ExCT" if foil else "exCT")))
             save = occ_save(trend, low, mn, avg)
             if not save:
+                continue
+            if not foil and g in FOIL_GAMES and foil_product(r, ix, trend, low, mn or avg):
                 continue
             ref, ct = min(v for v in (trend, low) if v), mn or avg
             cm = col(r, ix.get("cm")) or ""
