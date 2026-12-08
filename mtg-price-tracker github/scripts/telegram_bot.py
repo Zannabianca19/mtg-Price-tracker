@@ -267,6 +267,19 @@ def quiet_now():
     return a <= h < b if a < b else (h >= a or h < b)
 
 
+# il riepilogo delle occasioni arriva solo 3 volte al giorno: con il primo aggiornamento CardTrader dopo queste ore
+# (ora italiana). I giri di ogni ora continuano ad aggiornare la pagina; le novità tra un messaggio e l'altro si
+# accumulano e arrivano tutte insieme nel messaggio successivo.
+OCC_ORE = (8, 13, 19)
+
+
+def occ_slot():
+    """Fascia attuale ('AAAA-MM-GG|ora'), o None prima del primo orario del giorno."""
+    now = datetime.datetime.now(ZoneInfo("Europe/Rome"))
+    ore = [o for o in OCC_ORE if now.hour >= o]
+    return f"{now.date().isoformat()}|{ore[-1]}" if ore else None
+
+
 def occasioni_cmd(st, key, chat, arg, site):
     """/occasioni attiva gli avvisi per la prima chat che lo chiede (il proprietario); /occasioni stop li spegne."""
     occ = st.get("occ") or {}
@@ -283,7 +296,7 @@ def occasioni_cmd(st, key, chat, arg, site):
     occ.update({"chat": key, "on": True})
     st["occ"] = occ
     send(chat, ("Attivato. " if first else "Già attivo. ") +
-         "Ti scrivo a ogni aggiornamento di CardTrader con le carte EX+ che lì costano meno che su Cardmarket "
+         "Ti scrivo 3 volte al giorno (verso le 8, le 13 e le 19) con le carte EX+ che lì costano meno che su Cardmarket "
          f"(prima quelle nuove o scese di prezzo).\nPagina: {html.escape(site + OCC_PAGE)}\nPer spegnere: /occasioni stop")
 
 
@@ -329,12 +342,13 @@ def notify_occasioni(st, base, site):
             giorno = sera
         occ["sera_txt"] = (f"🌙 <b>Aggiornamento della sera finito</b>{' alle ' + ora_sola if ora_sola else ''}: "
                            f"prezzi Cardmarket del {giorno} e tutto CardTrader riletto.")
-    if quiet_now():
-        # di notte niente messaggi: mi segno le novità e le mando con il primo aggiornamento del mattino
+    slot = occ_slot()
+    if quiet_now() or slot is None or occ.get("slot") == slot:
+        # di notte e tra un orario e l'altro niente messaggi: mi segno le novità e le mando al prossimo orario
         pend = set(occ.get("pend") or [])
         pend.update(kof(x) for x in cards if v(x, "new"))
         occ["pend"] = sorted(pend)[:3000]
-        if sera:
+        if sera and quiet_now():
             occ["sera_txt"] = occ["sera_txt"].replace("finito</b> alle", "finito</b> stanotte alle")
         occ["at"] = at
         return 0
@@ -351,12 +365,12 @@ def notify_occasioni(st, base, site):
                      f'(Cardmarket {eur(v(x, "cm") / 100)}, −{eur(v(x, "save") / 100)})')
     head = ((occ["sera_txt"] + "\n\n") if occ.get("sera_txt") else "") + (f"🟢 <b>Occasioni CardTrader</b>{' · ' + ora if ora else ''}\n"
             f"{len(cards)} carte EX+ più convenienti che su Cardmarket" +
-            (f", <b>{len(new)} nuove o scese</b>." if new else ", nessuna nuova rispetto al giro prima.") +
-            ("\n(comprese quelle uscite stanotte)" if pend else "") +
+            (f", <b>{len(new)} nuove o scese</b> dal messaggio precedente." if new else ", nessuna nuova dal messaggio precedente.") +
             ("\n\n" + ("Le migliori nuove:" if new else "Le migliori:") + "\n" + "\n".join(lines) if lines else ""))
     r = send(int(occ["chat"]), head + f'\n\n<a href="{html.escape(site + OCC_PAGE)}">Apri la pagina</a> · /occasioni stop per spegnere')
     if r.get("ok"):
         occ["at"] = at
+        occ["slot"] = slot
         occ.pop("pend", None)
         occ.pop("sera_txt", None)
         return 1
